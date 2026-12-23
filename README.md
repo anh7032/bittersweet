@@ -10,8 +10,11 @@ Trạng thái: đang lên kế hoạch, chưa có mã nguồn ứng dụng.
 |---|---|
 | Khách hàng, đối thủ, danh sách tính năng | [PRODUCT.md](PRODUCT.md) |
 | Tên, logo, màu, chữ, quy tắc giao diện | [DESIGN.md](DESIGN.md) |
-| Công nghệ, luồng dữ liệu, bảng, API, bảo mật | [docs/architecture.md](docs/architecture.md) |
-| Lịch 12 tuần và danh sách task | [docs/roadmap.md](docs/roadmap.md) |
+| Công nghệ, luồng dữ liệu, bảng, API, bảo mật | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| Mốc, lịch, đường găng, rủi ro | [docs/ROADMAP.md](docs/ROADMAP.md) |
+| Chi tiết 42 task | [docs/TASKS.md](docs/TASKS.md) |
+| Đang làm tới đâu, đã quyết gì | [docs/STATUS.md](docs/STATUS.md) |
+| Quy trình nhánh, PR, điều kiện xong | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Quy tắc cho AI viết code | [AGENTS.md](AGENTS.md) |
 
 ## Sau khi clone

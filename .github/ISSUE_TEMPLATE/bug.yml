@@ -1,0 +1,25 @@
+name: Lỗi
+description: Web chạy sai so với mong đợi
+labels: ["type:bug"]
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Các bước gây ra lỗi
+      placeholder: |
+        1. Mở trang ...
+        2. Bấm ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Mong đợi gì, thực tế thấy gì
+      description: Không dán tên, số điện thoại, địa chỉ hoặc mã đơn của khách.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Thiết bị và trình duyệt
+      placeholder: Android, Chrome

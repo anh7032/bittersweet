@@ -1,0 +1,26 @@
+# Tình trạng
+
+Cập nhật: 23/12/2026. Đọc file này đầu mỗi buổi làm, ghi đè ở cuối buổi, giữ dưới 60 dòng.
+
+## Hiện tại
+
+- **Đã có:** tên, logo, màu, tài liệu sản phẩm, kiến trúc, roadmap, 42 issue.
+- **Chưa có:** mã nguồn ứng dụng, ảnh sản phẩm, link chạy thật.
+- **Việc tiếp theo:** T00, T01.
+- **Đang vướng:** không.
+
+## Quyết định
+
+| Mã | Ngày | Quyết định | Vì sao |
+|---|---|---|---|
+| D1 | 23/12/2026 | Tên Bittersweet, chữ Nét bút liền, màu Rượu anh đào | Chủ dự án chọn |
+| D2 | 23/12/2026 | Bán mọi loại nhạc cụ, không riêng đàn | Chủ dự án chọn |
+| D3 | 23/12/2026 | Chỉ dùng ảnh chụp thật cho sản phẩm | Khách cần thấy đúng món sẽ nhận |
+| D4 | 23/12/2026 | Next.js + Supabase, một dự án duy nhất | Một người làm, ít thứ phải vận hành |
+| D5 | 23/12/2026 | COD trước, QR sau | Có đường mua hàng trọn vẹn sớm hơn |
+
+## Giờ thực tế
+
+| Mốc | Ước lượng | Thực tế | Ghi chú |
+|---|---|---|---|
+| M0 | 12 | | |

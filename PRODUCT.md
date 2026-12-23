@@ -108,26 +108,26 @@ Khi viết nội dung chung cho cả tiệm, dùng "nhạc cụ". Chỉ dùng "�
 
 | Nhóm | Trang | Task |
 |---|---|---|
-| Mua sắm | Trang chủ | T07 |
-| | 7 trang danh mục: guitar & ukulele, phím, trống & gõ, violin & dây kéo, kèn & sáo, nhạc cụ dân tộc, phụ kiện | T07 |
-| | Kết quả tìm kiếm, có bộ lọc | T08 |
-| | Chi tiết sản phẩm | T09 |
-| | Nghe A/B | T21 |
-| | Nhạc cụ đầu tiên | T23 |
-| | Bộ khởi đầu, yêu thích, so sánh thông số | Sau tuần 12 |
-| Đặt hàng | Giỏ hàng | T11 |
-| | Thông tin nhận hàng | T14 |
-| | Thanh toán QR, kết quả đơn | T16 |
-| | Tra cứu đơn | T15 |
-| Tài khoản | Đăng nhập, đăng ký, quên mật khẩu, hồ sơ, đơn của tôi | T12 |
-| | Từng món theo seri, phiếu kiểm nhạc cụ | T22 |
-| | Đặt lịch chơi thử và bảo dưỡng | Sau tuần 12 |
-| Thông tin | Giới thiệu, liên hệ, giao hàng, đổi trả, bảo hành, bảo mật dữ liệu | T25 |
-| | Bài hướng dẫn, góc nhạc cụ Việt | Sau tuần 12 |
-| | Trang báo không tìm thấy và báo lỗi | T07 |
-| Quản trị | Sản phẩm, ảnh và âm thanh | T19 |
-| | Đơn hàng, kho | T20 |
-| | Tổng quan doanh thu, nhân viên | Sau tuần 12 |
+| Mua sắm | Trang chủ | T12 |
+| | 7 trang danh mục: guitar & ukulele, phím, trống & gõ, violin & dây kéo, kèn & sáo, nhạc cụ dân tộc, phụ kiện | T13 |
+| | Kết quả tìm kiếm, có bộ lọc | T14 |
+| | Chi tiết sản phẩm | T15 |
+| | Nghe A/B | T50 |
+| | Nhạc cụ đầu tiên | T53 |
+| | Bộ khởi đầu, yêu thích, so sánh thông số | Sau khi mở bán |
+| Đặt hàng | Giỏ hàng | T20 |
+| | Thông tin nhận hàng | T23 |
+| | Thanh toán QR, kết quả đơn | T24, T30 |
+| | Tra cứu đơn | T26 |
+| Tài khoản | Đăng nhập, đăng ký, quên mật khẩu, hồ sơ, đơn của tôi | T21, T27 |
+| | Từng món theo seri, phiếu kiểm nhạc cụ | T51, T52 |
+| | Đặt lịch chơi thử và bảo dưỡng | Sau khi mở bán |
+| Thông tin | Giới thiệu, liên hệ, giao hàng, đổi trả, bảo hành, bảo mật dữ liệu | T60 |
+| | Bài hướng dẫn, góc nhạc cụ Việt | Sau khi mở bán |
+| | Trang báo không tìm thấy và báo lỗi | T04 |
+| Quản trị | Sản phẩm, ảnh và âm thanh | T41, T42 |
+| | Đơn hàng, kho | T43, T44 |
+| | Tổng quan doanh thu, nhân viên | Sau khi mở bán |
 
 ## Không làm
 

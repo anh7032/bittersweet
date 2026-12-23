@@ -192,6 +192,19 @@ afterAll(async () => {
   }
 });
 
+it("tự cập nhật updated_at khi sửa sản phẩm", async () => {
+  const { data, error } = await admin
+    .from("products")
+    .update({ price: 1900000 })
+    .eq("id", draftId)
+    .select("created_at, updated_at")
+    .single();
+  expect(error).toBeNull();
+  expect(Date.parse(data!.updated_at)).toBeGreaterThan(
+    Date.parse(data!.created_at),
+  );
+});
+
 describe("RLS với khóa công khai", () => {
   it("đọc được sản phẩm đang bán và không thấy bản nháp", async () => {
     const { data, error } = await anon

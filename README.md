@@ -31,4 +31,12 @@ npm run dev     # mở http://localhost:3000
 npm run check   # lint, kiểm kiểu, test, build
 ```
 
+Phần database cần Docker Desktop đang chạy:
+
+```bash
+npx supabase start      # bật database ở máy
+npx supabase db reset   # xóa dữ liệu ở máy, dựng lại từ số 0
+npm run test:db         # test phân quyền
+```
+
 Lệnh `git config` bật bộ kiểm tra commit: commit nào có dòng ghi công cho AI sẽ bị chặn.

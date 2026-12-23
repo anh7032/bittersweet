@@ -119,3 +119,9 @@ create policy "Media của sản phẩm đang bán được đọc công khai"
         and p.status = 'published'
     )
   );
+
+-- updated_at tự đổi mỗi lần sửa sản phẩm
+create extension if not exists moddatetime with schema extensions;
+create trigger products_updated_at
+  before update on public.products
+  for each row execute function extensions.moddatetime(updated_at);

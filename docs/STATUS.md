@@ -4,9 +4,9 @@ Cập nhật: 23/12/2026. Đọc file này đầu mỗi buổi làm, ghi đè �
 
 ## Hiện tại
 
-- **Đã có:** tên, logo, màu, tài liệu sản phẩm, kiến trúc, roadmap, 42 issue, khung Next.js, CI và khóa `main`, màu, chữ, khung trang, trang lỗi, link thật https://bittersweet-indol.vercel.app (T00–T04, xong M0).
-- **Chưa có:** database, sản phẩm, ảnh sản phẩm.
-- **Việc tiếp theo:** T10, T11.
+- **Đã có:** tên, logo, màu, tài liệu sản phẩm, kiến trúc, roadmap, 42 issue, khung Next.js, CI và khóa `main`, màu, chữ, khung trang, trang lỗi, link thật https://bittersweet-indol.vercel.app (T00–T04, xong M0), bảng sản phẩm và phân quyền chạy ở máy (T10).
+- **Chưa có:** database trên mạng, sản phẩm, ảnh sản phẩm.
+- **Việc tiếp theo:** T11.
 - **Đang vướng:** không.
 
 ## Quyết định

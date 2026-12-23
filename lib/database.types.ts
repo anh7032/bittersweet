@@ -59,6 +59,46 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"order_items": {
+                  Row: {
+                    "id": string,"line_total": number,"order_id": string,"product_name": string,"quantity": number,"sku": string,"unit_price": number,"variant_id": string,"variant_name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"line_total": number,"order_id": string,"product_name": string,"quantity": number,"sku": string,"unit_price": number,"variant_id": string,"variant_name": string
+                  }
+                  Update: {
+                    "id"?: string,"line_total"?: number,"order_id"?: string,"product_name"?: string,"quantity"?: number,"sku"?: string,"unit_price"?: number,"variant_id"?: string,"variant_name"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "order_items_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: false
+      referencedRelation: "orders"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "order_items_variant_id_fkey"
+      columns: ["variant_id"]
+isOneToOne: false
+      referencedRelation: "variants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"orders": {
+                  Row: {
+                    "code": string,"created_at": string,"expires_at": string | null,"id": string,"idempotency_key": string,"payment_method": Database["public"]['Enums']["payment_method"],"status": Database["public"]['Enums']["order_status"],"total": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"created_at"?: string,"expires_at"?: string | null,"id"?: string,"idempotency_key": string,"payment_method": Database["public"]['Enums']["payment_method"],"status": Database["public"]['Enums']["order_status"],"total": number
+                  }
+                  Update: {
+                    "code"?: string,"created_at"?: string,"expires_at"?: string | null,"id"?: string,"idempotency_key"?: string,"payment_method"?: Database["public"]['Enums']["payment_method"],"status"?: Database["public"]['Enums']["order_status"],"total"?: number
+                  }
+                  Relationships: [
+
+                  ]
                 },"products": {
                   Row: {
                     "brand_id": string | null,"category_id": string,"created_at": string,"description": string | null,"id": string,"name": string,"price": number,"slug": string,"specs": NonNullable<Json>,"status": Database["public"]['Enums']["product_status"],"updated_at": string
@@ -82,6 +122,32 @@ isOneToOne: false
       columns: ["category_id"]
 isOneToOne: false
       referencedRelation: "categories"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"stock_moves": {
+                  Row: {
+                    "created_at": string,"id": number,"note": string | null,"order_id": string | null,"quantity": number,"reason": Database["public"]['Enums']["stock_move_reason"],"variant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: never,"note"?: string | null,"order_id"?: string | null,"quantity": number,"reason": Database["public"]['Enums']["stock_move_reason"],"variant_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: never,"note"?: string | null,"order_id"?: string | null,"quantity"?: number,"reason"?: Database["public"]['Enums']["stock_move_reason"],"variant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "stock_moves_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: false
+      referencedRelation: "orders"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "stock_moves_variant_id_fkey"
+      columns: ["variant_id"]
+isOneToOne: false
+      referencedRelation: "variants"
       referencedColumns: ["id"]
     }
                   ]
@@ -111,10 +177,12 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "create_order":
+{ Args: { "p_idempotency_key": string,"p_items": Json,"p_payment_method": string }; Returns: Json
+                           }
           }
           Enums: {
-            "product_status": "draft"|"published"|"archived"
+            "order_status": "cho_thanh_toan"|"da_xac_nhan"|"dang_dong_goi"|"dang_giao"|"hoan_tat"|"het_han"|"da_huy"|"doi_tra"|"can_xu_ly","payment_method": "chuyen_khoan"|"cod","product_status": "draft"|"published"|"archived","stock_move_reason": "dat_hang"|"het_han"|"huy_don"|"nhap_hang"|"kiem_kho"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -230,7 +298,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "product_status": ["draft", "published", "archived"]
+            "order_status": ["cho_thanh_toan", "da_xac_nhan", "dang_dong_goi", "dang_giao", "hoan_tat", "het_han", "da_huy", "doi_tra", "can_xu_ly"],"payment_method": ["chuyen_khoan", "cod"],"product_status": ["draft", "published", "archived"],"stock_move_reason": ["dat_hang", "het_han", "huy_don", "nhap_hang", "kiem_kho"]
           }
         }
 } as const

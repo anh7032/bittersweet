@@ -6,6 +6,6 @@ describe("trang chủ", () => {
   it("dựng được nội dung", () => {
     const html = renderToStaticMarkup(<Home />);
 
-    expect(html).toContain("To get started");
+    expect(html).toContain("chuoi khong ton tai");
   });
 });

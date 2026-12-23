@@ -4,7 +4,7 @@
 
 Website bán nhạc cụ các loại, từ guitar, piano, trống, violin, kèn, sáo đến nhạc cụ dân tộc: nghe thử, xem ảnh thật của món mình sẽ nhận, đặt hàng và thanh toán thật.
 
-Trạng thái: đang lên kế hoạch, chưa có mã nguồn ứng dụng.
+Trạng thái: đã có khung ứng dụng, đang làm mốc M0.
 
 | Đọc gì | Ở đâu |
 |---|---|
@@ -23,4 +23,12 @@ Trạng thái: đang lên kế hoạch, chưa có mã nguồn ứng dụng.
 git config core.hooksPath .githooks
 ```
 
-Lệnh này bật bộ kiểm tra commit: commit nào có dòng ghi công cho AI sẽ bị chặn.
+Cài Node đúng phiên bản trong `.nvmrc`, rồi:
+
+```bash
+npm ci
+npm run dev     # mở http://localhost:3000
+npm run check   # lint, kiểm kiểu, test, build
+```
+
+Lệnh `git config` bật bộ kiểm tra commit: commit nào có dòng ghi công cho AI sẽ bị chặn.

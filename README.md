@@ -1,6 +1,8 @@
-<img src="brand/logo.svg" alt="Xự Xang" width="320">
+<img src="brand/logo.svg" alt="Bittersweet" width="320">
 
-Website bán nhạc cụ: nghe thử từng cây đàn, xem ảnh đúng cây mình sẽ nhận, đặt hàng và thanh toán thật.
+**Buồn vui gì cũng thành nhạc.**
+
+Website bán nhạc cụ các loại, từ guitar, piano, trống, violin, kèn, sáo đến nhạc cụ dân tộc: nghe thử, xem ảnh thật của món mình sẽ nhận, đặt hàng và thanh toán thật.
 
 Trạng thái: đang lên kế hoạch, chưa có mã nguồn ứng dụng.
 

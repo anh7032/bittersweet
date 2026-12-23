@@ -69,13 +69,13 @@ Trang "cảm ơn" chỉ đọc trạng thái đơn. Nó không bao giờ tự đ
 | `categories`, `brands` | Danh mục, hãng |
 | `products` | Tên, slug, mô tả, giá, thông số (jsonb), trạng thái |
 | `variants` | Màu, cỡ, SKU, giá riêng, tồn, đang giữ |
-| `units` | Từng cây có seri: ảnh, cân nặng, phân hạng, phiếu kiểm |
-| `media` | Ảnh, âm thanh, thứ tự, mô tả thay thế |
+| `units` | Từng món có seri: ảnh, cân nặng, phân hạng, phiếu kiểm |
+| `media` | Ảnh, âm thanh, thứ tự, mô tả thay thế, nguồn và giấy phép ảnh |
 | `orders`, `order_items` | Đơn; giá và tên được chép lại lúc đặt |
 | `payments` | Mã giao dịch (duy nhất), số tiền, dữ liệu webhook |
 | `stock_moves` | Mọi lần tăng giảm tồn và lý do |
 | `reviews` | Gắn với `order_item` đã hoàn tất |
-| `bookings` | Lịch chơi thử, sửa đàn |
+| `bookings` | Lịch chơi thử, sửa nhạc cụ |
 
 Tiền lưu bằng số nguyên đồng. Thời gian lưu UTC, hiển thị giờ Việt Nam.
 

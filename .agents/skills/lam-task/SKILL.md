@@ -1,6 +1,6 @@
 ---
 name: lam-task
-description: Làm một task trong docs/roadmap.md của dự án Xự Xang. Dùng khi người dùng nói "làm T05", "làm task tiếp theo" hoặc nêu mã task.
+description: Làm một task trong docs/roadmap.md của dự án Bittersweet. Dùng khi người dùng nói "làm T05", "làm task tiếp theo" hoặc nêu mã task.
 ---
 # Làm một task
 

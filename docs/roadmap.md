@@ -23,14 +23,14 @@ Cột "Hợp với" chỉ là gợi ý: Antigravity cho việc cần nhìn giao 
 | Task | Việc | Xong khi | Hợp với |
 |---|---|---|---|
 | T05 | Bảng danh mục, hãng, sản phẩm, biến thể, media và RLS | Tạo lại database từ đầu bằng một lệnh; khách không sửa được dữ liệu | OpenCode |
-| T06 | 20 sản phẩm mẫu, ghi rõ là mẫu | Có đủ 5 nhóm nhạc cụ | OpenCode |
-| T07 | Trang danh sách và danh mục | Đủ trạng thái tải, trống, lỗi | Antigravity |
+| T06 | 24 sản phẩm mẫu có ảnh chụp thật, ghi rõ là mẫu | Đủ 7 nhóm; mỗi ảnh ghi nguồn và giấy phép; không có hình vẽ thay ảnh | OpenCode |
+| T07 | Trang chủ, trang danh mục, trang danh sách | Đủ trạng thái tải, trống, lỗi | Antigravity |
 
 ### Tuần 3 · 11/01 – 17/01 · Tìm và nghe
 | Task | Việc | Xong khi | Hợp với |
 |---|---|---|---|
 | T08 | Tìm không dấu, lọc, sắp xếp trên URL | "dan tranh" ra "Đàn tranh"; gửi link giữ nguyên bộ lọc | OpenCode |
-| T09 | Trang sản phẩm: ảnh, thông số, tồn kho | Có dữ liệu cấu trúc cho Google | Antigravity |
+| T09 | Trang sản phẩm: ảnh nhiều góc, phóng to, thông số, tồn kho | Vuốt ảnh được trên điện thoại; có dữ liệu cấu trúc cho Google | Antigravity |
 | T10 | Trình nghe thử | Dùng được bằng bàn phím; bấm bài mới thì bài cũ dừng | Antigravity |
 
 ## Giai đoạn 2: Mua hàng (tuần 4–8)
@@ -53,14 +53,14 @@ Cột "Hợp với" chỉ là gợi ý: Antigravity cho việc cần nhìn giao 
 | T15 | Trang tra cứu đơn | Sai số điện thoại thì không lộ thông tin gì | Antigravity |
 
 ### Tuần 7 · 08/02 – 14/02 · Nghỉ Tết
-Không có task. Nếu rảnh: chụp ảnh và thu âm nhạc cụ.
+Không có task code. Nếu rảnh: chụp ảnh và thu âm nhạc cụ theo hướng dẫn trong DESIGN.md.
 
 ### Tuần 8 · 15/02 – 21/02 · Thanh toán
 | Task | Việc | Xong khi | Hợp với |
 |---|---|---|---|
 | T16 | payOS: tạo QR, nhận webhook | Test: sai chữ ký bị từ chối; gửi lại 3 lần chỉ ghi 1; sai số tiền thì `can_xu_ly` | OpenCode |
 | T17 | Hết hạn 15 phút, trả hàng về kho, email xác nhận | Đơn quá hạn tự trả tồn | OpenCode |
-| T18 | Playwright: từ tìm đàn tới đặt COD | Chạy tự động ở mỗi PR | OpenCode |
+| T18 | Playwright: từ tìm nhạc cụ tới đặt COD | Chạy tự động ở mỗi PR | OpenCode |
 
 ## Giai đoạn 3: Vận hành (tuần 9–10)
 
@@ -73,17 +73,17 @@ Không có task. Nếu rảnh: chụp ảnh và thu âm nhạc cụ.
 ### Tuần 10 · 01/03 – 07/03 · Điểm khác biệt
 | Task | Việc | Xong khi | Hợp với |
 |---|---|---|---|
-| T21 | Nghe A/B | Đổi cây giữa câu nhạc không bị lệch nhịp | Antigravity |
-| T22 | Trang từng cây và phiếu kiểm đàn có QR | Quét QR ra đúng phiếu | Antigravity |
+| T21 | Nghe A/B | Đổi nhạc cụ giữa câu nhạc không bị lệch nhịp | Antigravity |
+| T22 | Trang từng món và phiếu kiểm nhạc cụ có QR | Quét QR ra đúng phiếu | Antigravity |
 
 ## Giai đoạn 4: Mở bán (tuần 11–12)
 
 ### Tuần 11 · 08/03 – 14/03 · Người thật dùng thử
 | Task | Việc | Xong khi | Hợp với |
 |---|---|---|---|
-| T23 | "Cây đàn đầu tiên" 5 câu hỏi | Mỗi gợi ý có lý do | Antigravity |
+| T23 | "Nhạc cụ đầu tiên" 5 câu hỏi | Mỗi gợi ý có lý do | Antigravity |
 | T24 | Cho 5 người đặt thử trên điện thoại | Ghi lại chỗ họ mắc và sửa 3 lỗi nặng nhất | Bạn |
-| T25 | Trang chính sách, yêu cầu đổi trả, liên hệ | Bạn đã đọc và đồng ý từng dòng | Bạn |
+| T25 | Trang giới thiệu, liên hệ, chính sách, yêu cầu đổi trả | Bạn đã đọc và đồng ý từng dòng | Bạn |
 
 ### Tuần 12 · 15/03 – 21/03 · Lên sóng
 | Task | Việc | Xong khi | Hợp với |
@@ -98,4 +98,4 @@ Bỏ theo thứ tự: T23, T22, T21. Không bỏ T13, T16, T18, T26 vì chúng g
 
 ## Sau tuần 12
 
-So sánh sản phẩm, đánh giá, đặt lịch sửa đàn, đàn cũ phân hạng, lên dây trên web, bộ khởi đầu. Chọn dựa trên câu hỏi khách hỏi nhiều nhất.
+So sánh sản phẩm, đánh giá, đặt lịch sửa nhạc cụ, hàng cũ phân hạng, lên dây trên web, bộ khởi đầu. Chọn dựa trên câu hỏi khách hỏi nhiều nhất.

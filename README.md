@@ -4,7 +4,7 @@
 
 Website bán nhạc cụ các loại, từ guitar, piano, trống, violin, kèn, sáo đến nhạc cụ dân tộc: nghe thử, xem ảnh thật của món mình sẽ nhận, đặt hàng và thanh toán thật.
 
-Trạng thái: đã có khung ứng dụng, đang làm mốc M0.
+Xem bản đang chạy: [bittersweet-indol.vercel.app](https://bittersweet-indol.vercel.app). Trạng thái: xong mốc M0, đang làm M1, chưa mở bán.
 
 | Đọc gì | Ở đâu |
 |---|---|

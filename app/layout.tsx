@@ -1,26 +1,43 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Be_Vietnam_Pro, Playball } from "next/font/google";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+const playball = Playball({
+  variable: "--font-playball",
+  weight: "400",
+  subsets: ["vietnamese", "latin"],
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+const beVietnamPro = Be_Vietnam_Pro({
+  variable: "--font-be-vietnam-pro",
+  weight: ["400", "500", "700"],
+  subsets: ["vietnamese", "latin"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Bittersweet",
-  description: "Tiệm nhạc cụ online: guitar, piano, trống, violin, kèn, sáo và nhạc cụ dân tộc.",
+  title: {
+    default: "Bittersweet — Tiệm nhạc cụ",
+    template: "%s | Bittersweet",
+  },
+  description:
+    "Buồn vui gì cũng thành nhạc. Tiệm nhạc cụ online: guitar, phím, trống, violin, kèn sáo, nhạc cụ dân tộc và phụ kiện.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="vi" className={`${geistSans.variable} ${geistMono.variable}`}>
-      <body>{children}</body>
+    <html lang="vi" className={`${playball.variable} ${beVietnamPro.variable}`}>
+      <body>
+        <a href="#noi-dung" className="skip-link">
+          Chuyển đến nội dung chính
+        </a>
+        <SiteHeader />
+        <main id="noi-dung">{children}</main>
+        <SiteFooter />
+      </body>
     </html>
   );
 }

@@ -1,0 +1,6 @@
+#!/bin/sh
+# Chặn commit có dòng ghi công cho AI.
+if grep -qiE '^co-authored-by:|generated (with|by) ' "$1"; then
+  echo "Commit bị chặn: xóa dòng Co-Authored-By hoặc 'Generated with/by' rồi commit lại." >&2
+  exit 1
+fi

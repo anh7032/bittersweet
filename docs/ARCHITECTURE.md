@@ -68,7 +68,7 @@ Trang "cảm ơn" chỉ đọc trạng thái đơn. Nó không bao giờ tự đ
 | `profiles` | Người dùng, vai trò: khách, nhân viên, chủ tiệm |
 | `categories`, `brands` | Danh mục, hãng |
 | `products` | Tên, slug, mô tả, giá, thông số (jsonb), trạng thái |
-| `variants` | Màu, cỡ, SKU, giá riêng, tồn, đang giữ |
+| `variants` | Màu, cỡ, SKU, giá riêng, `stock` (còn bán được, đã trừ phần giữ), `reserved` (đang giữ cho đơn) |
 | `units` | Từng món có seri: ảnh, cân nặng, phân hạng, phiếu kiểm |
 | `media` | Ảnh, âm thanh, thứ tự, mô tả thay thế, nguồn và giấy phép ảnh |
 | `orders`, `order_items` | Đơn; giá và tên được chép lại lúc đặt |

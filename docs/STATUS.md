@@ -4,9 +4,9 @@ Cập nhật: 23/12/2026. Đọc file này đầu mỗi buổi làm, ghi đè �
 
 ## Hiện tại
 
-- **Đã có:** tên, logo, màu, tài liệu sản phẩm, kiến trúc, roadmap, 42 issue, khung Next.js, CI và khóa `main`, màu, chữ, khung trang, trang lỗi, link thật https://bittersweet-indol.vercel.app (T00–T04, xong M0), bảng sản phẩm và phân quyền chạy ở máy (T10).
+- **Đã có:** tên, logo, màu, tài liệu sản phẩm, kiến trúc, roadmap, 42 issue, khung Next.js, CI và khóa `main`, màu, chữ, khung trang, trang lỗi, link thật https://bittersweet-indol.vercel.app (T00–T04, xong M0), bảng sản phẩm và phân quyền chạy ở máy (T10), hàm tạo đơn khóa tồn kho (T22).
 - **Chưa có:** database trên mạng, sản phẩm, ảnh sản phẩm.
-- **Việc tiếp theo:** T11.
+- **Việc tiếp theo:** T11 (đang thu thập và lọc ảnh), sau đó T12, T13, T15.
 - **Đang vướng:** không.
 
 ## Quyết định
@@ -18,6 +18,7 @@ Cập nhật: 23/12/2026. Đọc file này đầu mỗi buổi làm, ghi đè �
 | D3 | 23/12/2026 | Chỉ dùng ảnh chụp thật cho sản phẩm | Khách cần thấy đúng món sẽ nhận |
 | D4 | 23/12/2026 | Next.js + Supabase, một dự án duy nhất | Một người làm, ít thứ phải vận hành |
 | D5 | 23/12/2026 | COD trước, QR sau | Có đường mua hàng trọn vẹn sớm hơn |
+| D6 | 23/12/2026 | `stock` là số còn bán được, `reserved` là số đang giữ; tạo đơn thì trừ `stock`, cộng `reserved` | Trang bán hàng đọc thẳng `stock`, không phải tự trừ |
 
 ## Giờ thực tế
 

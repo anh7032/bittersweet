@@ -4,9 +4,9 @@ Cập nhật: 23/12/2026. Đọc file này đầu mỗi buổi làm, ghi đè �
 
 ## Hiện tại
 
-- **Đã có:** tên, logo, màu, tài liệu sản phẩm, kiến trúc, roadmap, 42 issue.
-- **Chưa có:** mã nguồn ứng dụng, ảnh sản phẩm, link chạy thật.
-- **Việc tiếp theo:** T00, T01.
+- **Đã có:** tên, logo, màu, tài liệu sản phẩm, kiến trúc, roadmap, 42 issue, khung Next.js với `npm run check` (T00).
+- **Chưa có:** giao diện thật, ảnh sản phẩm, link chạy thật.
+- **Việc tiếp theo:** T01, T02.
 - **Đang vướng:** không.
 
 ## Quyết định

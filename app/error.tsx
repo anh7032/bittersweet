@@ -4,11 +4,11 @@ import Link from "next/link";
 import styles from "./status-page.module.css";
 
 type ErrorPageProps = {
-  error: Error & { digest?: string };
-  reset: () => void;
+  error: unknown;
+  retry: () => void;
 };
 
-export default function ErrorPage({ reset }: ErrorPageProps) {
+export default function ErrorPage({ retry }: ErrorPageProps) {
   return (
     <section className={styles.section} aria-labelledby="tieu-de-loi" role="alert">
       <div className="container">
@@ -24,7 +24,7 @@ export default function ErrorPage({ reset }: ErrorPageProps) {
             <button
               type="button"
               className={styles.primaryAction}
-              onClick={() => reset()}
+              onClick={() => retry()}
             >
               Thử lại
             </button>

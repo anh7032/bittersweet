@@ -45,7 +45,7 @@ describe("trang lỗi", () => {
         digest: "NEXT_DIGEST_PRIVATE_9876",
       },
     );
-    const html = renderToStaticMarkup(<ErrorPage error={error} reset={vi.fn()} />);
+    const html = renderToStaticMarkup(<ErrorPage error={error} retry={vi.fn()} />);
 
     expect(html).toContain("Chưa tải được trang này");
     expect(html).toContain("Thử lại");
@@ -57,13 +57,13 @@ describe("trang lỗi", () => {
     expect(html).not.toContain("NEXT_DIGEST_PRIVATE_9876");
   });
 
-  it("bấm nút thử lại gọi đúng hàm reset", () => {
-    const reset = vi.fn();
-    const element = ErrorPage({ error: new Error("lỗi nội bộ"), reset });
+  it("bấm nút thử lại gọi đúng hàm retry để tải lại dữ liệu", () => {
+    const retry = vi.fn();
+    const element = ErrorPage({ error: new Error("lỗi nội bộ"), retry });
     const button = findButton(element);
 
     expect(button).not.toBeNull();
     button?.props.onClick?.();
-    expect(reset).toHaveBeenCalledTimes(1);
+    expect(retry).toHaveBeenCalledTimes(1);
   });
 });

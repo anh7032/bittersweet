@@ -5,7 +5,21 @@ export type Database = {
 
   "public": {
           Tables: {
-            "brands": {
+            "auth_rate_limits": {
+                  Row: {
+                    "attempts": number,"bucket": string,"window_started_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempts": number,"bucket": string,"window_started_at"?: string
+                  }
+                  Update: {
+                    "attempts"?: number,"bucket"?: string,"window_started_at"?: string
+                  }
+                  Relationships: [
+
+                  ]
+                },"brands": {
                   Row: {
                     "created_at": string,"id": string,"name": string,"slug": string
                   }
@@ -125,6 +139,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"profiles": {
+                  Row: {
+                    "created_at": string,"id": string,"role": Database["public"]['Enums']["user_role"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id": string,"role"?: Database["public"]['Enums']["user_role"]
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"role"?: Database["public"]['Enums']["user_role"]
+                  }
+                  Relationships: [
+
+                  ]
                 },"stock_moves": {
                   Row: {
                     "created_at": string,"id": number,"note": string | null,"order_id": string | null,"quantity": number,"reason": Database["public"]['Enums']["stock_move_reason"],"variant_id": string
@@ -177,12 +205,15 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "create_order":
+            "consume_auth_attempt":
+{ Args: { "p_bucket": string,"p_max": number,"p_window_seconds": number }; Returns: Json
+                           },
+"create_order":
 { Args: { "p_idempotency_key": string,"p_items": Json,"p_payment_method": string }; Returns: Json
                            }
           }
           Enums: {
-            "order_status": "cho_thanh_toan"|"da_xac_nhan"|"dang_dong_goi"|"dang_giao"|"hoan_tat"|"het_han"|"da_huy"|"doi_tra"|"can_xu_ly","payment_method": "chuyen_khoan"|"cod","product_status": "draft"|"published"|"archived","stock_move_reason": "dat_hang"|"het_han"|"huy_don"|"nhap_hang"|"kiem_kho"
+            "order_status": "cho_thanh_toan"|"da_xac_nhan"|"dang_dong_goi"|"dang_giao"|"hoan_tat"|"het_han"|"da_huy"|"doi_tra"|"can_xu_ly","payment_method": "chuyen_khoan"|"cod","product_status": "draft"|"published"|"archived","stock_move_reason": "dat_hang"|"het_han"|"huy_don"|"nhap_hang"|"kiem_kho","user_role": "khach"|"nhan_vien"|"chu_tiem"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -298,7 +329,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "order_status": ["cho_thanh_toan", "da_xac_nhan", "dang_dong_goi", "dang_giao", "hoan_tat", "het_han", "da_huy", "doi_tra", "can_xu_ly"],"payment_method": ["chuyen_khoan", "cod"],"product_status": ["draft", "published", "archived"],"stock_move_reason": ["dat_hang", "het_han", "huy_don", "nhap_hang", "kiem_kho"]
+            "order_status": ["cho_thanh_toan", "da_xac_nhan", "dang_dong_goi", "dang_giao", "hoan_tat", "het_han", "da_huy", "doi_tra", "can_xu_ly"],"payment_method": ["chuyen_khoan", "cod"],"product_status": ["draft", "published", "archived"],"stock_move_reason": ["dat_hang", "het_han", "huy_don", "nhap_hang", "kiem_kho"],"user_role": ["khach", "nhan_vien", "chu_tiem"]
           }
         }
 } as const

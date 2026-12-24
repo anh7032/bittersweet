@@ -155,14 +155,14 @@ isOneToOne: false
                   ]
                 },"stock_moves": {
                   Row: {
-                    "created_at": string,"id": number,"note": string | null,"order_id": string | null,"quantity": number,"reason": Database["public"]['Enums']["stock_move_reason"],"variant_id": string
+                    "created_at": string,"created_by": string | null,"id": number,"note": string | null,"order_id": string | null,"quantity": number,"reason": Database["public"]['Enums']["stock_move_reason"],"variant_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: never,"note"?: string | null,"order_id"?: string | null,"quantity": number,"reason": Database["public"]['Enums']["stock_move_reason"],"variant_id": string
+                    "created_at"?: string,"created_by"?: string | null,"id"?: never,"note"?: string | null,"order_id"?: string | null,"quantity": number,"reason": Database["public"]['Enums']["stock_move_reason"],"variant_id": string
                   }
                   Update: {
-                    "created_at"?: string,"id"?: never,"note"?: string | null,"order_id"?: string | null,"quantity"?: number,"reason"?: Database["public"]['Enums']["stock_move_reason"],"variant_id"?: string
+                    "created_at"?: string,"created_by"?: string | null,"id"?: never,"note"?: string | null,"order_id"?: string | null,"quantity"?: number,"reason"?: Database["public"]['Enums']["stock_move_reason"],"variant_id"?: string
                   }
                   Relationships: [
                     {
@@ -210,6 +210,12 @@ isOneToOne: false
                            },
 "create_order":
 { Args: { "p_idempotency_key": string,"p_items": Json,"p_payment_method": string }; Returns: Json
+                           },
+"restock_variant":
+{ Args: { "p_actor_id": string,"p_note"?: string,"p_quantity": number,"p_variant_id": string }; Returns: Json
+                           },
+"stocktake_variant":
+{ Args: { "p_actor_id": string,"p_counted": number,"p_note": string,"p_variant_id": string }; Returns: Json
                            }
           }
           Enums: {

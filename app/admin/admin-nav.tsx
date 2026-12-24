@@ -7,6 +7,7 @@ import styles from "./admin.module.css";
 const ADMIN_NAV = [
   { href: "/admin", label: "Đơn cần xử lý", exact: true },
   { href: "/admin/san-pham", label: "Sản phẩm", exact: false },
+  { href: "/admin/kho", label: "Kho", exact: false },
 ] as const;
 
 export function AdminNav() {

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { AdminNav } from "./admin-nav";
 import styles from "./admin.module.css";
 import { logoutAction } from "@/app/tai-khoan/actions";
 import { getAdminDisplayName, requireAdminOrRedirect } from "@/lib/admin";
@@ -13,8 +14,6 @@ export const metadata: Metadata = {
   title: "Quản trị",
   robots: { index: false, follow: false },
 };
-
-const ADMIN_NAV = [{ href: "/admin", label: "Đơn cần xử lý" }] as const;
 
 export default async function AdminLayout({
   children,
@@ -34,21 +33,7 @@ export default async function AdminLayout({
             <p className={styles.brandTitle}>Bittersweet</p>
           </div>
 
-          <nav aria-label="Menu quản trị">
-            <ul className={styles.navList}>
-              {ADMIN_NAV.map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    aria-current="page"
-                    className={`${styles.navLink} ${styles.navLinkActive}`}
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <AdminNav />
 
           <div className={styles.accountBox}>
             <div className={styles.accountMeta}>

@@ -31,9 +31,7 @@ export default function LienHePage() {
           </div>
           <div className={styles.detailRow}>
             <dt>Email hỗ trợ</dt>
-            <dd>
-              <span className={styles.pending}>Đang cập nhật</span>
-            </dd>
+            <dd><a href={`mailto:${SHOP.email}`}>{SHOP.email}</a></dd>
           </div>
           <div className={styles.detailRow}>
             <dt>Giờ mở cửa</dt>

@@ -119,13 +119,6 @@ export function getAdminDisplayName(user: {
   return "Tài khoản quản trị";
 }
 
-export function formatVnd(amount: number): string {
-  const formatted = new Intl.NumberFormat("vi-VN", {
-    maximumFractionDigits: 0,
-  }).format(Math.trunc(amount));
-  return `${formatted}\u00A0₫`;
-}
-
 export function formatVietnamDateTime(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) {

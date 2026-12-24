@@ -5,7 +5,6 @@ import { refreshPendingOrdersAction } from "./actions";
 import styles from "./admin.module.css";
 import {
   formatVietnamDateTime,
-  formatVnd,
   ORDER_STATUS_LABELS,
   PAYMENT_METHOD_LABELS,
   PENDING_ORDERS_ERROR_MESSAGE,
@@ -13,6 +12,7 @@ import {
   type PendingOrder,
   type PendingOrdersResult,
 } from "@/lib/admin";
+import { formatVnd } from "@/lib/money";
 
 function statusClassName(status: OrderStatus): string {
   switch (status) {

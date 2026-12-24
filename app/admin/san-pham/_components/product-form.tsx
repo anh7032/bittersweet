@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import styles from "../products.module.css";
+import { submitWithoutReset } from "./submit-without-reset";
 import {
   type BrandOption,
   type CategoryOption,
@@ -45,7 +46,12 @@ export function ProductForm({
   const fieldErrors = state.fieldErrors ?? {};
 
   return (
-    <form action={formAction} className={styles.panel} noValidate>
+    <form
+      action={formAction}
+      onSubmit={submitWithoutReset(formAction)}
+      className={styles.panel}
+      noValidate
+    >
       <div>
         <h2 className={styles.panelHeading}>
           {mode === "create" ? "Thông tin sản phẩm mới" : "Thông tin sản phẩm"}

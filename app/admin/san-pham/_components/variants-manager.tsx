@@ -8,6 +8,7 @@ import {
   updateVariantAction,
 } from "../actions";
 import styles from "../products.module.css";
+import { submitWithoutReset } from "./submit-without-reset";
 import adminStyles from "../../admin.module.css";
 import { formatVnd } from "@/lib/money";
 import {
@@ -187,7 +188,12 @@ function AddVariantForm({
   }
 
   return (
-    <form action={formAction} className={styles.variantCard} noValidate>
+    <form
+      action={formAction}
+      onSubmit={submitWithoutReset(formAction)}
+      className={styles.variantCard}
+      noValidate
+    >
       <h3 className={styles.variantName}>Thêm biến thể mới</h3>
       <p className={styles.panelNote}>
         Biến thể mới luôn có tồn kho bằng 0. Nhập và kiểm kho được thực hiện ở
@@ -372,7 +378,12 @@ function VariantRowCard({
 
       <details className={styles.editDetails}>
         <summary>Sửa biến thể</summary>
-        <form action={formAction} className={styles.editBody} noValidate>
+        <form
+      action={formAction}
+      onSubmit={submitWithoutReset(formAction)}
+      className={styles.editBody}
+      noValidate
+    >
           {state.status === "error" && state.message ? (
             <p className={`${styles.alert} ${styles.alertError}`} role="alert">
               {state.message}

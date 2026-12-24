@@ -4,13 +4,13 @@ import { AdminOrdersView } from "@/app/admin/orders-view";
 import {
   AdminAccessError,
   formatVietnamDateTime,
-  formatVnd,
   getAdminDisplayName,
   loadPendingOrders,
   PENDING_ORDERS_ERROR_MESSAGE,
   requireAdminAccess,
   type PendingOrder,
 } from "@/lib/admin";
+import { formatVnd } from "@/lib/money";
 import type { AuthClient } from "@/lib/supabase/server";
 
 function mockAuthClient(options: {

@@ -77,7 +77,7 @@ export function WarehouseView({ result, filters }: WarehouseViewProps) {
             name="q"
             type="search"
             defaultValue={filters.q}
-            placeholder="Tên biến thể hoặc SKU"
+            placeholder="Tên sản phẩm, biến thể hoặc SKU"
             className={styles.input}
           />
         </div>
@@ -125,10 +125,10 @@ export function WarehouseView({ result, filters }: WarehouseViewProps) {
                   return (
                     <li key={variant.id}>
                       <Link
-                        href={warehouseHref(filters, {
+                        href={`${warehouseHref(filters, {
                           variantId: variant.id,
                           historyPage: 1,
-                        })}
+                        })}#kho-selected-heading`}
                         className={styles.alertItem}
                       >
                         <span className={styles.variantName}>
@@ -234,10 +234,10 @@ export function WarehouseView({ result, filters }: WarehouseViewProps) {
                           <span className={styles.badge}>Đang ẩn</span>
                         ) : null}
                         <Link
-                          href={warehouseHref(filters, {
+                          href={`${warehouseHref(filters, {
                             variantId: variant.id,
                             historyPage: 1,
-                          })}
+                          })}#kho-selected-heading`}
                           className={styles.selectLink}
                           aria-current={selected ? "true" : undefined}
                         >

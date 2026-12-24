@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState } from "react";
 import { restockAction, stocktakeAction } from "./actions";
 import styles from "./kho.module.css";
 import { INITIAL_STOCK_FORM_STATE } from "@/lib/stock";
@@ -18,20 +18,6 @@ export function StockForms({ variantId, stock, reserved }: StockFormsProps) {
   );
   const [stocktakeState, stocktakeFormAction, stocktakePending] =
     useActionState(stocktakeAction, INITIAL_STOCK_FORM_STATE);
-  const restockFormRef = useRef<HTMLFormElement>(null);
-  const stocktakeFormRef = useRef<HTMLFormElement>(null);
-
-  useEffect(() => {
-    if (restockState.status === "success") {
-      restockFormRef.current?.reset();
-    }
-  }, [restockState]);
-
-  useEffect(() => {
-    if (stocktakeState.status === "success") {
-      stocktakeFormRef.current?.reset();
-    }
-  }, [stocktakeState]);
 
   const restockErrors = restockState.fieldErrors ?? {};
   const stocktakeErrors = stocktakeState.fieldErrors ?? {};
@@ -39,7 +25,6 @@ export function StockForms({ variantId, stock, reserved }: StockFormsProps) {
   return (
     <div className={styles.forms}>
       <form
-        ref={restockFormRef}
         action={restockFormAction}
         className={styles.form}
         noValidate
@@ -68,6 +53,7 @@ export function StockForms({ variantId, stock, reserved }: StockFormsProps) {
           </label>
           <input
             id="restock-quantity"
+            defaultValue={restockState.values?.quantity}
             name="quantity"
             type="number"
             inputMode="numeric"
@@ -93,6 +79,7 @@ export function StockForms({ variantId, stock, reserved }: StockFormsProps) {
           </label>
           <textarea
             id="restock-note"
+            defaultValue={restockState.values?.note}
             name="note"
             rows={2}
             className={styles.textarea}
@@ -122,7 +109,6 @@ export function StockForms({ variantId, stock, reserved }: StockFormsProps) {
       </form>
 
       <form
-        ref={stocktakeFormRef}
         action={stocktakeFormAction}
         className={styles.form}
         noValidate
@@ -152,6 +138,7 @@ export function StockForms({ variantId, stock, reserved }: StockFormsProps) {
           </label>
           <input
             id="stocktake-counted"
+            defaultValue={stocktakeState.values?.counted}
             name="counted"
             type="number"
             inputMode="numeric"
@@ -176,6 +163,7 @@ export function StockForms({ variantId, stock, reserved }: StockFormsProps) {
           </label>
           <textarea
             id="stocktake-note"
+            defaultValue={stocktakeState.values?.note}
             name="note"
             rows={2}
             className={styles.textarea}

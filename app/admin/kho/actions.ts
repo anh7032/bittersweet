@@ -30,17 +30,19 @@ export async function restockAction(
   // Luôn kiểm vai trò từ phiên đăng nhập, không tin người làm do form gửi lên.
   const access = await requireAdminAccess(supabase);
 
-  const parsed = restockSchema.safeParse({
+  const values = {
     variantId: formText(formData, "variantId"),
     quantity: formText(formData, "quantity"),
     note: formText(formData, "note"),
-  });
+  };
+  const parsed = restockSchema.safeParse(values);
 
   if (!parsed.success) {
     return {
       status: "error",
       message: "Kiểm tra lại thông tin nhập hàng.",
       fieldErrors: stockFieldErrors(parsed.error),
+      values,
     };
   }
 
@@ -55,12 +57,16 @@ export async function restockAction(
   );
 
   if (error) {
-    return { status: "error", message: stockErrorMessage(error.message) };
+    return {
+      status: "error",
+      message: stockErrorMessage(error.message),
+      values,
+    };
   }
 
   const result = restockResultSchema.safeParse(data);
   if (!result.success) {
-    return { status: "error", message: STOCK_ACTION_ERROR_MESSAGE };
+    return { status: "error", message: STOCK_ACTION_ERROR_MESSAGE, values };
   }
 
   revalidatePath("/admin/kho");
@@ -78,17 +84,19 @@ export async function stocktakeAction(
   const supabase = await createServerSupabaseClient();
   const access = await requireAdminAccess(supabase);
 
-  const parsed = stocktakeSchema.safeParse({
+  const values = {
     variantId: formText(formData, "variantId"),
     counted: formText(formData, "counted"),
     note: formText(formData, "note"),
-  });
+  };
+  const parsed = stocktakeSchema.safeParse(values);
 
   if (!parsed.success) {
     return {
       status: "error",
       message: "Kiểm tra lại thông tin kiểm kho.",
       fieldErrors: stockFieldErrors(parsed.error),
+      values,
     };
   }
 
@@ -103,12 +111,16 @@ export async function stocktakeAction(
   );
 
   if (error) {
-    return { status: "error", message: stockErrorMessage(error.message) };
+    return {
+      status: "error",
+      message: stockErrorMessage(error.message),
+      values,
+    };
   }
 
   const result = stocktakeResultSchema.safeParse(data);
   if (!result.success) {
-    return { status: "error", message: STOCK_ACTION_ERROR_MESSAGE };
+    return { status: "error", message: STOCK_ACTION_ERROR_MESSAGE, values };
   }
 
   revalidatePath("/admin/kho");

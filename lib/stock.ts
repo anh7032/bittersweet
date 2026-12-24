@@ -38,6 +38,8 @@ export type StockFormState = {
   status: "idle" | "error" | "success";
   message?: string;
   fieldErrors?: Partial<Record<StockFormField, string>>;
+  /** Dữ liệu đã gõ, trả lại khi lỗi vì React tự xóa form sau mỗi lần gửi. */
+  values?: Partial<Record<StockFormField, string>>;
 };
 
 export const INITIAL_STOCK_FORM_STATE: StockFormState = { status: "idle" };
@@ -327,7 +329,11 @@ export type WarehouseResult =
       historyTotal: number;
       historyTotalPages: number;
     }
-  | { ok: false; error: string };
+  | { ok: false; error: string; outOfRange?: boolean };
+
+/** PostgREST trả mã này khi số trang vượt quá trang cuối. */
+const OUT_OF_RANGE_CODE = "PGRST103";
+const PRODUCT_MATCH_LIMIT = 100;
 
 const VARIANT_SELECT =
   "id, name, sku, stock, reserved, is_active, products(name)";
@@ -376,10 +382,28 @@ export async function loadWarehouse(
     .range(from, from + VARIANTS_PAGE_SIZE - 1);
 
   if (filters.q) {
-    // shortcut: tìm theo tên biến thể và SKU, chưa tìm theo tên sản phẩm; sửa khi chủ tiệm cần tìm theo tên sản phẩm.
-    variantQuery = variantQuery.or(
-      `name.ilike.%${filters.q}%,sku.ilike.%${filters.q}%`,
-    );
+    // shortcut: chỉ lấy 100 sản phẩm đầu khớp tên; sửa bằng hàm SQL khi từ khóa ngắn khớp nhiều hơn.
+    const { data: products, error } = await service
+      .from("products")
+      .select("id")
+      .ilike("name", `%${filters.q}%`)
+      .order("name")
+      .limit(PRODUCT_MATCH_LIMIT);
+
+    if (error) {
+      return { ok: false, error: WAREHOUSE_ERROR_MESSAGE };
+    }
+
+    const conditions = [
+      `name.ilike.%${filters.q}%`,
+      `sku.ilike.%${filters.q}%`,
+    ];
+    if (products.length > 0) {
+      conditions.push(
+        `product_id.in.(${products.map((product) => product.id).join(",")})`,
+      );
+    }
+    variantQuery = variantQuery.or(conditions.join(","));
   }
 
   const [variantsResult, lowStockResult] = await Promise.all([
@@ -394,7 +418,11 @@ export async function loadWarehouse(
   ]);
 
   if (variantsResult.error || lowStockResult.error) {
-    return { ok: false, error: WAREHOUSE_ERROR_MESSAGE };
+    return {
+      ok: false,
+      error: WAREHOUSE_ERROR_MESSAGE,
+      outOfRange: variantsResult.error?.code === OUT_OF_RANGE_CODE,
+    };
   }
 
   const parsedVariants = z
@@ -451,7 +479,11 @@ export async function loadWarehouse(
       .range(historyFrom, historyFrom + HISTORY_PAGE_SIZE - 1);
 
     if (error) {
-      return { ok: false, error: WAREHOUSE_ERROR_MESSAGE };
+      return {
+        ok: false,
+        error: WAREHOUSE_ERROR_MESSAGE,
+        outOfRange: error.code === OUT_OF_RANGE_CODE,
+      };
     }
 
     const parsed = z.array(stockMoveRowSchema).safeParse(data ?? []);

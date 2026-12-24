@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import styles from "./kho.module.css";
 import { WarehouseView } from "./warehouse-view";
 import { requireAdminOrRedirect } from "@/lib/admin";
@@ -6,6 +7,7 @@ import { ROLE_LABELS } from "@/lib/auth";
 import {
   loadWarehouse,
   parseWarehouseFilters,
+  warehouseHref,
   type RawSearchParams,
 } from "@/lib/stock";
 import {
@@ -36,6 +38,14 @@ export default async function AdminKhoPage({
     createServiceSupabaseClient,
     filters,
   );
+
+  if (
+    !result.ok &&
+    result.outOfRange &&
+    (filters.page > 1 || filters.historyPage > 1)
+  ) {
+    redirect(warehouseHref(filters, { page: 1, historyPage: 1 }));
+  }
 
   return (
     <>

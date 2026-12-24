@@ -539,6 +539,7 @@ describe("nhập hàng và kiểm kho qua server action (database local)", () =>
     );
     expect(longNote.status).toBe("error");
     expect(longNote.fieldErrors?.note).toContain("500");
+    expect(longNote.values?.quantity).toBe("3");
 
     const missing = await restockAction(
       INITIAL_STOCK_FORM_STATE,
@@ -786,6 +787,21 @@ describe("trang kho: tìm kiếm, cảnh báo sắp hết, phân trang và lịc
       expect(page2.variants[0].name).toContain(`${prefix}-11`);
       expect(page2.variants[1].name).toContain(`${prefix}-12`);
     }
+
+    // Gõ tên sản phẩm vẫn ra đủ biến thể của sản phẩm đó.
+    const byProduct = await loadWarehouse(
+      staff.client,
+      () => serviceClient!,
+      parseWarehouseFilters({ q: `Sản phẩm sap-het ${suffix}` }),
+    );
+    expect(byProduct).toMatchObject({ ok: true, total: 3 });
+
+    const beyond = await loadWarehouse(
+      staff.client,
+      () => serviceClient!,
+      parseWarehouseFilters({ q: prefix, trang: "99" }),
+    );
+    expect(beyond).toMatchObject({ ok: false, outOfRange: true });
 
     activeServerClient = owner.client;
     const element = await AdminKhoPage({

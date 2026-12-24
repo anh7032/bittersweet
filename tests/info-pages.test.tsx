@@ -8,6 +8,7 @@ import GioiThieuPage from "@/app/(thong-tin)/gioi-thieu/page";
 import InfoLayout from "@/app/(thong-tin)/layout";
 import LienHePage from "@/app/(thong-tin)/lien-he/page";
 import { SiteFooter } from "@/components/site-footer";
+import { SHOP } from "@/lib/shop";
 
 const PAGES = [
   { name: "giới thiệu", Component: GioiThieuPage, heading: "Giới thiệu Bittersweet" },
@@ -20,13 +21,14 @@ const PAGES = [
 
 describe("các trang thông tin và chính sách", () => {
   it.each(PAGES)(
-    "trang $name có tiêu đề riêng, ghi rõ Đang cập nhật và không bịa email liên hệ",
+    "trang $name có tiêu đề riêng, ghi rõ Đang cập nhật và chỉ dùng email của tiệm",
     ({ Component, heading }) => {
       const html = renderToStaticMarkup(<Component />);
 
       expect(html).toContain(heading);
       expect(html).toContain("Đang cập nhật");
-      expect(html).not.toMatch(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
+      const emails = html.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi) ?? [];
+      expect(emails.every((email) => email === SHOP.email)).toBe(true);
     },
   );
 

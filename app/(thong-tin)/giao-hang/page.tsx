@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SHOP } from "@/lib/shop";
+import { FREE_SHIPPING_HCM_FROM, SHIPPING_FEES, SHOP } from "@/lib/shop";
 import styles from "../info-page.module.css";
 
 export const metadata: Metadata = {
@@ -7,14 +7,16 @@ export const metadata: Metadata = {
   description: "Thông tin chính sách giao hàng dự kiến của Bittersweet, tiệm nhạc cụ.",
 };
 
+const dong = (value: number) => `${value.toLocaleString("vi-VN")}đ`;
+
 export default function GiaoHangPage() {
   return (
     <>
       <header className={styles.header}>
         <h1 className={styles.title}>Chính sách giao hàng</h1>
         <p className={styles.lead}>
-          Khung thông tin giao hàng và nhận tại tiệm của Bittersweet. Biểu phí và thời
-          gian cụ thể sẽ được công bố trước khi mở bán.
+          Cách giao hàng và nhận tại tiệm của Bittersweet. Biểu phí dưới đây là mức dự
+          kiến, tiệm sẽ chốt lại với đơn vị vận chuyển trước khi mở bán.
         </p>
       </header>
 
@@ -39,26 +41,42 @@ export default function GiaoHangPage() {
           Các nhạc cụ cồng kềnh như piano, trống có cách tính riêng. Tổng phí giao sẽ hiển
           thị rõ ràng trước khi khách xác nhận đặt đơn.
         </p>
-        <dl className={styles.details}>
-          <div className={styles.detailRow}>
-            <dt>Phạm vi giao hàng</dt>
-            <dd>
-              <span className={styles.pending}>Đang cập nhật</span>
-            </dd>
-          </div>
-          <div className={styles.detailRow}>
-            <dt>Bảng phí theo khu vực và kích thước</dt>
-            <dd>
-              <span className={styles.pending}>Đang cập nhật</span>
-            </dd>
-          </div>
-          <div className={styles.detailRow}>
-            <dt>Phí giao piano, trống (hàng cồng kềnh)</dt>
-            <dd>
-              <span className={styles.pending}>Đang cập nhật</span>
-            </dd>
-          </div>
-        </dl>
+        <table className={styles.table}>
+          <caption>Phí giao dự kiến theo cỡ hàng</caption>
+          <thead>
+            <tr>
+              <th scope="col">Cỡ hàng</th>
+              <th scope="col">TP. Hồ Chí Minh</th>
+              <th scope="col">Tỉnh khác</th>
+            </tr>
+          </thead>
+          <tbody>
+            {SHIPPING_FEES.map((row) => (
+              <tr key={row.size}>
+                <th scope="row">
+                  {row.size}
+                  <span>{row.examples}</span>
+                </th>
+                <td className="price">{dong(row.hcm)}</td>
+                <td className="price">{dong(row.other)}</td>
+              </tr>
+            ))}
+            <tr>
+              <th scope="row">
+                Cồng kềnh
+                <span>Piano, bộ trống, contrabass</span>
+              </th>
+              <td colSpan={2}>Báo giá riêng trước khi xác nhận đơn</td>
+            </tr>
+          </tbody>
+        </table>
+        <ul className={styles.list}>
+          <li>Nhận tại tiệm: miễn phí.</li>
+          <li>
+            Miễn phí giao trong TP. Hồ Chí Minh cho đơn từ {dong(FREE_SHIPPING_HCM_FROM)},
+            trừ hàng cồng kềnh.
+          </li>
+        </ul>
       </section>
 
       <section className={styles.block} aria-labelledby="thoi-gian-giao">

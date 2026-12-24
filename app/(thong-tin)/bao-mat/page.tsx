@@ -129,7 +129,7 @@ export default function BaoMatPage() {
           <div className={styles.detailRow}>
             <dt>Email / điện thoại / địa chỉ tiếp nhận</dt>
             <dd>
-              <a href={SHOP.phoneHref}>{SHOP.phone}</a>, {SHOP.address}
+              <a href={`mailto:${SHOP.email}`}>{SHOP.email}</a>, <a href={SHOP.phoneHref}>{SHOP.phone}</a>, {SHOP.address}
             </dd>
           </div>
           <div className={styles.detailRow}>

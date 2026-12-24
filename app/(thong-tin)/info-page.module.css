@@ -125,6 +125,33 @@
   font-weight: 500;
 }
 
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table caption {
+  text-align: left;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  padding-bottom: 0.5rem;
+}
+
+.table th,
+.table td {
+  padding: 0.75rem 0.5rem 0.75rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.table th span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
 .legalNote {
   font-size: 0.9375rem;
   color: var(--muted);

@@ -1,7 +1,16 @@
 // Thông tin công khai của tiệm, chủ tiệm cung cấp ngày 24/12/2026.
 export const SHOP = {
   address: "488/7 Phan Văn Trị, phường An Nhơn, TP. Hồ Chí Minh",
+  email: "bittersweet@gmail.com",
   phone: "0908 299 929",
   phoneHref: "tel:+84908299929",
   returnDays: 7,
 } as const;
+
+// Phí giao dự kiến (đồng), chủ tiệm duyệt ngày 24/12/2026. Hàng cồng kềnh báo giá riêng.
+export const SHIPPING_FEES = [
+  { size: "Nhỏ", examples: "Phụ kiện, sáo, harmonica", hcm: 25_000, other: 35_000 },
+  { size: "Vừa", examples: "Ukulele, violin, trumpet", hcm: 40_000, other: 60_000 },
+  { size: "Lớn", examples: "Guitar, keyboard, cajon", hcm: 80_000, other: 150_000 },
+] as const;
+export const FREE_SHIPPING_HCM_FROM = 2_000_000;

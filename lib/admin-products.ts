@@ -19,9 +19,9 @@ export const INVALID_PRICE_MESSAGE =
 export const PRICE_TOO_LARGE_MESSAGE =
   "Giá tối đa 2.000.000.000 ₫.";
 export const PRODUCT_HAS_ORDERS_DELETE_MESSAGE =
-  "Sản phẩm đã có đơn hàng nên không thể xóa. Hãy ẩn sản phẩm để ngừng bán.";
+  "Sản phẩm đã có đơn hàng hoặc lịch sử kho nên không thể xóa. Hãy ẩn sản phẩm để ngừng bán.";
 export const VARIANT_HAS_ORDERS_DELETE_MESSAGE =
-  "Biến thể đã có đơn hàng nên không thể xóa. Hãy ẩn biến thể để ngừng bán.";
+  "Biến thể đã có đơn hàng hoặc lịch sử kho nên không thể xóa. Hãy ẩn biến thể để ngừng bán.";
 export const PRODUCTS_LOAD_ERROR_MESSAGE =
   "Không tải được danh sách sản phẩm. Vui lòng thử lại.";
 export const PRODUCT_SAVE_ERROR_MESSAGE =
@@ -400,6 +400,14 @@ export async function listAdminProducts(
     .order("updated_at", { ascending: false })
     .order("id", { ascending: false })
     .range(from, to);
+
+  // Trang vượt quá trang cuối (ví dụ sau khi xóa bớt sản phẩm): quay về trang 1.
+  if (error?.code === "PGRST103" && query.page > 1) {
+    return listAdminProducts(supabase, getServiceClient, {
+      ...rawQuery,
+      page: 1,
+    });
+  }
 
   if (error) {
     return { ok: false, error: PRODUCTS_LOAD_ERROR_MESSAGE, query };

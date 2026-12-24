@@ -9,7 +9,7 @@ import {
 } from "../actions";
 import styles from "../products.module.css";
 import adminStyles from "../../admin.module.css";
-import { formatVnd } from "@/lib/admin";
+import { formatVnd } from "@/lib/money";
 import {
   GENERIC_ACTION_ERROR_MESSAGE,
   VARIANT_HAS_ORDERS_DELETE_MESSAGE,

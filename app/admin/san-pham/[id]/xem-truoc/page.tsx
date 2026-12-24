@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import adminStyles from "../../../admin.module.css";
 import styles from "../../products.module.css";
-import { formatVnd, requireAdminOrRedirect } from "@/lib/admin";
+import { requireAdminOrRedirect } from "@/lib/admin";
+import { formatVnd } from "@/lib/money";
 import {
   getAdminProductDetail,
   PRODUCT_STATUS_LABELS,

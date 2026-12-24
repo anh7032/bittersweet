@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import adminStyles from "../admin.module.css";
 import styles from "./products.module.css";
-import { formatVietnamDateTime, formatVnd, requireAdminOrRedirect } from "@/lib/admin";
+import { formatVietnamDateTime, requireAdminOrRedirect } from "@/lib/admin";
+import { formatVnd } from "@/lib/money";
 import {
   listAdminProducts,
   PRODUCT_STATUS_LABELS,

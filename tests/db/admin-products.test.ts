@@ -300,6 +300,14 @@ describe("thêm, sửa, tìm, ẩn và bảo vệ sản phẩm có đơn", () =>
     if (found.ok) {
       expect(found.items.some((i) => i.id === prodRes.id)).toBe(true);
     }
+
+    // Trang vượt quá trang cuối quay về trang 1 thay vì báo lỗi.
+    const beyond = await listAdminProducts(staff.client, () => serviceClient!, {
+      q: "dan tranh",
+      status: "draft",
+      page: 999,
+    });
+    expect(beyond).toMatchObject({ ok: true, page: 1 });
   });
 
   it("sản phẩm đã có đơn không xóa được nhưng ẩn được; sản phẩm chưa có đơn xóa được", async () => {

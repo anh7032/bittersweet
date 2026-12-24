@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { formatVnd } from "@/lib/money";
 import { FREE_SHIPPING_HCM_FROM, SHIPPING_FEES, SHOP } from "@/lib/shop";
 import styles from "../info-page.module.css";
 
@@ -6,8 +7,6 @@ export const metadata: Metadata = {
   title: "Giao hàng",
   description: "Thông tin chính sách giao hàng dự kiến của Bittersweet, tiệm nhạc cụ.",
 };
-
-const dong = (value: number) => `${value.toLocaleString("vi-VN")}đ`;
 
 export default function GiaoHangPage() {
   return (
@@ -57,8 +56,8 @@ export default function GiaoHangPage() {
                   {row.size}
                   <span>{row.examples}</span>
                 </th>
-                <td className="price">{dong(row.hcm)}</td>
-                <td className="price">{dong(row.other)}</td>
+                <td className="price">{formatVnd(row.hcm)}</td>
+                <td className="price">{formatVnd(row.other)}</td>
               </tr>
             ))}
             <tr>
@@ -73,7 +72,7 @@ export default function GiaoHangPage() {
         <ul className={styles.list}>
           <li>Nhận tại tiệm: miễn phí.</li>
           <li>
-            Miễn phí giao trong TP. Hồ Chí Minh cho đơn từ {dong(FREE_SHIPPING_HCM_FROM)},
+            Miễn phí giao trong TP. Hồ Chí Minh cho đơn từ {formatVnd(FREE_SHIPPING_HCM_FROM)},
             trừ hàng cồng kềnh.
           </li>
         </ul>

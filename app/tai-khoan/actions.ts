@@ -49,7 +49,7 @@ export async function registerAction(
     }
   }
 
-  return state;
+  return { ...state, email: formText(formData, "email") };
 }
 
 export async function loginAction(
@@ -71,7 +71,7 @@ export async function loginAction(
     redirect(safeNextPath(formText(formData, "next"), "/tai-khoan"));
   }
 
-  return state;
+  return { ...state, email: formText(formData, "email") };
 }
 
 export async function forgotPasswordAction(
@@ -79,13 +79,14 @@ export async function forgotPasswordAction(
   formData: FormData,
 ): Promise<AuthFormState> {
   const supabase = await createServerSupabaseClient();
-  return requestPasswordReset(
+  const state = await requestPasswordReset(
     supabase,
     createServiceSupabaseClient(),
     { email: formText(formData, "email") },
     await getClientIp(),
     `${getSiteUrl()}/tai-khoan/xac-thuc`,
   );
+  return { ...state, email: formText(formData, "email") };
 }
 
 export async function resetPasswordAction(

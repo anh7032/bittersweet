@@ -38,6 +38,7 @@ export function RegisterForm() {
           type="email"
           inputMode="email"
           autoComplete="email"
+          defaultValue={state.email}
           spellCheck={false}
           placeholder="ban@vidu.com"
           className={styles.input}

@@ -34,6 +34,8 @@ export type AuthFormState = {
   status: "idle" | "error" | "success";
   message?: string;
   fieldErrors?: Partial<Record<AuthField, string>>;
+  /** Email vừa gõ, trả lại form để khách không phải nhập lại khi có lỗi. */
+  email?: string;
 };
 
 const emailSchema = z

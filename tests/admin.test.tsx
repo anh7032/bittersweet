@@ -117,16 +117,13 @@ describe("kiểm vai trò quản trị", () => {
       },
     ];
 
+    // Thứ tự thật do database xếp, kiểm ở tests/db/admin.test.ts.
+    const query = {
+      order: vi.fn(() => query),
+      limit: async () => ({ data: sampleRows, error: null }),
+    };
     const serviceClient = {
-      from: () => ({
-        select: () => ({
-          in: () => ({
-            order: () => ({
-              limit: async () => ({ data: sampleRows, error: null }),
-            }),
-          }),
-        }),
-      }),
+      from: () => ({ select: () => ({ in: () => query }) }),
     } as unknown as AuthClient;
 
     const getService = vi.fn(() => serviceClient);
@@ -139,11 +136,11 @@ describe("kiểm vai trò quản trị", () => {
     expect(getService).toHaveBeenCalledTimes(1);
     expect(result.ok).toBe(true);
     if (result.ok) {
-      expect(result.orders.map((o) => o.code)).toEqual([
-        "BS-261224-URGENT02",
-        "BS-261224-NEWCOD01",
-      ]);
+      expect(result.orders).toEqual(sampleRows);
     }
+    expect(query.order).toHaveBeenNthCalledWith(1, "status", {
+      ascending: false,
+    });
   });
 });
 

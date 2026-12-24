@@ -157,6 +157,8 @@ export async function loadPendingOrders(
     .from("orders")
     .select("id, code, created_at, payment_method, status, total")
     .in("status", [...PENDING_ORDER_STATUSES])
+    // can_xu_ly đứng cuối enum nên xếp giảm dần để đơn gấp không bị cắt khỏi 100 dòng.
+    .order("status", { ascending: false })
     .order("created_at", { ascending: false })
     .limit(100);
 
@@ -169,13 +171,5 @@ export async function loadPendingOrders(
     return { ok: false, error: PENDING_ORDERS_ERROR_MESSAGE };
   }
 
-  // Ưu tiên đơn cần xử lý khẩn (can_xu_ly) lên đầu, còn lại giữ mới nhất trước.
-  const orders = [...parsed.data].sort((a, b) => {
-    const aUrgent = a.status === "can_xu_ly" ? 0 : 1;
-    const bUrgent = b.status === "can_xu_ly" ? 0 : 1;
-    if (aUrgent !== bUrgent) return aUrgent - bUrgent;
-    return b.created_at.localeCompare(a.created_at);
-  });
-
-  return { ok: true, orders };
+  return { ok: true, orders: parsed.data };
 }

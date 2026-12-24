@@ -235,6 +235,27 @@ describe("phân quyền server action và đọc đơn quản trị (database lo
       );
     }
 
+    // Đơn gấp cũ vẫn đứng đầu dù có hơn 100 đơn mới hơn.
+    const { data: extra, error: extraError } = await serviceClient!
+      .from("orders")
+      .insert(
+        Array.from({ length: 101 }, (_, index) => ({
+          code: `BS-T40-${suffix}-N${index}`,
+          idempotency_key: `idem-${suffix}-n${index}`,
+          payment_method: "chuyen_khoan" as const,
+          status: "cho_thanh_toan" as const,
+          total: 100_000,
+        })),
+      )
+      .select("id");
+    expect(extraError).toBeNull();
+    createdOrderIds.push(...extra!.map((row) => row.id));
+
+    const crowded = await refreshPendingOrdersAction();
+    expect(crowded.ok && crowded.orders.map((o) => o.code)).toContain(
+      `BS-T40-${suffix}-CXL`,
+    );
+
     const owner = await createUserWithRole("chu_tiem");
     activeServerClient = owner.client;
 

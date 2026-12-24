@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SHOP } from "@/lib/shop";
 import styles from "../info-page.module.css";
 
 export const metadata: Metadata = {
@@ -26,7 +27,7 @@ export default function GiaoHangPage() {
           </li>
           <li>
             <strong>Nhận tại tiệm:</strong> khách đến trực tiếp cửa hàng để kiểm tra và
-            nhận nhạc cụ (địa chỉ tiệm: <span className={styles.pending}>Đang cập nhật</span>).
+            nhận nhạc cụ (địa chỉ tiệm: {SHOP.address}).
           </li>
         </ul>
       </section>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SHOP } from "@/lib/shop";
 import styles from "../info-page.module.css";
 
 export const metadata: Metadata = {
@@ -22,9 +23,7 @@ export default function DoiTraPage() {
         <dl className={styles.details}>
           <div className={styles.detailRow}>
             <dt>Số ngày được yêu cầu đổi trả</dt>
-            <dd>
-              <span className={styles.pending}>Đang cập nhật</span>
-            </dd>
+            <dd>{SHOP.returnDays} ngày kể từ ngày nhận hàng</dd>
           </div>
           <div className={styles.detailRow}>
             <dt>Điều kiện về tình trạng hàng hóa, hộp, phụ kiện</dt>
@@ -90,8 +89,7 @@ export default function DoiTraPage() {
           <li>Thực hiện đổi sang sản phẩm khác hoặc hoàn tiền theo phương thức đã chốt.</li>
         </ol>
         <p>
-          Đầu mối tiếp nhận yêu cầu đổi trả:{" "}
-          <span className={styles.pending}>Đang cập nhật</span>
+          Đầu mối tiếp nhận yêu cầu đổi trả: <a href={SHOP.phoneHref}>{SHOP.phone}</a>
         </p>
       </section>
 

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SHOP } from "@/lib/shop";
 import styles from "../info-page.module.css";
 
 export const metadata: Metadata = {
@@ -128,7 +129,7 @@ export default function BaoMatPage() {
           <div className={styles.detailRow}>
             <dt>Email / điện thoại / địa chỉ tiếp nhận</dt>
             <dd>
-              <span className={styles.pending}>Đang cập nhật</span>
+              <a href={SHOP.phoneHref}>{SHOP.phone}</a>, {SHOP.address}
             </dd>
           </div>
           <div className={styles.detailRow}>

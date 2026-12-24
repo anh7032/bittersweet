@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SHOP } from "@/lib/shop";
 import styles from "../info-page.module.css";
 
 export const metadata: Metadata = {
@@ -22,15 +23,11 @@ export default function LienHePage() {
         <dl className={styles.details}>
           <div className={styles.detailRow}>
             <dt>Địa chỉ tiệm</dt>
-            <dd>
-              <span className={styles.pending}>Đang cập nhật</span>
-            </dd>
+            <dd>{SHOP.address}</dd>
           </div>
           <div className={styles.detailRow}>
             <dt>Số điện thoại</dt>
-            <dd>
-              <span className={styles.pending}>Đang cập nhật</span>
-            </dd>
+            <dd><a href={SHOP.phoneHref}>{SHOP.phone}</a></dd>
           </div>
           <div className={styles.detailRow}>
             <dt>Email hỗ trợ</dt>
@@ -62,9 +59,7 @@ export default function LienHePage() {
         <dl className={styles.details}>
           <div className={styles.detailRow}>
             <dt>Đầu mối tiếp nhận khiếu nại</dt>
-            <dd>
-              <span className={styles.pending}>Đang cập nhật</span>
-            </dd>
+            <dd><a href={SHOP.phoneHref}>{SHOP.phone}</a></dd>
           </div>
           <div className={styles.detailRow}>
             <dt>Thời hạn phản hồi dự kiến</dt>

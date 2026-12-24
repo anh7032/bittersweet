@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SHOP } from "@/lib/shop";
 import styles from "../info-page.module.css";
 
 export const metadata: Metadata = {
@@ -77,9 +78,7 @@ export default function GioiThieuPage() {
           </div>
           <div className={styles.detailRow}>
             <dt>Địa chỉ trụ sở / Cửa hàng</dt>
-            <dd>
-              <span className={styles.pending}>Đang cập nhật</span>
-            </dd>
+            <dd>{SHOP.address}</dd>
           </div>
           <div className={styles.detailRow}>
             <dt>Năm thành lập</dt>

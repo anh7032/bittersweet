@@ -50,7 +50,7 @@ export function SiteFooter() {
           <ul className={styles.list}>
             {CATEGORY_LINKS.map((link) => (
               <li key={link.href}>
-                {/* shortcut: tắt prefetch khi các trang chưa được tạo (T13–T60), bật lại khi trang có thật */}
+                {/* shortcut: tắt prefetch khi các trang chưa được tạo (T13–T27), bật lại khi trang có thật */}
                 <Link href={link.href} prefetch={false} className={styles.link}>
                   {link.label}
                 </Link>
@@ -77,7 +77,7 @@ export function SiteFooter() {
           <ul className={styles.list}>
             {INFO_LINKS.map((link) => (
               <li key={link.href}>
-                <Link href={link.href} prefetch={false} className={styles.link}>
+                <Link href={link.href} className={styles.link}>
                   {link.label}
                 </Link>
               </li>

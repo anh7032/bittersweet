@@ -115,14 +115,14 @@ isOneToOne: false
                   ]
                 },"products": {
                   Row: {
-                    "brand_id": string | null,"category_id": string,"created_at": string,"description": string | null,"id": string,"name": string,"price": number,"slug": string,"specs": NonNullable<Json>,"status": Database["public"]['Enums']["product_status"],"updated_at": string
+                    "brand_id": string | null,"category_id": string,"created_at": string,"description": string | null,"id": string,"name": string,"price": number,"search_text": string,"slug": string,"specs": NonNullable<Json>,"status": Database["public"]['Enums']["product_status"],"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "brand_id"?: string | null,"category_id": string,"created_at"?: string,"description"?: string | null,"id"?: string,"name": string,"price": number,"slug": string,"specs"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["product_status"],"updated_at"?: string
+                    "brand_id"?: string | null,"category_id": string,"created_at"?: string,"description"?: string | null,"id"?: string,"name": string,"price": number,"search_text"?: string,"slug": string,"specs"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["product_status"],"updated_at"?: string
                   }
                   Update: {
-                    "brand_id"?: string | null,"category_id"?: string,"created_at"?: string,"description"?: string | null,"id"?: string,"name"?: string,"price"?: number,"slug"?: string,"specs"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["product_status"],"updated_at"?: string
+                    "brand_id"?: string | null,"category_id"?: string,"created_at"?: string,"description"?: string | null,"id"?: string,"name"?: string,"price"?: number,"search_text"?: string,"slug"?: string,"specs"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["product_status"],"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -211,8 +211,17 @@ isOneToOne: false
 "create_order":
 { Args: { "p_idempotency_key": string,"p_items": Json,"p_payment_method": string }; Returns: Json
                            },
+"product_search_text":
+{ Args: { "p_brand": string,"p_category": string,"p_name": string }; Returns: string
+                           },
 "restock_variant":
 { Args: { "p_actor_id": string,"p_note"?: string,"p_quantity": number,"p_variant_id": string }; Returns: Json
+                           },
+"search_normalize":
+{ Args: { "p_text": string }; Returns: string
+                           },
+"search_products":
+{ Args: { "p_brand"?: string,"p_category"?: string,"p_in_stock"?: boolean,"p_page"?: number,"p_page_size"?: number,"p_price_max"?: number,"p_price_min"?: number,"p_query"?: string,"p_sort"?: string }; Returns: Json
                            },
 "stocktake_variant":
 { Args: { "p_actor_id": string,"p_counted": number,"p_note": string,"p_variant_id": string }; Returns: Json

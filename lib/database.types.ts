@@ -211,6 +211,9 @@ isOneToOne: false
 "create_order":
 { Args: { "p_idempotency_key": string,"p_items": Json,"p_payment_method": string }; Returns: Json
                            },
+"expire_orders":
+{ Args: { "p_limit"?: number }; Returns: Json
+                           },
 "place_order":
 { Args: { "p_allow_sample"?: boolean,"p_expected_total": number,"p_idempotency_key": string,"p_items": Json,"p_payment_method": string,"p_recipient": Json,"p_shipping_fee": number }; Returns: Json
                            },

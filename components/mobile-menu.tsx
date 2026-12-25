@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
+import { CartCount } from "./cart-count";
 import styles from "./site-header.module.css";
 
 export type NavLink = {
@@ -108,6 +109,7 @@ export function MobileMenu({ links }: MobileMenuProps) {
                 onClick={() => setOpen(false)}
               >
                 {link.label}
+                {link.href === "/gio-hang" ? <CartCount /> : null}
               </Link>
             </li>
           ))}

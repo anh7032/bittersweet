@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
+import { AddToCart } from "./add-to-cart";
 import { Gallery } from "./gallery";
 import styles from "./product.module.css";
 import { formatVnd } from "@/lib/money";
@@ -78,6 +79,8 @@ export function ProductView({ product, children }: ProductViewProps) {
         ) : null}
 
         {details ? <p className={styles.muted}>{details}</p> : null}
+
+        {selected ? <AddToCart key={selected.id} variant={selected} /> : null}
 
         <ul className={styles.policies}>
           <li>

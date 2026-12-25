@@ -101,8 +101,8 @@ export const loadCategory = cache(
   },
 );
 
-const CARD_COLUMNS =
-  "name, slug, price, is_sample, brands(name), variants(price, stock), media(url, alt)";
+export const CARD_COLUMNS =
+  "id, name, slug, price, is_sample, brands(name), variants(price, stock), media(url, alt)";
 
 export async function loadNewestProducts(
   limit: number,
@@ -161,6 +161,172 @@ export async function loadCategoryProducts(
     page,
     totalPages: Math.max(1, Math.ceil(total / PRODUCTS_PAGE_SIZE)),
   };
+}
+
+export type Brand = { name: string; slug: string };
+
+export async function loadBrands(): Promise<Brand[]> {
+  const { data, error } = await createPublicClient()
+    .from("brands")
+    .select("name, slug")
+    .order("name");
+
+  if (error) throw new Error("Không tải được hãng", { cause: error });
+  return data;
+}
+
+export const SEARCH_SORTS = ["moi-nhat", "gia-tang", "gia-giam"] as const;
+export type SearchSort = (typeof SEARCH_SORTS)[number];
+
+export type ProductSearchParams = {
+  q: string;
+  category: string | null;
+  brand: string | null;
+  priceMin: number | null;
+  priceMax: number | null;
+  inStock: boolean;
+  sort: SearchSort;
+  page: number;
+};
+
+/** Giá vượt quá giới hạn này coi như sai và bỏ qua, tránh tràn số nguyên của database. */
+const MAX_SEARCH_PRICE = 2_000_000_000;
+
+const searchQuerySchema = z.string().trim().max(100).catch("");
+const searchSlugSchema = z
+  .string()
+  .trim()
+  .max(160)
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+  .nullable()
+  .catch(null);
+const searchPriceSchema = z.coerce
+  .number()
+  .int()
+  .min(0)
+  .max(MAX_SEARCH_PRICE);
+const searchInStockSchema = z
+  .literal("1")
+  .transform(() => true)
+  .catch(false);
+const searchSortSchema = z.enum(SEARCH_SORTS).catch("moi-nhat");
+
+function parseSearchPrice(value: unknown): number | null {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  if (trimmed === "") return null;
+
+  const parsed = searchPriceSchema.safeParse(trimmed);
+  return parsed.success ? parsed.data : null;
+}
+
+function singleValue(value: string | string[] | undefined): string | undefined {
+  return typeof value === "string" ? value : undefined;
+}
+
+/** Đọc bộ lọc trên URL; giá trị sai bị bỏ qua và dùng mặc định. */
+export function parseSearchParams(
+  input: Record<string, string | string[] | undefined>,
+): ProductSearchParams {
+  let priceMin = parseSearchPrice(singleValue(input["gia-tu"]));
+  let priceMax = parseSearchPrice(singleValue(input["gia-den"]));
+
+  // Khoảng giá ngược vẫn dùng được: coi như khách nhập nhầm hai đầu.
+  if (priceMin !== null && priceMax !== null && priceMin > priceMax) {
+    [priceMin, priceMax] = [priceMax, priceMin];
+  }
+
+  return {
+    q: searchQuerySchema.parse(singleValue(input.q)),
+    category: searchSlugSchema.parse(singleValue(input["danh-muc"])),
+    brand: searchSlugSchema.parse(singleValue(input.hang)),
+    priceMin,
+    priceMax,
+    inStock: searchInStockSchema.parse(singleValue(input["con-hang"])),
+    sort: searchSortSchema.parse(singleValue(input["sap-xep"])),
+    page: parsePage(singleValue(input.trang)),
+  };
+}
+
+/** Dựng lại URL tìm kiếm, giữ đủ bộ lọc và bỏ các giá trị mặc định cho gọn. */
+export function searchHref(
+  params: ProductSearchParams,
+  overrides: Partial<ProductSearchParams> = {},
+): string {
+  const merged = { ...params, ...overrides };
+  const query = new URLSearchParams();
+
+  if (merged.q) query.set("q", merged.q);
+  if (merged.category) query.set("danh-muc", merged.category);
+  if (merged.brand) query.set("hang", merged.brand);
+  if (merged.priceMin !== null) query.set("gia-tu", String(merged.priceMin));
+  if (merged.priceMax !== null) query.set("gia-den", String(merged.priceMax));
+  if (merged.inStock) query.set("con-hang", "1");
+  if (merged.sort !== "moi-nhat") query.set("sap-xep", merged.sort);
+  if (merged.page > 1) query.set("trang", String(merged.page));
+
+  const queryString = query.toString();
+  return queryString ? `/tim-kiem?${queryString}` : "/tim-kiem";
+}
+
+const SEARCH_SORT_VALUES: Record<SearchSort, string> = {
+  "moi-nhat": "newest",
+  "gia-tang": "price_asc",
+  "gia-giam": "price_desc",
+};
+
+const searchResultSchema = z.object({
+  ids: z.array(z.string()),
+  total: z.number().int().nonnegative(),
+  page: z.number().int().positive(),
+  total_pages: z.number().int().positive(),
+});
+
+export async function loadSearchProducts(
+  params: ProductSearchParams,
+): Promise<ProductPage> {
+  const client = createPublicClient();
+  const { data, error } = await client.rpc("search_products", {
+    p_query: params.q,
+    p_category: params.category ?? undefined,
+    p_brand: params.brand ?? undefined,
+    p_price_min: params.priceMin ?? undefined,
+    p_price_max: params.priceMax ?? undefined,
+    p_in_stock: params.inStock,
+    p_sort: SEARCH_SORT_VALUES[params.sort],
+    p_page: params.page,
+    p_page_size: PRODUCTS_PAGE_SIZE,
+  });
+
+  if (error) throw new Error("Không tìm được sản phẩm", { cause: error });
+
+  const result = searchResultSchema.parse(data);
+  const pageInfo = {
+    total: result.total,
+    page: result.page,
+    totalPages: result.total_pages,
+  };
+
+  if (result.ids.length === 0) return { items: [], ...pageInfo };
+
+  const { data: rows, error: rowsError } = await client
+    .from("products")
+    .select(CARD_COLUMNS)
+    .in("id", result.ids)
+    .eq("status", "published")
+    .eq("media.kind", "image")
+    .order("sort_order", { referencedTable: "media" })
+    .limit(1, { referencedTable: "media" });
+
+  if (rowsError) throw new Error("Không tải được sản phẩm", { cause: rowsError });
+
+  const rowsById = new Map(rows.map((row) => [row.id, row]));
+  const items = result.ids
+    .map((id) => rowsById.get(id))
+    .filter((row) => row !== undefined)
+    .map(toProductCard);
+
+  return { items, ...pageInfo };
 }
 
 const specsSchema = z

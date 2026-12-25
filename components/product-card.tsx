@@ -34,7 +34,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
 
       {product.brand ? <p className={styles.brand}>{product.brand}</p> : null}
       <h3 className={styles.name}>
-        {/* shortcut: trang sản phẩm có ở T15, khi đó bỏ prefetch={false} */}
+        {/* Không tải trước: một trang có 24 thẻ, mỗi thẻ là một lần đọc database. */}
         <Link
           href={`/san-pham/${product.slug}`}
           prefetch={false}

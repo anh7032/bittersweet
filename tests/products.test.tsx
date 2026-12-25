@@ -1,7 +1,13 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ProductCard } from "@/components/product-card";
-import { parsePage, toProductCard } from "@/lib/products";
+import { ProductView, stockLabel } from "@/app/san-pham/[slug]/product-view";
+import {
+  parsePage,
+  productJsonLd,
+  toProductCard,
+  type ProductDetail,
+} from "@/lib/products";
 
 const row = {
   name: "Đàn tranh 16 dây",
@@ -64,5 +70,64 @@ describe("thẻ sản phẩm", () => {
     expect(html).toContain("Chưa có ảnh");
     expect(html).toContain("Hết hàng");
     expect(html).not.toContain("<img");
+  });
+});
+
+const detail: ProductDetail = {
+  name: "Sáo trúc",
+  slug: "sao-truc",
+  description: "Sáo tông Đô",
+  price: 300_000,
+  brand: null,
+  category: { name: "Kèn & Sáo", slug: "ken-sao" },
+  specs: [["Tông", "Đô"]],
+  variants: [
+    { id: "a", name: "Tông Đô", sku: "S-A", color: null, size: null, price: 250_000, stock: 0 },
+    { id: "b", name: "Tông Rê", sku: "S-B", color: "Nâu", size: "45 cm", price: 300_000, stock: 3 },
+  ],
+  images: [
+    { id: "1", url: "https://example.com/a.jpg", alt: "Ảnh tông Đô", variantId: "a", author: "An", license: "CC BY 4.0", sourceUrl: "https://example.com/a" },
+    { id: "2", url: "https://example.com/b.jpg", alt: "Ảnh tông Rê", variantId: "b", author: "Bình", license: "CC BY 4.0", sourceUrl: "https://example.com/b" },
+    { id: "3", url: "https://example.com/c.jpg", alt: "Ảnh chung", variantId: null, author: "Chi", license: "CC0", sourceUrl: "https://example.com/c" },
+  ],
+};
+
+describe("trang sản phẩm", () => {
+  it("chọn sẵn bản còn hàng, hiện giá, tồn, ảnh và ghi công ảnh của bản đó", () => {
+    const html = renderToStaticMarkup(<ProductView product={detail}>{null}</ProductView>);
+    expect(html).toContain("300.000\u00A0₫");
+    expect(html).toContain("Còn 3 sản phẩm");
+    expect(html).toContain("Ảnh tông Rê");
+    expect(html).toContain("Ảnh chung");
+    expect(html).not.toContain("Ảnh tông Đô");
+    expect(html).toContain("Bình</a>, CC BY 4.0");
+    expect(html).toContain("(hết hàng)");
+    expect(html).toContain("Màu: Nâu. Cỡ: 45 cm");
+  });
+
+  it("không có biến thể hay ảnh vẫn hiện được", () => {
+    const html = renderToStaticMarkup(
+      <ProductView product={{ ...detail, variants: [], images: [] }}>{null}</ProductView>,
+    );
+    expect(html).toContain("Hết hàng");
+    expect(html).toContain("Chưa có ảnh");
+    expect(html).not.toContain("Chọn phiên bản");
+  });
+
+  it("ghi số tồn thật khi còn ít", () => {
+    expect([0, 1, 5, 6].map(stockLabel)).toEqual([
+      "Hết hàng",
+      "Còn 1 sản phẩm",
+      "Còn 5 sản phẩm",
+      "Còn hàng",
+    ]);
+  });
+
+  it("dữ liệu cấu trúc có giá và tình trạng từng biến thể", () => {
+    const data = productJsonLd(detail, "https://bittersweet.example");
+    expect(data.offers).toMatchObject([
+      { price: 250_000, priceCurrency: "VND", availability: "https://schema.org/OutOfStock" },
+      { price: 300_000, availability: "https://schema.org/InStock", url: "https://bittersweet.example/san-pham/sao-truc" },
+    ]);
   });
 });

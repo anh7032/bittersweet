@@ -1,0 +1,97 @@
+"use client";
+
+import Link from "next/link";
+import { useState, type ReactNode } from "react";
+import { Gallery } from "./gallery";
+import styles from "./product.module.css";
+import { formatVnd } from "@/lib/money";
+import type { ProductDetail } from "@/lib/products";
+
+const LOW_STOCK = 5;
+
+export function stockLabel(stock: number): string {
+  if (stock <= 0) return "Hết hàng";
+  return stock <= LOW_STOCK ? `Còn ${stock} sản phẩm` : "Còn hàng";
+}
+
+type ProductViewProps = {
+  product: ProductDetail;
+  /** Phần không đổi theo biến thể, dựng sẵn ở server. */
+  children: ReactNode;
+};
+
+export function ProductView({ product, children }: ProductViewProps) {
+  const { variants } = product;
+  // Mở trang là thấy bản còn hàng trước.
+  const [selectedId, setSelectedId] = useState(
+    () => (variants.find((variant) => variant.stock > 0) ?? variants[0])?.id,
+  );
+  const selected = variants.find((variant) => variant.id === selectedId);
+  const images = [
+    ...product.images.filter((image) => image.variantId === selectedId),
+    ...product.images.filter((image) => image.variantId === null),
+  ];
+  const details = [
+    selected?.color && `Màu: ${selected.color}`,
+    selected?.size && `Cỡ: ${selected.size}`,
+  ]
+    .filter(Boolean)
+    .join(". ");
+
+  return (
+    <div className={styles.layout}>
+      <Gallery key={images[0]?.id ?? "trong"} images={images} />
+
+      <div className={styles.info}>
+        {product.brand ? <p className={styles.muted}>{product.brand}</p> : null}
+        <h1 className={styles.title}>{product.name}</h1>
+
+        <div aria-live="polite" aria-atomic="true">
+          <p className={`price ${styles.price}`}>
+            {formatVnd(selected?.price ?? product.price)}
+          </p>
+          <p className={styles.stock}>{stockLabel(selected?.stock ?? 0)}</p>
+        </div>
+
+        {variants.length > 1 ? (
+          <fieldset className={styles.variants}>
+            <legend className={styles.legend}>Chọn phiên bản</legend>
+            <div className={styles.options}>
+              {variants.map((variant) => (
+                <label key={variant.id} className={styles.option}>
+                  <input
+                    type="radio"
+                    name="phien-ban"
+                    value={variant.id}
+                    checked={variant.id === selectedId}
+                    onChange={() => setSelectedId(variant.id)}
+                    className={styles.radio}
+                  />
+                  <span>
+                    {variant.name}
+                    {variant.stock <= 0 ? " (hết hàng)" : null}
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ) : null}
+
+        {details ? <p className={styles.muted}>{details}</p> : null}
+
+        <ul className={styles.policies}>
+          <li>
+            Phí giao tính theo cỡ hàng và nơi nhận.{" "}
+            <Link href="/giao-hang">Xem phí giao</Link>
+          </li>
+          <li>
+            <Link href="/doi-tra">Điều kiện đổi trả</Link> và{" "}
+            <Link href="/bao-hanh">bảo hành</Link>
+          </li>
+        </ul>
+
+        {children}
+      </div>
+    </div>
+  );
+}

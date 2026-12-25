@@ -179,7 +179,7 @@ Ký hiệu: ⏱ ước lượng · 📅 hạn · ⛓ phụ thuộc · 🏷 nhãn
 - **Việc cần làm:** Playwright chạy trên Supabase ở máy; đi từ tìm kiếm, sản phẩm, giỏ, đặt hàng; chạy ở cỡ điện thoại và máy tính.
 - 📁 `e2e/dat-cod.spec.ts`, `.github/workflows/ci.yml`
 - ✅ Chạy ở mỗi PR và là điều kiện để merge.
-- ▶ `npx playwright test`
+- ▶ `npm run test:e2e`
 - 🧠 Test đầu cuối nên phủ gì, không nên phủ gì.
 
 ### T26 — Tra cứu đơn

@@ -98,6 +98,27 @@ export const loadCategory = cache(
   },
 );
 
+const CARD_COLUMNS =
+  "name, slug, price, brands(name), variants(price, stock), media(url, alt)";
+
+export async function loadNewestProducts(
+  limit: number,
+): Promise<ProductCardData[]> {
+  const { data, error } = await createPublicClient()
+    .from("products")
+    .select(CARD_COLUMNS)
+    .eq("status", "published")
+    .eq("media.kind", "image")
+    .order("created_at", { ascending: false })
+    .order("id")
+    .order("sort_order", { referencedTable: "media" })
+    .limit(1, { referencedTable: "media" })
+    .limit(limit);
+
+  if (error) throw new Error("Không tải được hàng mới", { cause: error });
+  return data.map(toProductCard);
+}
+
 export type ProductPage = {
   items: ProductCardData[];
   total: number;
@@ -113,7 +134,7 @@ export async function loadCategoryProducts(
   const { data, error, count } = await createPublicClient()
     .from("products")
     .select(
-      "name, slug, price, brands(name), variants(price, stock), media(url, alt)",
+      CARD_COLUMNS,
       { count: "exact" },
     )
     .eq("category_id", categoryId)

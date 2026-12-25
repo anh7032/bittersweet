@@ -32,6 +32,14 @@ jobs:
       - name: Lấy biến môi trường Supabase local
         run: npx supabase status -o env >> "$GITHUB_ENV"
       - run: npm run test:db
+      # Nằm chung job bắt buộc này nên luồng mua hỏng là không merge được.
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: test-luong-mua
+          path: test-results/
+          if-no-files-found: ignore
 
   identity:
     runs-on: ubuntu-latest

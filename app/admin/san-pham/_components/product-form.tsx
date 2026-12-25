@@ -10,6 +10,7 @@ import {
   type ProductFormValues,
   type ProductStatus,
 } from "@/lib/admin-products";
+import { SHIP_SIZES, type ShipSize } from "@/lib/shipping";
 
 type ProductFormProps = {
   mode: "create" | "edit";
@@ -199,6 +200,41 @@ export function ProductForm({
           {fieldErrors.price ? (
             <p id="err-price" className={styles.fieldError}>
               {fieldErrors.price}
+            </p>
+          ) : null}
+        </div>
+
+        <div className={styles.field}>
+          <label htmlFor="product-ship-size" className={styles.label}>
+            Cỡ giao hàng *
+          </label>
+          <select
+            id="product-ship-size"
+            name="shipSize"
+            required
+            value={values.shipSize}
+            onChange={(e) =>
+              updateField("shipSize", e.target.value as ShipSize | "")
+            }
+            aria-invalid={Boolean(fieldErrors.shipSize)}
+            aria-describedby={
+              fieldErrors.shipSize ? "err-ship-size" : "hint-ship-size"
+            }
+            className={styles.select}
+          >
+            <option value="">Chọn cỡ</option>
+            {Object.entries(SHIP_SIZES).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+          <p id="hint-ship-size" className={styles.hint}>
+            Dùng để tính phí giao. Cồng kềnh thì tiệm báo phí riêng cho khách.
+          </p>
+          {fieldErrors.shipSize ? (
+            <p id="err-ship-size" className={styles.fieldError}>
+              {fieldErrors.shipSize}
             </p>
           ) : null}
         </div>

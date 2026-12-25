@@ -1,3 +1,5 @@
+import type { ShipSize } from "./shipping";
+
 /** Giỏ nằm ở máy khách, chỉ giữ mã phiên bản và số lượng. Giá và tồn luôn đọc lại từ server. */
 export type CartItem = {
   variantId: string;
@@ -14,6 +16,8 @@ export type CartVariant = {
   productName: string;
   productSlug: string;
   image: { url: string; alt: string } | null;
+  shipSize: ShipSize;
+  isSample: boolean;
 };
 
 export const MAX_CART_LINES = 50;

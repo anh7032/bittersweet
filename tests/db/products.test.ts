@@ -227,6 +227,8 @@ describe("giỏ hàng", () => {
         productName: `Món ${PRODUCTS_PAGE_SIZE + 1}`,
         productSlug: `mon-${PRODUCTS_PAGE_SIZE + 1}-${suffix}`,
         image: { url: "https://example.com/1.jpg", alt: "Ảnh một" },
+        shipSize: "cong_kenh",
+        isSample: false,
       },
     ]);
   });

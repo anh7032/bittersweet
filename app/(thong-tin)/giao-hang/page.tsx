@@ -65,12 +65,16 @@ export default function GiaoHangPage() {
                 Cồng kềnh
                 <span>Piano, bộ trống, contrabass</span>
               </th>
-              <td colSpan={2}>Báo giá riêng trước khi xác nhận đơn</td>
+              <td colSpan={2}>Gọi tiệm báo giá, hoặc nhận tại tiệm</td>
             </tr>
           </tbody>
         </table>
         <ul className={styles.list}>
           <li>Nhận tại tiệm: miễn phí.</li>
+          <li>Đơn nhiều món tính một lần phí, theo món có cỡ lớn nhất.</li>
+          <li>
+            Bình Dương và Bà Rịa – Vũng Tàu cũ tính theo mức tỉnh khác.
+          </li>
           <li>
             Miễn phí giao trong TP. Hồ Chí Minh cho đơn từ {formatVnd(FREE_SHIPPING_HCM_FROM)},
             trừ hàng cồng kềnh.

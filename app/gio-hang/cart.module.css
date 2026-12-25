@@ -36,6 +36,7 @@
 .primaryAction {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   min-height: var(--tap-min);
   padding: 0.625rem 1.5rem;
   border: none;
@@ -154,7 +155,7 @@
   background-color: var(--surface);
 }
 
-.summary a {
+.summary a:not(.primaryAction) {
   color: var(--action);
   font-weight: 700;
   text-decoration: underline;

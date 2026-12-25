@@ -66,6 +66,7 @@ export default async function NewProductPage() {
             brandId: "",
             description: "",
             price: "",
+            shipSize: "",
             status: "draft",
           }}
           categories={options.categories}

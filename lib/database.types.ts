@@ -101,28 +101,28 @@ isOneToOne: false
                   ]
                 },"orders": {
                   Row: {
-                    "code": string,"created_at": string,"expires_at": string | null,"id": string,"idempotency_key": string,"payment_method": Database["public"]['Enums']["payment_method"],"status": Database["public"]['Enums']["order_status"],"total": number
+                    "recipient_name": string | null,"recipient_phone": string | null,"delivery": string | null,"address": string | null,"note": string | null,"shipping_fee": number,"code": string,"created_at": string,"expires_at": string | null,"id": string,"idempotency_key": string,"payment_method": Database["public"]['Enums']["payment_method"],"status": Database["public"]['Enums']["order_status"],"total": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "code": string,"created_at"?: string,"expires_at"?: string | null,"id"?: string,"idempotency_key": string,"payment_method": Database["public"]['Enums']["payment_method"],"status": Database["public"]['Enums']["order_status"],"total": number
+                    "recipient_name"?: string | null,"recipient_phone"?: string | null,"delivery"?: string | null,"address"?: string | null,"note"?: string | null,"shipping_fee"?: number,"code": string,"created_at"?: string,"expires_at"?: string | null,"id"?: string,"idempotency_key": string,"payment_method": Database["public"]['Enums']["payment_method"],"status": Database["public"]['Enums']["order_status"],"total": number
                   }
                   Update: {
-                    "code"?: string,"created_at"?: string,"expires_at"?: string | null,"id"?: string,"idempotency_key"?: string,"payment_method"?: Database["public"]['Enums']["payment_method"],"status"?: Database["public"]['Enums']["order_status"],"total"?: number
+                    "recipient_name"?: string | null,"recipient_phone"?: string | null,"delivery"?: string | null,"address"?: string | null,"note"?: string | null,"shipping_fee"?: number,"code"?: string,"created_at"?: string,"expires_at"?: string | null,"id"?: string,"idempotency_key"?: string,"payment_method"?: Database["public"]['Enums']["payment_method"],"status"?: Database["public"]['Enums']["order_status"],"total"?: number
                   }
                   Relationships: [
 
                   ]
                 },"products": {
                   Row: {
-                    "brand_id": string | null,"category_id": string,"created_at": string,"description": string | null,"id": string,"is_sample": boolean,"name": string,"price": number,"search_text": string,"slug": string,"specs": NonNullable<Json>,"status": Database["public"]['Enums']["product_status"],"updated_at": string
+                    "ship_size": string,"brand_id": string | null,"category_id": string,"created_at": string,"description": string | null,"id": string,"is_sample": boolean,"name": string,"price": number,"search_text": string,"slug": string,"specs": NonNullable<Json>,"status": Database["public"]['Enums']["product_status"],"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "brand_id"?: string | null,"category_id": string,"created_at"?: string,"description"?: string | null,"id"?: string,"is_sample"?: boolean,"name": string,"price": number,"search_text"?: string,"slug": string,"specs"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["product_status"],"updated_at"?: string
+                    "ship_size"?: string,"brand_id"?: string | null,"category_id": string,"created_at"?: string,"description"?: string | null,"id"?: string,"is_sample"?: boolean,"name": string,"price": number,"search_text"?: string,"slug": string,"specs"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["product_status"],"updated_at"?: string
                   }
                   Update: {
-                    "brand_id"?: string | null,"category_id"?: string,"created_at"?: string,"description"?: string | null,"id"?: string,"is_sample"?: boolean,"name"?: string,"price"?: number,"search_text"?: string,"slug"?: string,"specs"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["product_status"],"updated_at"?: string
+                    "ship_size"?: string,"brand_id"?: string | null,"category_id"?: string,"created_at"?: string,"description"?: string | null,"id"?: string,"is_sample"?: boolean,"name"?: string,"price"?: number,"search_text"?: string,"slug"?: string,"specs"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["product_status"],"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -213,6 +213,9 @@ isOneToOne: false
                            },
 "expire_orders":
 { Args: { "p_limit"?: number }; Returns: Json
+                           },
+"place_order":
+{ Args: { "p_allow_sample"?: boolean,"p_expected_total": number,"p_idempotency_key": string,"p_items": Json,"p_payment_method": string,"p_recipient": Json,"p_shipping_fee": number }; Returns: Json
                            },
 "product_search_text":
 { Args: { "p_brand": string,"p_category": string,"p_name": string }; Returns: string

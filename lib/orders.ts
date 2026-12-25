@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { Database } from "./database.types";
+import type { Delivery } from "./shipping";
 
 export const createOrderSchema = z.strictObject({
   idempotencyKey: z.string().trim().min(1).max(128),
@@ -72,4 +73,83 @@ export async function createOrder(
   }
 
   return orderResultSchema.parse(data);
+}
+
+export type PlaceOrderInput = CreateOrderInput & {
+  recipient: {
+    name: string;
+    phone: string;
+    delivery: Delivery;
+    address: string | null;
+    note: string | null;
+  };
+  shippingFee: number;
+  /** Tổng khách nhìn thấy lúc bấm đặt. Database tính ra khác thì không tạo đơn. */
+  expectedTotal: number;
+  allowSample: boolean;
+};
+
+export type PlaceOrderResult =
+  | { ok: true; id: string }
+  | { ok: false; reason: "stock" | "total" | "sample" | "unknown" };
+
+const REASONS: Record<string, "stock" | "total" | "sample"> = {
+  "Không đủ tồn kho": "stock",
+  "Không tìm thấy biến thể": "stock",
+  "Sản phẩm không còn bán": "stock",
+  "Tổng tiền đã đổi": "total",
+  "Hàng mẫu chưa bán": "sample",
+};
+
+export async function placeOrder(
+  input: PlaceOrderInput,
+): Promise<PlaceOrderResult> {
+  const { data, error } = await createServiceClient().rpc("place_order", {
+    p_idempotency_key: input.idempotencyKey,
+    p_payment_method: input.paymentMethod,
+    p_items: input.items,
+    p_recipient: input.recipient,
+    p_shipping_fee: input.shippingFee,
+    p_expected_total: input.expectedTotal,
+    p_allow_sample: input.allowSample,
+  });
+
+  if (error) {
+    const reason = REASONS[error.message];
+    if (!reason) console.error("Không tạo được đơn", error);
+    return { ok: false, reason: reason ?? "unknown" };
+  }
+  return { ok: true, id: orderResultSchema.parse(data).id };
+}
+
+/** Phải đúng cả mã đơn và số điện thoại. Sai cái nào cũng chỉ trả null. */
+export async function findOrderId(
+  code: string,
+  phone: string,
+): Promise<string | null> {
+  const { data, error } = await createServiceClient()
+    .from("orders")
+    .select("id")
+    .eq("code", code)
+    .eq("recipient_phone", phone)
+    .maybeSingle();
+
+  if (error) throw new Error("Không tra được đơn hàng", { cause: error });
+  return data?.id ?? null;
+}
+
+/** Khách xem đơn bằng link có mã ngẫu nhiên, nên chỉ trả những gì trang kết quả cần, không có địa chỉ hay số điện thoại. */
+export async function loadOrderSummary(id: string) {
+  if (!z.uuid().safeParse(id).success) return null;
+
+  const { data, error } = await createServiceClient()
+    .from("orders")
+    .select(
+      "code, status, payment_method, delivery, shipping_fee, total, created_at, order_items(id, product_name, variant_name, quantity, line_total)",
+    )
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error) throw new Error("Không đọc được đơn hàng", { cause: error });
+  return data;
 }

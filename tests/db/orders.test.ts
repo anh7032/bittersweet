@@ -9,8 +9,12 @@ import type { Database } from "@/lib/database.types";
 import { createPublicClient } from "@/lib/db";
 import {
   createOrder,
+  findOrderId,
+  loadOrderSummary,
+  placeOrder,
   type CreateOrderInput,
   type OrderResult,
+  type PlaceOrderInput,
 } from "@/lib/orders";
 
 function readStatusEnv(): Record<string, string> {
@@ -63,6 +67,8 @@ let variantIdempotent = "";
 let variantLast = "";
 let variantDraft = "";
 let variantPrivate = "";
+let variantWeb = "";
+let variantSample = "";
 
 async function createFixture(options: {
   label: string;
@@ -173,6 +179,23 @@ beforeAll(async () => {
     price: 1_000_000,
     stock: 3,
   });
+  variantWeb = await createFixture({
+    label: "dat-web",
+    productStatus: "published",
+    price: 500_000,
+    stock: 5,
+  });
+  variantSample = await createFixture({
+    label: "hang-mau",
+    productStatus: "published",
+    price: 500_000,
+    stock: 5,
+  });
+  const { error: sampleError } = await admin
+    .from("products")
+    .update({ is_sample: true })
+    .eq("slug", `san-pham-hang-mau-${suffix}`);
+  expect(sampleError).toBeNull();
 });
 
 afterAll(async () => {
@@ -540,5 +563,124 @@ describe("create_order", () => {
       .single();
     expect(stillError).toBeNull();
     expect(stillThere).toEqual({ status: "da_xac_nhan", total: 1_000_000 });
+  });
+});
+
+describe("place_order", () => {
+  const order = (patch: Partial<PlaceOrderInput> = {}): PlaceOrderInput => ({
+    idempotencyKey: randomUUID(),
+    paymentMethod: "cod",
+    items: [{ variantId: variantWeb, quantity: 1 }],
+    recipient: {
+      name: "Khách thử",
+      phone: "0901234567",
+      delivery: "hcm",
+      address: "1 Đường Thử, Phường Thử",
+      note: null,
+    },
+    shippingFee: 40_000,
+    expectedTotal: 540_000,
+    allowSample: false,
+    ...patch,
+  });
+
+  async function place(input: PlaceOrderInput) {
+    const result = await placeOrder(input);
+    if (result.ok) orderIds.add(result.id);
+    return result;
+  }
+
+  async function countOrders(key: string) {
+    const { data } = await admin
+      .from("orders")
+      .select("id")
+      .eq("idempotency_key", key);
+    return data!.length;
+  }
+
+  it("lưu người nhận, cộng phí giao vào tổng, bấm đặt nhiều lần chỉ ra một đơn", async () => {
+    const input = order();
+    const results = await Promise.all([place(input), place(input), place(input)]);
+    expect(new Set(results.map((result) => result.ok && result.id)).size).toBe(1);
+    expect(await countOrders(input.idempotencyKey)).toBe(1);
+    expect(await readVariant(variantWeb)).toEqual({ stock: 4, reserved: 1 });
+
+    const [first] = results;
+    if (!first.ok) throw new Error("Không tạo được đơn");
+    const { data } = await admin
+      .from("orders")
+      .select("recipient_name, recipient_phone, delivery, address, shipping_fee, total")
+      .eq("id", first.id)
+      .single();
+    expect(data).toEqual({
+      recipient_name: "Khách thử",
+      recipient_phone: "0901234567",
+      delivery: "hcm",
+      address: "1 Đường Thử, Phường Thử",
+      shipping_fee: 40_000,
+      total: 540_000,
+    });
+
+    const summary = await loadOrderSummary(first.id);
+    expect(summary).toMatchObject({ total: 540_000, shipping_fee: 40_000 });
+    expect(JSON.stringify(summary)).not.toMatch(/0901234567|Khách thử|Đường Thử/);
+  });
+
+  it("tổng khác số khách thấy thì không tạo đơn và không trừ tồn", async () => {
+    const before = await readVariant(variantWeb);
+    const input = order({ expectedTotal: 539_999 });
+    expect(await place(input)).toEqual({ ok: false, reason: "total" });
+    expect(await countOrders(input.idempotencyKey)).toBe(0);
+    expect(await readVariant(variantWeb)).toEqual(before);
+  });
+
+  it("thiếu tồn và thiếu người nhận đều bị từ chối", async () => {
+    expect(
+      await place(
+        order({
+          items: [{ variantId: variantWeb, quantity: 99 }],
+          expectedTotal: 49_540_000,
+        }),
+      ),
+    ).toEqual({ ok: false, reason: "stock" });
+    const input = order();
+    expect(
+      await place({ ...input, recipient: { ...input.recipient, name: " " } }),
+    ).toEqual({ ok: false, reason: "unknown" });
+    expect(await countOrders(input.idempotencyKey)).toBe(0);
+  });
+
+  it("hàng mẫu chỉ người của tiệm đặt thử được", async () => {
+    const items = [{ variantId: variantSample, quantity: 1 }];
+    expect(await place(order({ items }))).toEqual({ ok: false, reason: "sample" });
+    expect(await readVariant(variantSample)).toEqual({ stock: 5, reserved: 0 });
+    expect((await place(order({ items, allowSample: true }))).ok).toBe(true);
+  });
+
+  it("khách không gọi thẳng được place_order", async () => {
+    const { error } = await anon.rpc("place_order", {
+      p_idempotency_key: randomUUID(),
+      p_payment_method: "cod",
+      p_items: [{ variantId: variantWeb, quantity: 1 }],
+      p_recipient: { name: "A", phone: "0901234567", delivery: "tai_tiem" },
+      p_shipping_fee: 0,
+      p_expected_total: 500_000,
+      p_allow_sample: true,
+    });
+    expect(error?.code).toBe("42501");
+  });
+
+  it("tra cứu cần đúng cả mã đơn và số điện thoại", async () => {
+    const result = await place(order());
+    if (!result.ok) throw new Error("Không tạo được đơn");
+    const { code } = (await loadOrderSummary(result.id))!;
+    expect(await findOrderId(code, "0901234567")).toBe(result.id);
+    expect(await findOrderId(code, "0901234568")).toBeNull();
+    expect(await findOrderId("BS-261225-00000000", "0901234567")).toBeNull();
+  });
+
+  it("mã đơn sai trả null", async () => {
+    expect(await loadOrderSummary("abc")).toBeNull();
+    expect(await loadOrderSummary(randomUUID())).toBeNull();
   });
 });

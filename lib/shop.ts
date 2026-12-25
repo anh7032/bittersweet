@@ -10,8 +10,8 @@ export const SHOP = {
 
 // Phí giao dự kiến (đồng), chủ tiệm duyệt ngày 24/12/2026. Hàng cồng kềnh báo giá riêng.
 export const SHIPPING_FEES = [
-  { size: "Nhỏ", examples: "Phụ kiện, sáo, harmonica", hcm: 25_000, other: 35_000 },
-  { size: "Vừa", examples: "Ukulele, violin, trumpet", hcm: 40_000, other: 60_000 },
-  { size: "Lớn", examples: "Guitar, keyboard, cajon", hcm: 80_000, other: 150_000 },
+  { id: "nho", size: "Nhỏ", examples: "Phụ kiện, sáo, harmonica", hcm: 25_000, other: 35_000 },
+  { id: "vua", size: "Vừa", examples: "Ukulele, violin, trumpet", hcm: 40_000, other: 60_000 },
+  { id: "lon", size: "Lớn", examples: "Guitar, keyboard, cajon", hcm: 80_000, other: 150_000 },
 ] as const;
 export const FREE_SHIPPING_HCM_FROM = 2_000_000;

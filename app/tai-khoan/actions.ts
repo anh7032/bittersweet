@@ -1,7 +1,7 @@
 "use server";
 
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { getClientIp } from "@/lib/client-ip";
 import {
   applyNewPassword,
   attemptLogin,
@@ -19,16 +19,6 @@ import {
 function formText(formData: FormData, key: string): string {
   const value = formData.get(key);
   return typeof value === "string" ? value : "";
-}
-
-async function getClientIp(): Promise<string> {
-  const requestHeaders = await headers();
-  const forwarded = requestHeaders.get("x-forwarded-for");
-  if (forwarded) {
-    const first = forwarded.split(",")[0]?.trim();
-    if (first) return first;
-  }
-  return requestHeaders.get("x-real-ip")?.trim() || "local";
 }
 
 export async function registerAction(

@@ -1,0 +1,93 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import styles from "../../dat-hang/checkout.module.css";
+import { formatVietnamDateTime, ORDER_STATUS_LABELS } from "@/lib/admin";
+import { formatVnd } from "@/lib/money";
+import { loadOrderSummary } from "@/lib/orders";
+import { DELIVERIES, type Delivery } from "@/lib/shipping";
+import { SHOP } from "@/lib/shop";
+
+export const metadata: Metadata = {
+  title: "Đơn hàng",
+  robots: { index: false },
+  // Link này mở được đơn, nên không gửi nó sang trang khác.
+  referrer: "no-referrer",
+};
+
+export default async function OrderPage({ params }: PageProps<"/don-hang/[id]">) {
+  const order = await loadOrderSummary((await params).id);
+  if (!order) notFound();
+
+  const pickup = order.delivery === "tai_tiem";
+
+  return (
+    <section className={`container ${styles.section}`}>
+      <h1 className={styles.title}>Đơn {order.code}</h1>
+      <div className={styles.layout}>
+        <div className={styles.group}>
+          <p>
+            Trạng thái: <strong>{ORDER_STATUS_LABELS[order.status]}</strong>
+          </p>
+          <p className={styles.muted}>
+            Đặt lúc {formatVietnamDateTime(order.created_at)}
+            {order.delivery
+              ? `. ${DELIVERIES[order.delivery as Delivery]}`
+              : null}
+          </p>
+          {pickup ? (
+            <p>
+              Tới nhận tại {SHOP.address}. Mở cửa {SHOP.hours}.
+            </p>
+          ) : null}
+          <p>
+            Lưu lại mã đơn để <Link href="/tra-cuu">tra cứu</Link> sau này. Cần
+            đổi thông tin hay hủy đơn, bạn gọi <a href={SHOP.phoneHref}>{SHOP.phone}</a>.
+          </p>
+          <p>
+            <Link href="/nhac-cu" className={styles.primaryAction}>
+              Xem tiếp nhạc cụ
+            </Link>
+          </p>
+        </div>
+
+        <section className={styles.summary} aria-labelledby="mon-da-dat">
+          <h2 id="mon-da-dat" className={styles.heading}>
+            Món đã đặt
+          </h2>
+          <ul className={styles.items}>
+            {order.order_items.map((item) => (
+              <li key={item.id}>
+                <span>
+                  {item.quantity} × {item.product_name}, {item.variant_name}
+                </span>
+                <span className="price">{formatVnd(item.line_total)}</span>
+              </li>
+            ))}
+          </ul>
+          <dl className={styles.totals}>
+            <div>
+              <dt>Phí giao</dt>
+              <dd className="price">
+                {order.shipping_fee === 0
+                  ? "Miễn phí"
+                  : formatVnd(order.shipping_fee)}
+              </dd>
+            </div>
+            <div className={styles.grandTotal}>
+              <dt>Tổng cộng</dt>
+              <dd className="price">{formatVnd(order.total)}</dd>
+            </div>
+          </dl>
+          {order.payment_method === "cod" ? (
+            <p className={styles.muted}>
+              {pickup
+                ? "Trả tiền khi tới tiệm nhận hàng."
+                : "Trả tiền mặt khi nhận hàng."}
+            </p>
+          ) : null}
+        </section>
+      </div>
+    </section>
+  );
+}

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import adminStyles from "../../admin.module.css";
+import { MediaManager } from "../_components/media-manager";
 import { ProductForm } from "../_components/product-form";
 import { ProductStatusControls } from "../_components/product-status-controls";
 import { VariantsManager } from "../_components/variants-manager";
@@ -12,6 +13,7 @@ import {
   getAdminProductDetail,
   PRODUCT_STATUS_LABELS,
 } from "@/lib/admin-products";
+import { listAdminProductMedia } from "@/lib/media";
 import {
   createServerSupabaseClient,
   createServiceSupabaseClient,
@@ -38,11 +40,10 @@ export default async function EditProductPage({
   // Kiểm vai trò tại chính trang, không chỉ ở layout.
   await requireAdminOrRedirect(supabase, `/admin/san-pham/${id}`);
 
-  const detail = await getAdminProductDetail(
-    supabase,
-    createServiceSupabaseClient,
-    id,
-  );
+  const [detail, mediaResult] = await Promise.all([
+    getAdminProductDetail(supabase, createServiceSupabaseClient, id),
+    listAdminProductMedia(supabase, createServiceSupabaseClient, id),
+  ]);
 
   if (!detail.ok) {
     if (detail.notFound) {
@@ -118,6 +119,12 @@ export default async function EditProductPage({
         categories={categories}
         brands={brands}
         action={boundUpdate}
+      />
+
+      <MediaManager
+        productId={product.id}
+        initialItems={mediaResult.ok ? mediaResult.items : []}
+        loadError={mediaResult.ok ? undefined : mediaResult.error}
       />
 
       <VariantsManager

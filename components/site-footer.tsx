@@ -50,7 +50,7 @@ export function SiteFooter() {
           <ul className={styles.list}>
             {CATEGORY_LINKS.map((link) => (
               <li key={link.href}>
-                {/* shortcut: tắt prefetch khi các trang chưa được tạo (T13–T27), bật lại khi trang có thật */}
+                {/* Không tải trước: 7 trang danh mục đọc database mỗi lần mở. */}
                 <Link href={link.href} prefetch={false} className={styles.link}>
                   {link.label}
                 </Link>

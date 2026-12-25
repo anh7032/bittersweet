@@ -4,7 +4,7 @@ import { MobileMenu, type NavLink } from "./mobile-menu";
 import styles from "./site-header.module.css";
 
 const NAV_LINKS: readonly NavLink[] = [
-  { href: "/nhac-cu/guitar-ukulele", label: "Nhạc cụ" },
+  { href: "/nhac-cu", label: "Nhạc cụ" },
   { href: "/tim-kiem", label: "Tìm kiếm" },
   { href: "/tra-cuu", label: "Tra cứu đơn" },
   { href: "/gio-hang", label: "Giỏ hàng" },
@@ -29,7 +29,7 @@ export function SiteHeader() {
           <ul className={styles.desktopList}>
             {NAV_LINKS.map((link) => (
               <li key={link.href}>
-                {/* shortcut: tắt prefetch khi các trang chưa được tạo (T13–T26), bật lại khi trang có thật */}
+                {/* shortcut: tắt prefetch khi các trang chưa được tạo (T14–T26), bật lại khi trang có thật */}
                 <Link href={link.href} prefetch={false} className={styles.desktopLink}>
                   {link.label}
                 </Link>

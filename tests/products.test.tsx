@@ -22,6 +22,7 @@ const row = {
   name: "Đàn tranh 16 dây",
   slug: "dan-tranh-16-day",
   price: 3_000_000,
+  is_sample: false,
   brands: { name: "Xưởng mẫu" },
   variants: [
     { price: 3_200_000, stock: 0 },
@@ -80,6 +81,15 @@ describe("thẻ sản phẩm", () => {
     expect(html).toContain("Hết hàng");
     expect(html).not.toContain("<img");
   });
+
+  it("chỉ hàng mẫu mới có nhãn Hàng mẫu", () => {
+    const card = (is_sample: boolean) =>
+      renderToStaticMarkup(
+        <ProductCard product={toProductCard({ ...row, is_sample })} />,
+      );
+    expect(card(true)).toContain("Hàng mẫu");
+    expect(card(false)).not.toContain("Hàng mẫu");
+  });
 });
 
 const detail: ProductDetail = {
@@ -89,6 +99,7 @@ const detail: ProductDetail = {
   price: 300_000,
   brand: null,
   category: { name: "Kèn & Sáo", slug: "ken-sao" },
+  isSample: false,
   specs: [["Tông", "Đô"]],
   variants: [
     { id: "a", name: "Tông Đô", sku: "S-A", color: null, size: null, price: 250_000, stock: 0 },
@@ -112,6 +123,15 @@ describe("trang sản phẩm", () => {
     expect(html).toContain("Bình</a>, CC BY 4.0");
     expect(html).toContain("(hết hàng)");
     expect(html).toContain("Màu: Nâu. Cỡ: 45 cm");
+  });
+
+  it("nói rõ hàng mẫu chưa bán", () => {
+    const page = (isSample: boolean) =>
+      renderToStaticMarkup(
+        <ProductView product={{ ...detail, isSample }}>{null}</ProductView>,
+      );
+    expect(page(true)).toContain("tiệm chưa bán món này");
+    expect(page(false)).not.toContain("Hàng mẫu");
   });
 
   it("không có biến thể hay ảnh vẫn hiện được", () => {

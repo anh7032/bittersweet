@@ -138,3 +138,115 @@ export async function loadCategoryProducts(
     totalPages: Math.max(1, Math.ceil(total / PRODUCTS_PAGE_SIZE)),
   };
 }
+
+const specsSchema = z
+  .record(z.string(), z.union([z.string(), z.number()]))
+  .catch({});
+
+export type ProductVariant = {
+  id: string;
+  name: string;
+  sku: string;
+  color: string | null;
+  size: string | null;
+  price: number;
+  stock: number;
+};
+
+export type ProductDetailImage = ProductImage & {
+  id: string;
+  variantId: string | null;
+  author: string;
+  license: string;
+  sourceUrl: string;
+};
+
+export type ProductDetail = {
+  name: string;
+  slug: string;
+  description: string | null;
+  price: number;
+  brand: string | null;
+  category: { name: string; slug: string };
+  specs: [name: string, value: string][];
+  variants: ProductVariant[];
+  images: ProductDetailImage[];
+};
+
+/** Dùng chung một lần đọc cho thẻ tiêu đề và nội dung trang. */
+export const loadProduct = cache(
+  async (slug: string): Promise<ProductDetail | null> => {
+    const { data, error } = await createPublicClient()
+      .from("products")
+      .select(
+        "name, slug, description, price, specs, brands(name), categories(name, slug), variants(id, name, sku, color, size, price, stock), media(id, url, alt, variant_id, author, license, source_url)",
+      )
+      .eq("slug", slug)
+      .eq("status", "published")
+      .eq("media.kind", "image")
+      .order("price", { referencedTable: "variants" })
+      .order("name", { referencedTable: "variants" })
+      .order("sort_order", { referencedTable: "media" })
+      .order("created_at", { referencedTable: "media" })
+      .maybeSingle();
+
+    if (error) throw new Error("Không tải được sản phẩm", { cause: error });
+    if (!data) return null;
+
+    // Ảnh của biến thể đã ẩn thì không hiện.
+    const activeIds = new Set(data.variants.map((variant) => variant.id));
+
+    return {
+      name: data.name,
+      slug: data.slug,
+      description: data.description,
+      price: data.price,
+      brand: data.brands?.name ?? null,
+      category: data.categories,
+      specs: Object.entries(specsSchema.parse(data.specs)).map(
+        ([name, value]) => [name, String(value)],
+      ),
+      variants: data.variants,
+      images: data.media
+        .filter((image) => !image.variant_id || activeIds.has(image.variant_id))
+        .map((image) => ({
+          id: image.id,
+          url: image.url,
+          alt: image.alt,
+          variantId: image.variant_id,
+          author: image.author,
+          license: image.license,
+          sourceUrl: image.source_url,
+        })),
+    };
+  },
+);
+
+/** Dữ liệu cấu trúc schema.org để Google hiện giá và tình trạng hàng. */
+export function productJsonLd(product: ProductDetail, siteUrl: string) {
+  const url = new URL(`/san-pham/${product.slug}`, siteUrl).href;
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    description: product.description ?? undefined,
+    image: product.images.map((image) => image.url),
+    category: product.category.name,
+    brand: product.brand
+      ? { "@type": "Brand", name: product.brand }
+      : undefined,
+    offers: product.variants.map((variant) => ({
+      "@type": "Offer",
+      name: variant.name,
+      sku: variant.sku,
+      url,
+      priceCurrency: "VND",
+      price: variant.price,
+      availability:
+        variant.stock > 0
+          ? "https://schema.org/InStock"
+          : "https://schema.org/OutOfStock",
+    })),
+  };
+}

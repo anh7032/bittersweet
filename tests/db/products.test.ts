@@ -7,6 +7,7 @@ import {
   loadCategories,
   loadCategory,
   loadCategoryProducts,
+  loadProduct,
   PRODUCTS_PAGE_SIZE,
 } from "@/lib/products";
 
@@ -151,6 +152,18 @@ describe("trang danh mục", () => {
 
     const second = await loadCategoryProducts(categoryId, 2);
     expect(second.items.map((item) => item.name)).toEqual(["Món 1"]);
+  });
+
+  it("đọc chi tiết sản phẩm đang bán, không lộ bản nháp và biến thể ẩn", async () => {
+    const product = await loadProduct(`mon-${PRODUCTS_PAGE_SIZE + 1}-${suffix}`);
+    expect(product).toMatchObject({
+      category: { slug },
+      variants: [{ sku: `A-${suffix}`, stock: 1 }],
+      images: [{ alt: "Ảnh một", license: "CC0" }, { alt: "Ảnh hai" }],
+    });
+    expect(product?.variants).toHaveLength(1);
+    expect(await loadProduct(`mon-0-${suffix}`)).toBeNull();
+    expect(await loadProduct("khong-co")).toBeNull();
   });
 
   it("trang vượt quá trang cuối về trang 1, danh mục trống không lỗi", async () => {

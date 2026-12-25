@@ -27,6 +27,9 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
         ) : (
           <span className={styles.noImage}>Chưa có ảnh</span>
         )}
+        {product.isSample ? (
+          <span className={styles.sample}>Hàng mẫu</span>
+        ) : null}
         {product.soldOut ? (
           <span className={styles.soldOut}>Hết hàng</span>
         ) : null}

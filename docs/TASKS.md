@@ -70,12 +70,12 @@ Ký hiệu: ⏱ ước lượng · 📅 hạn · ⛓ phụ thuộc · 🏷 nhãn
 - ▶ `npx supabase db reset`, rồi `npm test`
 - 🧠 RLS chặn ở đâu khi khóa công khai nằm sẵn trong trình duyệt.
 
-### T11 — 24 sản phẩm mẫu với ảnh chụp thật
+### T11 — Hơn 1.000 sản phẩm mẫu với ảnh chụp thật
 - ⏱ 4 h · 📅 2027-01-07 · ⛓ T10 · 🏷 P0 area:content type:chore
 - **Mục tiêu:** có hàng để làm giao diện, không dùng hình vẽ.
 - **Việc cần làm:** chọn đủ 7 nhóm; tìm ảnh có giấy phép dùng thương mại; lưu nguồn, tác giả, giấy phép cho từng ảnh; viết mô tả thay thế; đánh dấu là hàng mẫu.
-- 📁 `supabase/seed.sql`, `docs/IMAGE_SOURCES.md`
-- ✅ Mỗi nhóm có ít nhất 3 sản phẩm; không ảnh nào thiếu nguồn hoặc giấy phép; giao diện ghi rõ "hàng mẫu".
+- 📁 `supabase/hang-mau.sql`, `docs/IMAGE_SOURCES.md`
+- ✅ Hơn 1.000 sản phẩm, đủ 7 nhóm; không ảnh nào thiếu nguồn hoặc giấy phép; giao diện ghi rõ "hàng mẫu".
 - ▶ Truy vấn đếm ảnh thiếu giấy phép trả về 0.
 - 🧠 Ảnh miễn phí khác ảnh được dùng thương mại ở đâu.
 

@@ -16,7 +16,7 @@ File này là kế hoạch. Chi tiết từng việc ở [TASKS.md](TASKS.md), t
 | Mốc | Thời gian | Giờ | Kết quả chạy được | Cách chứng minh | Task |
 |---|---|---|---|---|---|
 | **M0** Nền móng | 28/12 – 03/01 | 12 | Web trống có link HTTPS, đúng thương hiệu, PR lỗi bị chặn | `npm run check`; một PR thử có test sai bị khóa merge | T00–T04 |
-| **M1** Xem hàng | 04/01 – 17/01 | 25 | Tìm, lọc, xem ảnh thật và nghe thử 24 sản phẩm mẫu | Gõ "dan tranh" trên link thật ra "Đàn tranh" | T10–T16 |
+| **M1** Xem hàng | 04/01 – 17/01 | 25 | Tìm, lọc, xem ảnh thật và nghe thử hơn 1.000 sản phẩm mẫu | Gõ "dan tranh" trên link thật ra "Đàn tranh" | T10–T16 |
 | **M2** Đặt hàng | 18/01 – 07/02 | 27 | Đặt đơn COD trọn vẹn, tra cứu được đơn | `npx playwright test`; test 20 người cùng mua món cuối | T20–T27 |
 | **Tết** | 08/02 – 14/02 | 0 | Nghỉ. Rảnh thì chụp ảnh, thu âm nhạc cụ | | |
 | **M3** Thanh toán | 15/02 – 21/02 | 13 | Chuyển khoản QR thử nghiệm chạy trọn | Test webhook: sai chữ ký, gửi lại, sai tiền, tới muộn | T30–T33 |

@@ -236,6 +236,44 @@
   cursor: pointer;
 }
 
+.buy {
+  margin-top: 1.5rem;
+}
+
+.buyButton {
+  width: 100%;
+  min-height: 3.25rem;
+  padding-inline: 2rem;
+  border: none;
+  border-radius: 0.5rem;
+  background-color: var(--action);
+  color: var(--on-action);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.buyButton:disabled {
+  background-color: var(--surface);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.buyStatus {
+  min-height: 1.55em;
+  margin-top: 0.5rem;
+}
+
+.buyStatus a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  color: var(--action);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 .policies {
   margin-top: 1.5rem;
   padding: 1rem 1.25rem;

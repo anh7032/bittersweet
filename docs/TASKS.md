@@ -197,7 +197,7 @@ Ký hiệu: ⏱ ước lượng · 📅 hạn · ⛓ phụ thuộc · 🏷 nhãn
 - **Việc cần làm:** sửa tên, số điện thoại, địa chỉ; danh sách và chi tiết đơn.
 - 📁 `app/tai-khoan/`
 - ✅ Test: người này không mở được đơn của người kia dù biết mã.
-- ▶ `npm test -- my-orders`
+- ▶ `npm run test:db -- my-orders`
 - 🧠 Lỗi đổi mã trên URL để xem dữ liệu người khác là gì.
 
 ## M3 — Thanh toán · hạn 2027-02-21

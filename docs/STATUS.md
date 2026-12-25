@@ -4,7 +4,7 @@ Cập nhật: 25/12/2026. Đọc file này đầu mỗi buổi làm, ghi đè �
 
 ## Hiện tại
 
-- **Đã có:** tên, logo, màu, tài liệu sản phẩm, kiến trúc, roadmap, 42 issue, khung Next.js, CI và khóa `main`, màu, chữ, khung trang, trang lỗi, link thật https://bittersweet-indol.vercel.app (T00–T04, xong M0), bảng sản phẩm và phân quyền chạy ở máy (T10), hàm tạo đơn khóa tồn kho (T22), project Supabase trên mạng đã có bảng, 6 trang thông tin bản chạy thử (T60, còn vài mục chờ chủ tiệm), đăng ký, đăng nhập, vai trò và chặn `/admin` (T21), khu quản trị với đơn cần xử lý (T40), sản phẩm (T41), tải ảnh và âm thanh (T42), kho (T44), trang chủ (T12), trang danh mục (T13), trang sản phẩm (T15), giỏ hàng (T20), hơn 1.000 hàng mẫu có ảnh thật (T11), tìm kiếm không dấu, lọc, sắp xếp (T14), đặt hàng COD với phí giao và trang kết quả đơn (T23, T24), tra cứu đơn và giới hạn số lần đặt (T26). Đăng nhập trên web thật đã chạy, đã có tài khoản chủ tiệm.
+- **Đã có:** tên, logo, màu, tài liệu sản phẩm, kiến trúc, roadmap, 42 issue, khung Next.js, CI và khóa `main`, màu, chữ, khung trang, trang lỗi, link thật https://bittersweet-indol.vercel.app (T00–T04, xong M0), bảng sản phẩm và phân quyền chạy ở máy (T10), hàm tạo đơn khóa tồn kho (T22), project Supabase trên mạng đã có bảng, 6 trang thông tin bản chạy thử (T60, còn vài mục chờ chủ tiệm), đăng ký, đăng nhập, vai trò và chặn `/admin` (T21), khu quản trị với đơn cần xử lý (T40), sản phẩm (T41), tải ảnh và âm thanh (T42), kho (T44), trang chủ (T12), trang danh mục (T13), trang sản phẩm (T15), giỏ hàng (T20), hơn 1.000 hàng mẫu có ảnh thật (T11), tìm kiếm không dấu, lọc, sắp xếp (T14), đặt hàng COD với phí giao và trang kết quả đơn (T23, T24), tra cứu đơn và giới hạn số lần đặt (T26), hồ sơ và đơn của tôi (T27). Đăng nhập trên web thật đã chạy, đã có tài khoản chủ tiệm.
 - **Chưa có:** hàng thật; mọi sản phẩm trên web đang là hàng mẫu (`products.is_sample`).
 - **Việc tiếp theo:** T32 (hết hạn giữ hàng), T43 (quản lý đơn), T25 (test tự động luồng mua).
 - **Đang vướng:** trên web thật, email đăng ký chỉ gửi được cho thành viên project Supabase và link quên mật khẩu chưa chạy, vì gói miễn phí không cho sửa mẫu email khi chưa nối SMTP riêng. Làm cùng T33 (Resend), rồi đưa `supabase/templates/recovery.html` lên. Ở máy thì chạy đủ.
@@ -26,6 +26,7 @@ Cập nhật: 25/12/2026. Đọc file này đầu mỗi buổi làm, ghi đè �
 | D11 | 25/12/2026 | Hàng mẫu chỉ người của tiệm đặt thử được, database chặn ở `place_order` | Khách lạ không đặt nhầm món không có thật |
 | D12 | 25/12/2026 | Phí giao tính một lần theo món lớn nhất; hàng cồng kềnh chỉ nhận tại tiệm hoặc gọi báo giá | Khách luôn thấy đúng tổng tiền trước khi bấm đặt |
 | D13 | 25/12/2026 | Tra cứu đơn: 5 lần/mã và 20 lần/IP trong 15 phút; đặt hàng: 5 đơn/số điện thoại và 20 đơn/IP trong một giờ | Không dò được mã đơn, không đặt ảo để giữ hết hàng |
+| D14 | 25/12/2026 | Đơn của khách đăng nhập gắn `user_id`, đọc bằng phiên của khách và RLS; đơn đặt lúc chưa đăng nhập không tự nhập vào tài khoản theo số điện thoại | Số điện thoại chưa xác minh, nhập tự động sẽ lộ đơn của người khác |
 
 ## Giờ thực tế
 

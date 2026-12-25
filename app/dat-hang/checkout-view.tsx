@@ -20,7 +20,12 @@ import { DELIVERIES, shippingFee, type Delivery } from "@/lib/shipping";
 import { SHOP } from "@/lib/shop";
 import { saveCart, useCart } from "@/lib/use-cart";
 
-export function CheckoutView({ canOrderSamples }: { canOrderSamples: boolean }) {
+/** Lấy từ hồ sơ của khách đã đăng nhập. */
+type Defaults = { name: string; phone: string; address: string };
+
+type CheckoutViewProps = { canOrderSamples: boolean; defaults?: Defaults };
+
+export function CheckoutView({ canOrderSamples, defaults }: CheckoutViewProps) {
   const router = useRouter();
   const items = useCart();
   const [variants, setVariants] = useState<CartVariant[] | null>(null);
@@ -110,6 +115,7 @@ export function CheckoutView({ canOrderSamples }: { canOrderSamples: boolean }) 
       items={items}
       variants={variants}
       canOrderSamples={canOrderSamples}
+      defaults={defaults}
       state={state}
       pending={pending}
       onSubmit={(formData) => {
@@ -125,6 +131,7 @@ type CheckoutFormProps = {
   items: CartItem[];
   variants: CartVariant[];
   canOrderSamples: boolean;
+  defaults?: Defaults;
   state: CheckoutState;
   pending: boolean;
   onSubmit: (formData: FormData) => void;
@@ -134,6 +141,7 @@ export function CheckoutForm({
   items,
   variants,
   canOrderSamples,
+  defaults,
   state,
   pending,
   onSubmit,
@@ -218,12 +226,12 @@ export function CheckoutForm({
           <h2 className={styles.heading}>Người nhận</h2>
           <div className={styles.field}>
             <label htmlFor="name">Họ và tên</label>
-            <input type="text" autoComplete="name" maxLength={100} {...field("name")} />
+            <input type="text" autoComplete="name" maxLength={100} defaultValue={defaults?.name} {...field("name")} />
             <FieldError name="name" message={errors.name} />
           </div>
           <div className={styles.field}>
             <label htmlFor="phone">Số điện thoại</label>
-            <input type="tel" autoComplete="tel" maxLength={20} {...field("phone")} />
+            <input type="tel" autoComplete="tel" maxLength={20} defaultValue={defaults?.phone} {...field("phone")} />
             <FieldError name="phone" message={errors.phone} />
           </div>
           {/* Ẩn chứ không gỡ, để đổi cách nhận qua lại không mất địa chỉ đã gõ. */}
@@ -233,6 +241,7 @@ export function CheckoutForm({
               rows={3}
               autoComplete="street-address"
               maxLength={300}
+              defaultValue={defaults?.address}
               {...field("address")}
             />
             <FieldError name="address" message={errors.address} />

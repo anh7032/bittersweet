@@ -14,6 +14,21 @@ const phoneSchema = z
   .transform(normalizePhone)
   .refine((value) => /^0(?:[35789]\d{8}|2\d{9})$/.test(value), PHONE_MESSAGE);
 
+/** Ô nào cũng để trống được: đây chỉ là thông tin điền sẵn khi đặt hàng. */
+export const profileSchema = z.strictObject({
+  name: z.string().trim().max(100, "Tên tối đa 100 ký tự."),
+  phone: z.union([z.string().trim().length(0), phoneSchema], PHONE_MESSAGE),
+  address: z.string().trim().max(300, "Địa chỉ tối đa 300 ký tự."),
+});
+
+export type ProfileField = keyof z.infer<typeof profileSchema>;
+
+export type ProfileState = {
+  status: "idle" | "error" | "success";
+  message?: string;
+  fieldErrors?: Partial<Record<ProfileField, string>>;
+};
+
 export const lookupSchema = z.strictObject({
   code: z
     .string()

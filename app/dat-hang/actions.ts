@@ -2,17 +2,26 @@
 
 import { z } from "zod";
 import { loadCartVariantsAction } from "../gio-hang/actions";
-import { getAdminAccess } from "@/lib/auth";
+import {
+  allowAttempts,
+  AUTH_RATE_LIMITS,
+  getAdminAccess,
+  RATE_LIMIT_MESSAGE,
+} from "@/lib/auth";
 import { priceCart } from "@/lib/cart";
 import {
   checkoutSchema,
   type CheckoutField,
   type CheckoutState,
 } from "@/lib/checkout";
+import { getClientIp } from "@/lib/client-ip";
 import { placeOrder } from "@/lib/orders";
 import { shippingFee } from "@/lib/shipping";
 import { SHOP } from "@/lib/shop";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import {
+  createServerSupabaseClient,
+  createServiceSupabaseClient,
+} from "@/lib/supabase/server";
 
 const CHANGED_MESSAGE =
   "Giá hoặc số hàng còn lại vừa đổi. Bạn xem lại tổng tiền rồi đặt lại nhé.";
@@ -26,7 +35,6 @@ function readItems(value: FormDataEntryValue | null): unknown {
   }
 }
 
-// shortcut: chưa giới hạn số đơn mỗi khách, thêm trước khi bán hàng thật.
 export async function placeOrderAction(
   _previous: CheckoutState,
   formData: FormData,
@@ -86,6 +94,23 @@ export async function placeOrderAction(
       message: `Đơn có hàng cồng kềnh. Bạn chọn nhận tại tiệm, hoặc gọi ${SHOP.phone} để tiệm báo phí giao.`,
     };
   }
+
+  // Chặn đặt đơn ảo hàng loạt để giữ hết hàng trong kho.
+  const allowed = await allowAttempts(createServiceSupabaseClient(), [
+    {
+      action: "order",
+      kind: "phone",
+      value: input.phone,
+      ...AUTH_RATE_LIMITS.orderPhone,
+    },
+    {
+      action: "order",
+      kind: "ip",
+      value: await getClientIp(),
+      ...AUTH_RATE_LIMITS.orderIp,
+    },
+  ]);
+  if (!allowed) return { status: "error", message: RATE_LIMIT_MESSAGE };
 
   const allowSample =
     variants.some((variant) => variant.isSample) &&

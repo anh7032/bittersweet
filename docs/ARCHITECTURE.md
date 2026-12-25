@@ -85,7 +85,7 @@ Tiền lưu bằng số nguyên đồng. Thời gian lưu UTC, hiển thị gi�
 |---|---|
 | `GET /api/products?q=&loai=&gia_max=&trang=` | Danh sách, tìm, lọc |
 | `POST /api/orders` | Tạo đơn |
-| `POST /api/orders/lookup` | Tra đơn bằng mã + số điện thoại, giới hạn số lần thử |
+| server action ở `/tra-cuu` | Tra đơn bằng mã + số điện thoại, giới hạn số lần thử |
 | `POST /api/webhooks/payos` | Nhận thanh toán |
 | `/admin/**` | Server action, kiểm vai trò ở từng action |
 

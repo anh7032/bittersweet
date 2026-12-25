@@ -158,7 +158,8 @@ textarea.input {
   background-color: var(--surface);
 }
 
-.summary a {
+.summary a:not(.primaryAction),
+.group a:not(.primaryAction) {
   color: var(--action);
   text-decoration: underline;
   text-underline-offset: 0.2em;
@@ -219,4 +220,9 @@ textarea.input {
     position: sticky;
     top: 1.5rem;
   }
+}
+
+.lookup {
+  max-width: 28rem;
+  margin-block: 1.5rem;
 }

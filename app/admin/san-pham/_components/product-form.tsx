@@ -57,7 +57,9 @@ export function ProductForm({
           {mode === "create" ? "Thông tin sản phẩm mới" : "Thông tin sản phẩm"}
         </h2>
         <p className={styles.panelNote}>
-          Tải ảnh và âm thanh sẽ được bổ sung ở bước sau (T42).
+          {mode === "create"
+            ? "Tạo sản phẩm trước, sau đó tải ảnh và âm thanh ở trang sửa sản phẩm."
+            : "Ảnh và âm thanh được quản lý ở mục riêng bên dưới."}
         </p>
       </div>
 

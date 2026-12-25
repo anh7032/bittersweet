@@ -130,4 +130,25 @@ describe("trang sản phẩm", () => {
       { price: 300_000, availability: "https://schema.org/InStock", url: "https://bittersweet.example/san-pham/sao-truc" },
     ]);
   });
+
+  it("ảnh tiệm tự chụp ghi tên tác giả, không tạo link hỏng", () => {
+    const html = renderToStaticMarkup(
+      <ProductView
+        product={{
+          ...detail,
+          images: [
+            {
+              ...detail.images[1],
+              author: "Bittersweet",
+              sourceUrl: "Ảnh do tiệm tự chụp",
+            },
+          ],
+        }}
+      >
+        {null}
+      </ProductView>,
+    );
+    expect(html).toContain("Bittersweet");
+    expect(html).not.toContain('href="Ảnh do tiệm tự chụp"');
+  });
 });

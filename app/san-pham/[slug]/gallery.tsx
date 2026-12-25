@@ -84,9 +84,14 @@ export function Gallery({ images }: { images: ProductDetailImage[] }) {
 
       <p className={styles.credit}>
         Ảnh:{" "}
-        <a href={current.sourceUrl} target="_blank" rel="noopener noreferrer">
-          {current.author}
-        </a>
+        {/* Ảnh tiệm tự chụp không có link nguồn. */}
+        {/^https?:\/\//i.test(current.sourceUrl) ? (
+          <a href={current.sourceUrl} target="_blank" rel="noopener noreferrer">
+            {current.author}
+          </a>
+        ) : (
+          current.author
+        )}
         , {current.license}
       </p>
 

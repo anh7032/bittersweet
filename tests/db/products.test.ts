@@ -7,6 +7,7 @@ import {
   loadCategories,
   loadCategory,
   loadCategoryProducts,
+  loadNewestProducts,
   loadProduct,
   PRODUCTS_PAGE_SIZE,
 } from "@/lib/products";
@@ -106,6 +107,24 @@ afterAll(async () => {
   if (!categoryId) return;
   await admin.from("products").delete().eq("category_id", categoryId);
   await admin.from("categories").delete().eq("id", categoryId);
+});
+
+describe("trang chủ", () => {
+  it("hàng mới chỉ gồm sản phẩm đang bán, mới nhất trước, đúng số lượng", async () => {
+    const newest = await loadNewestProducts(8);
+    const { data } = await admin
+      .from("products")
+      .select("slug")
+      .eq("status", "published")
+      .order("created_at", { ascending: false })
+      .order("id")
+      .limit(8);
+
+    expect(newest).toHaveLength(8);
+    expect(newest.map((item) => item.slug)).toEqual(
+      data!.map((item) => item.slug),
+    );
+  });
 });
 
 describe("trang danh mục", () => {

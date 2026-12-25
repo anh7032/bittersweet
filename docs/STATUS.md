@@ -1,12 +1,12 @@
 # Tình trạng
 
-Cập nhật: 24/12/2026. Đọc file này đầu mỗi buổi làm, ghi đè ở cuối buổi, giữ dưới 60 dòng.
+Cập nhật: 25/12/2026. Đọc file này đầu mỗi buổi làm, ghi đè ở cuối buổi, giữ dưới 60 dòng.
 
 ## Hiện tại
 
-- **Đã có:** tên, logo, màu, tài liệu sản phẩm, kiến trúc, roadmap, 42 issue, khung Next.js, CI và khóa `main`, màu, chữ, khung trang, trang lỗi, link thật https://bittersweet-indol.vercel.app (T00–T04, xong M0), bảng sản phẩm và phân quyền chạy ở máy (T10), hàm tạo đơn khóa tồn kho (T22), project Supabase trên mạng đã có bảng, 6 trang thông tin bản chạy thử (T60, còn vài mục chờ chủ tiệm), đăng ký, đăng nhập, vai trò và chặn `/admin` (T21), khu quản trị với đơn cần xử lý (T40), sản phẩm (T41) và kho (T44). Đăng nhập trên web thật đã chạy, đã có tài khoản chủ tiệm.
+- **Đã có:** tên, logo, màu, tài liệu sản phẩm, kiến trúc, roadmap, 42 issue, khung Next.js, CI và khóa `main`, màu, chữ, khung trang, trang lỗi, link thật https://bittersweet-indol.vercel.app (T00–T04, xong M0), bảng sản phẩm và phân quyền chạy ở máy (T10), hàm tạo đơn khóa tồn kho (T22), project Supabase trên mạng đã có bảng, 6 trang thông tin bản chạy thử (T60, còn vài mục chờ chủ tiệm), đăng ký, đăng nhập, vai trò và chặn `/admin` (T21), khu quản trị với đơn cần xử lý (T40), sản phẩm (T41) và kho (T44), trang chủ (T12), trang danh mục (T13) và trang sản phẩm (T15). Đăng nhập trên web thật đã chạy, đã có tài khoản chủ tiệm.
 - **Chưa có:** sản phẩm, ảnh sản phẩm.
-- **Việc tiếp theo:** T11 (đang thu thập và lọc ảnh), làm song song T13 và T42, sau đó T12, T14, T15.
+- **Việc tiếp theo:** T11 (đang lọc ảnh, mục tiêu hơn 1.000 sản phẩm mẫu), T42 (tải ảnh lên), sau đó T14 và T20. Trang chủ thiếu giờ mở cửa, chờ chủ tiệm.
 - **Đang vướng:** trên web thật, email đăng ký chỉ gửi được cho thành viên project Supabase và link quên mật khẩu chưa chạy, vì gói miễn phí không cho sửa mẫu email khi chưa nối SMTP riêng. Làm cùng T33 (Resend), rồi đưa `supabase/templates/recovery.html` lên. Ở máy thì chạy đủ.
 
 ## Quyết định

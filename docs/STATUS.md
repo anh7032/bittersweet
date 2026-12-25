@@ -4,7 +4,7 @@ Cập nhật: 25/12/2026. Đọc file này đầu mỗi buổi làm, ghi đè �
 
 ## Hiện tại
 
-- **Đã có:** tên, logo, màu, tài liệu sản phẩm, kiến trúc, roadmap, 42 issue, khung Next.js, CI và khóa `main`, màu, chữ, khung trang, trang lỗi, link thật https://bittersweet-indol.vercel.app (T00–T04, xong M0), bảng sản phẩm và phân quyền chạy ở máy (T10), hàm tạo đơn khóa tồn kho (T22), project Supabase trên mạng đã có bảng, 6 trang thông tin bản chạy thử (T60, còn vài mục chờ chủ tiệm), đăng ký, đăng nhập, vai trò và chặn `/admin` (T21), khu quản trị với đơn cần xử lý (T40), sản phẩm (T41), tải ảnh và âm thanh (T42), kho (T44), trang chủ (T12), trang danh mục (T13), trang sản phẩm (T15), giỏ hàng (T20), hơn 1.000 hàng mẫu có ảnh thật (T11) và tìm kiếm không dấu, lọc, sắp xếp (T14). Đăng nhập trên web thật đã chạy, đã có tài khoản chủ tiệm.
+- **Đã có:** tên, logo, màu, tài liệu sản phẩm, kiến trúc, roadmap, 42 issue, khung Next.js, CI và khóa `main`, màu, chữ, khung trang, trang lỗi, link thật https://bittersweet-indol.vercel.app (T00–T04, xong M0), bảng sản phẩm và phân quyền chạy ở máy (T10), hàm tạo đơn khóa tồn kho (T22), project Supabase trên mạng đã có bảng, 6 trang thông tin bản chạy thử (T60, còn vài mục chờ chủ tiệm), đăng ký, đăng nhập, vai trò và chặn `/admin` (T21), khu quản trị với đơn cần xử lý (T40), sản phẩm (T41), tải ảnh và âm thanh (T42), kho (T44), trang chủ (T12), trang danh mục (T13), trang sản phẩm (T15), giỏ hàng (T20), hơn 1.000 hàng mẫu có ảnh thật (T11), tìm kiếm không dấu, lọc, sắp xếp (T14) và hết hạn giữ hàng trả kho chạy mỗi phút bằng pg_cron (T32). Đăng nhập trên web thật đã chạy, đã có tài khoản chủ tiệm.
 - **Chưa có:** hàng thật; mọi sản phẩm trên web đang là hàng mẫu (`products.is_sample`).
 - **Việc tiếp theo:** T23 (đặt hàng).
 - **Đang vướng:** trên web thật, email đăng ký chỉ gửi được cho thành viên project Supabase và link quên mật khẩu chưa chạy, vì gói miễn phí không cho sửa mẫu email khi chưa nối SMTP riêng. Làm cùng T33 (Resend), rồi đưa `supabase/templates/recovery.html` lên. Ở máy thì chạy đủ.
@@ -23,6 +23,7 @@ Cập nhật: 25/12/2026. Đọc file này đầu mỗi buổi làm, ghi đè �
 | D8 | 25/12/2026 | Ảnh và âm thanh sản phẩm lưu ở Supabase Storage bucket `san-pham`; chỉ service_role ghi/xóa, kiểm loại bằng byte đầu file | Tránh tin đuôi file và chặn file lạ ngay ở kho |
 | D9 | 25/12/2026 | Hàng mẫu đánh dấu bằng cột `is_sample`, nạp bằng `supabase/hang-mau.sql` chứ không phải `seed.sql` | Web ghi rõ nhãn, xóa hết được một lần, và test không chạy lẫn với hàng mẫu |
 | D10 | 25/12/2026 | Tìm kiếm dùng cột `search_text` đã bỏ dấu (tên, hãng, danh mục) có index GIN trigram và hàm `search_products` security invoker; bộ lọc nằm trên URL | Tìm nhanh, không lộ bản nháp, link chia sẻ và nút back giữ đúng kết quả |
+| D11 | 25/12/2026 | Hết hạn giữ hàng bằng hàm `expire_orders` chạy mỗi phút, khóa `orders` trước rồi khóa `variants` theo id, tối đa 100 đơn mỗi lần; webhook phải khóa cùng thứ tự | Không treo khi đơn đang xử lý, không deadlock và không trả tồn hai lần |
 
 ## Giờ thực tế
 

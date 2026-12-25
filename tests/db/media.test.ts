@@ -340,7 +340,7 @@ describe("phân quyền media", () => {
     }
   });
 
-  it("khách và người chưa đăng nhập không tải lên hay xóa được khi gọi thẳng Storage", async () => {
+  it("khách và người chưa đăng nhập không tải lên, xóa hay liệt kê được khi gọi thẳng Storage", async () => {
     activeServerClient = owner.client;
     const productId = await createTestProduct(owner.client, "Sản phẩm phân quyền");
     const uploaded = await uploadMediaAction(
@@ -381,6 +381,9 @@ describe("phân quyền media", () => {
           (removeAttempt.data ?? []).length === 0,
         `${label} xóa file`,
       ).toBe(true);
+
+      const listAttempt = await storage.list(productId);
+      expect(listAttempt.data ?? [], `${label} liệt kê kho`).toEqual([]);
 
       const stillPublic = await fetch(row!.url);
       expect(stillPublic.status, `${label} xem file`).toBe(200);

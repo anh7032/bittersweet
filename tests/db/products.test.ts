@@ -1,0 +1,195 @@
+import { execSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import type { Database } from "@/lib/database.types";
+import {
+  loadCategories,
+  loadCategory,
+  loadCategoryProducts,
+  loadNewestProducts,
+  loadProduct,
+  PRODUCTS_PAGE_SIZE,
+} from "@/lib/products";
+
+function readStatusEnv(): Record<string, string> {
+  const output = execSync("npx supabase status -o env", { encoding: "utf8" });
+  const values: Record<string, string> = {};
+
+  for (const line of output.split(/\r?\n/)) {
+    const match = /^([A-Z0-9_]+)=(.*)$/.exec(line);
+    if (match) {
+      values[match[1]] = match[2].replace(/^"|"$/g, "");
+    }
+  }
+
+  return values;
+}
+
+function localEnv() {
+  const status: Record<string, string> =
+    process.env.API_URL && process.env.ANON_KEY && process.env.SERVICE_ROLE_KEY
+      ? {}
+      : readStatusEnv();
+
+  const get = (key: "API_URL" | "ANON_KEY" | "SERVICE_ROLE_KEY") =>
+    (process.env[key] ?? status[key] ?? "").replace(/^"|"$/g, "");
+
+  const apiUrl = get("API_URL");
+  const anonKey = get("ANON_KEY");
+  const serviceRoleKey = get("SERVICE_ROLE_KEY");
+
+  if (!apiUrl || !anonKey || !serviceRoleKey) {
+    throw new Error(
+      "Thiếu API_URL, ANON_KEY hoặc SERVICE_ROLE_KEY của Supabase local",
+    );
+  }
+
+  return { apiUrl, anonKey, serviceRoleKey };
+}
+
+const suffix = randomUUID().slice(0, 8);
+const slug = `trang-danh-muc-${suffix}`;
+let admin: SupabaseClient<Database>;
+let categoryId = "";
+
+beforeAll(async () => {
+  const env = localEnv();
+  process.env.NEXT_PUBLIC_SUPABASE_URL = env.apiUrl;
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = env.anonKey;
+  admin = createClient<Database>(env.apiUrl, env.serviceRoleKey, {
+    auth: { persistSession: false },
+  });
+
+  const category = await admin
+    .from("categories")
+    .insert({ name: "Danh mục thử", slug, sort_order: 999 })
+    .select("id")
+    .single();
+  expect(category.error).toBeNull();
+  categoryId = category.data!.id;
+
+  // 25 sản phẩm đang bán (hai trang) và 1 bản nháp.
+  const products = await admin
+    .from("products")
+    .insert(
+      Array.from({ length: PRODUCTS_PAGE_SIZE + 2 }, (_, index) => ({
+        category_id: categoryId,
+        name: `Món ${index}`,
+        slug: `mon-${index}-${suffix}`,
+        price: 1_000_000,
+        status: index === 0 ? ("draft" as const) : ("published" as const),
+        created_at: new Date(Date.UTC(2026, 0, 1 + index)).toISOString(),
+      })),
+    )
+    .select("id, name");
+  expect(products.error).toBeNull();
+  const newest = products.data!.find(
+    (product) => product.name === `Món ${PRODUCTS_PAGE_SIZE + 1}`,
+  )!;
+
+  const variants = await admin.from("variants").insert([
+    { product_id: newest.id, name: "A", sku: `A-${suffix}`, price: 900_000, stock: 1, is_active: true },
+    { product_id: newest.id, name: "Ẩn", sku: `B-${suffix}`, price: 100_000, stock: 5, is_active: false },
+  ]);
+  expect(variants.error).toBeNull();
+
+  const credit = { source_url: "https://example.com", author: "Thử", license: "CC0" };
+  const media = await admin.from("media").insert([
+    { product_id: newest.id, url: "https://example.com/2.jpg", alt: "Ảnh hai", sort_order: 2, kind: "image", ...credit },
+    { product_id: newest.id, url: "https://example.com/1.jpg", alt: "Ảnh một", sort_order: 1, kind: "image", ...credit },
+    { product_id: newest.id, url: "https://example.com/0.mp3", alt: "Tiếng", sort_order: 0, kind: "audio", ...credit },
+  ]);
+  expect(media.error).toBeNull();
+});
+
+afterAll(async () => {
+  if (!categoryId) return;
+  await admin.from("products").delete().eq("category_id", categoryId);
+  await admin.from("categories").delete().eq("id", categoryId);
+});
+
+describe("trang chủ", () => {
+  it("hàng mới chỉ gồm sản phẩm đang bán, mới nhất trước, đúng số lượng", async () => {
+    const newest = await loadNewestProducts(8);
+    const { data } = await admin
+      .from("products")
+      .select("slug")
+      .eq("status", "published")
+      .order("created_at", { ascending: false })
+      .order("id")
+      .limit(8);
+
+    expect(newest).toHaveLength(8);
+    expect(newest.map((item) => item.slug)).toEqual(
+      data!.map((item) => item.slug),
+    );
+  });
+});
+
+describe("trang danh mục", () => {
+  it("đủ 7 danh mục của tiệm theo đúng thứ tự, đếm sản phẩm đang bán", async () => {
+    const categories = await loadCategories();
+    const shop = [
+      "guitar-ukulele",
+      "phim",
+      "trong-go",
+      "violin-day-keo",
+      "ken-sao",
+      "nhac-cu-dan-toc",
+      "phu-kien",
+    ];
+    expect(
+      categories.map((item) => item.slug).filter((item) => shop.includes(item)),
+    ).toEqual(shop);
+    expect(categories.find((item) => item.slug === slug)).toMatchObject({
+      productCount: PRODUCTS_PAGE_SIZE + 1,
+      image: { alt: "Ảnh một" },
+    });
+  });
+
+  it("danh mục sai trả null", async () => {
+    expect(await loadCategory("khong-co")).toBeNull();
+    expect((await loadCategory(slug))?.id).toBe(categoryId);
+  });
+
+  it("phân trang, bỏ bản nháp, biến thể ẩn và file âm thanh", async () => {
+    const first = await loadCategoryProducts(categoryId, 1);
+    expect(first).toMatchObject({
+      total: PRODUCTS_PAGE_SIZE + 1,
+      page: 1,
+      totalPages: 2,
+    });
+    expect(first.items).toHaveLength(PRODUCTS_PAGE_SIZE);
+    expect(first.items[0]).toMatchObject({
+      price: 900_000,
+      priceVaries: false,
+      soldOut: false,
+      image: { alt: "Ảnh một" },
+    });
+    expect(first.items[1].soldOut).toBe(true);
+
+    const second = await loadCategoryProducts(categoryId, 2);
+    expect(second.items.map((item) => item.name)).toEqual(["Món 1"]);
+  });
+
+  it("đọc chi tiết sản phẩm đang bán, không lộ bản nháp và biến thể ẩn", async () => {
+    const product = await loadProduct(`mon-${PRODUCTS_PAGE_SIZE + 1}-${suffix}`);
+    expect(product).toMatchObject({
+      category: { slug },
+      variants: [{ sku: `A-${suffix}`, stock: 1 }],
+      images: [{ alt: "Ảnh một", license: "CC0" }, { alt: "Ảnh hai" }],
+    });
+    expect(product?.variants).toHaveLength(1);
+    expect(await loadProduct(`mon-0-${suffix}`)).toBeNull();
+    expect(await loadProduct("khong-co")).toBeNull();
+  });
+
+  it("trang vượt quá trang cuối về trang 1, danh mục trống không lỗi", async () => {
+    expect((await loadCategoryProducts(categoryId, 50)).page).toBe(1);
+    expect(await loadCategoryProducts(randomUUID(), 3)).toMatchObject({
+      total: 0,
+      items: [],
+    });
+  });
+});

@@ -1,19 +1,51 @@
+import { existsSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { NewestProducts } from "@/app/newest-products";
 import Home from "@/app/page";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { SHOP } from "@/lib/shop";
 
 describe("trang chủ", () => {
-  it("hiển thị logo và slogan Bittersweet, không còn mẫu Next.js", () => {
+  it("có slogan, ảnh và lối vào đủ 7 danh mục, địa chỉ tiệm", () => {
     const html = renderToStaticMarkup(<Home />);
 
-    expect(html).toContain("/brand/logo.svg");
-    expect(html).toContain("/brand/logo-dark.svg");
     expect(html).toContain("Buồn vui gì cũng thành nhạc.");
-    expect(html).not.toContain("To get started");
-    expect(html).not.toContain("next.svg");
-    expect(html).not.toContain("vercel.svg");
+    for (const slug of [
+      "guitar-ukulele",
+      "phim",
+      "trong-go",
+      "violin-day-keo",
+      "ken-sao",
+      "nhac-cu-dan-toc",
+      "phu-kien",
+    ]) {
+      expect(html).toContain(`href="/nhac-cu/${slug}"`);
+      expect(existsSync(`public/trang-chu/${slug}.webp`)).toBe(true);
+    }
+    expect(html).toContain(SHOP.address);
+  });
+
+  it("hàng mới: có dữ liệu, trống và lỗi đều nói rõ", () => {
+    const product = {
+      name: "Sáo trúc",
+      slug: "sao-truc",
+      brand: null,
+      image: null,
+      price: 250_000,
+      priceVaries: false,
+      soldOut: false,
+    };
+    expect(
+      renderToStaticMarkup(<NewestProducts products={[product]} />),
+    ).toContain('href="/san-pham/sao-truc"');
+    expect(renderToStaticMarkup(<NewestProducts products={[]} />)).toContain(
+      "lên hàng",
+    );
+    expect(renderToStaticMarkup(<NewestProducts products={null} />)).toContain(
+      'role="alert"',
+    );
   });
 });
 

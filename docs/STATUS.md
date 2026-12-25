@@ -4,9 +4,9 @@ Cập nhật: 25/12/2026. Đọc file này đầu mỗi buổi làm, ghi đè �
 
 ## Hiện tại
 
-- **Đã có:** tên, logo, màu, tài liệu sản phẩm, kiến trúc, roadmap, 42 issue, khung Next.js, CI và khóa `main`, màu, chữ, khung trang, trang lỗi, link thật https://bittersweet-indol.vercel.app (T00–T04, xong M0), bảng sản phẩm và phân quyền chạy ở máy (T10), hàm tạo đơn khóa tồn kho (T22), project Supabase trên mạng đã có bảng, 6 trang thông tin bản chạy thử (T60, còn vài mục chờ chủ tiệm), đăng ký, đăng nhập, vai trò và chặn `/admin` (T21), khu quản trị với đơn cần xử lý (T40), sản phẩm (T41), ảnh và âm thanh sản phẩm (T42) và kho (T44). Đăng nhập trên web thật đã chạy, đã có tài khoản chủ tiệm.
-- **Chưa có:** trang sản phẩm công khai; ảnh và âm thanh mới lưu và quản lý trong quản trị, chưa hiển thị ở trang bán hàng.
-- **Việc tiếp theo:** T11 (đang thu thập và lọc ảnh), làm song song T13, sau đó T12, T14, T15.
+- **Đã có:** tên, logo, màu, tài liệu sản phẩm, kiến trúc, roadmap, 42 issue, khung Next.js, CI và khóa `main`, màu, chữ, khung trang, trang lỗi, link thật https://bittersweet-indol.vercel.app (T00–T04, xong M0), bảng sản phẩm và phân quyền chạy ở máy (T10), hàm tạo đơn khóa tồn kho (T22), project Supabase trên mạng đã có bảng, 6 trang thông tin bản chạy thử (T60, còn vài mục chờ chủ tiệm), đăng ký, đăng nhập, vai trò và chặn `/admin` (T21), khu quản trị với đơn cần xử lý (T40), sản phẩm (T41), tải ảnh và âm thanh (T42), kho (T44), trang chủ (T12), trang danh mục (T13) và trang sản phẩm (T15). Đăng nhập trên web thật đã chạy, đã có tài khoản chủ tiệm.
+- **Chưa có:** sản phẩm, ảnh sản phẩm.
+- **Việc tiếp theo:** T11 (đang lọc ảnh, mục tiêu hơn 1.000 sản phẩm mẫu), sau đó T14 và T20. Trang chủ thiếu giờ mở cửa, chờ chủ tiệm.
 - **Đang vướng:** trên web thật, email đăng ký chỉ gửi được cho thành viên project Supabase và link quên mật khẩu chưa chạy, vì gói miễn phí không cho sửa mẫu email khi chưa nối SMTP riêng. Làm cùng T33 (Resend), rồi đưa `supabase/templates/recovery.html` lên. Ở máy thì chạy đủ.
 
 ## Quyết định

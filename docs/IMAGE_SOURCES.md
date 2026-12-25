@@ -1,0 +1,17 @@
+# Nguồn ảnh
+
+Mỗi ảnh trên web phải có dòng ở đây hoặc trong bảng `media` (tác giả, giấy phép, link gốc). Chỉ dùng ảnh tự chụp hoặc ảnh có giấy phép cho dùng thương mại và chỉnh sửa. Ảnh mẫu không được dùng để bán một món cụ thể.
+
+## Ảnh cố định của trang chủ
+
+Đã cắt khung và nén sang WebP. Ngày lấy: 25/12/2026.
+
+| File | Tên gốc | Tác giả | Giấy phép | Trang gốc |
+|---|---|---|---|---|
+| `public/trang-chu/guitar-ukulele.webp` | Guitar | The Metropolitan Museum of Art | CC0 | https://www.metmuseum.org/art/collection/search/503429 |
+| `public/trang-chu/phim.webp` | Grand Piano | The Metropolitan Museum of Art | CC0 | https://www.metmuseum.org/art/collection/search/503056 |
+| `public/trang-chu/trong-go.webp` | Pearl senｓitone classic 2 brass 002.jpg | Ocdp | CC0 | https://commons.wikimedia.org/wiki/File:Pearl_sen%EF%BD%93itone_classic_2_brass_002.jpg |
+| `public/trang-chu/violin-day-keo.webp` | Violin | The Metropolitan Museum of Art | CC0 | https://www.metmuseum.org/art/collection/search/503443 |
+| `public/trang-chu/ken-sao.webp` | Trumpet in G | The Metropolitan Museum of Art | CC0 | https://www.metmuseum.org/art/collection/search/501676 |
+| `public/trang-chu/phu-kien.webp` | Custom guitar picks made from polystyrene.jpg | Diablanco | CC0 | https://commons.wikimedia.org/wiki/File:Custom_guitar_picks_made_from_polystyrene.jpg |
+| `public/trang-chu/nhac-cu-dan-toc.webp` | Pipa (琵琶 ) | The Metropolitan Museum of Art | CC0 | https://www.metmuseum.org/art/collection/search/500625 |

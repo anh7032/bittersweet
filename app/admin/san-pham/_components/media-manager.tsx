@@ -257,6 +257,7 @@ function MediaItemCard({
     type: "error" | "success";
     message: string;
   } | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   function handleMove(direction: MediaMoveDirection) {
@@ -402,15 +403,37 @@ function MediaItemCard({
           >
             Xuống
           </button>
-          <button
-            type="button"
-            className={styles.dangerButton}
-            disabled={isPending}
-            onClick={handleDelete}
-            aria-label={`Xóa “${item.alt}”`}
-          >
-            Xóa
-          </button>
+          {confirmDelete ? (
+            <>
+              <button
+                type="button"
+                className={styles.dangerButton}
+                disabled={isPending}
+                onClick={handleDelete}
+                aria-label={`Xác nhận xóa “${item.alt}”`}
+              >
+                Xác nhận xóa
+              </button>
+              <button
+                type="button"
+                className={styles.secondaryButton}
+                disabled={isPending}
+                onClick={() => setConfirmDelete(false)}
+              >
+                Không xóa
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              className={styles.dangerButton}
+              disabled={isPending}
+              onClick={() => setConfirmDelete(true)}
+              aria-label={`Xóa “${item.alt}”`}
+            >
+              Xóa
+            </button>
+          )}
         </div>
       </div>
     </li>

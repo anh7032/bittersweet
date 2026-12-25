@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { MAX_CART_LINES, type CartVariant } from "@/lib/cart";
 import { createPublicClient } from "@/lib/db";
+import { toShipSize } from "@/lib/shipping";
 
 const idsSchema = z.array(z.uuid()).max(MAX_CART_LINES);
 
@@ -16,7 +17,7 @@ export async function loadCartVariantsAction(
 
   const { data, error } = await createPublicClient()
     .from("variants")
-    .select("id, name, price, stock, products!inner(name, slug, media(url, alt, variant_id))")
+    .select("id, name, price, stock, products!inner(name, slug, ship_size, is_sample, media(url, alt, variant_id))")
     .in("id", ids.data)
     .eq("products.media.kind", "image")
     .order("sort_order", { referencedTable: "products.media" });
@@ -35,6 +36,8 @@ export async function loadCartVariantsAction(
       productName: product.name,
       productSlug: product.slug,
       image: image ? { url: image.url, alt: image.alt } : null,
+      shipSize: toShipSize(product.ship_size),
+      isSample: product.is_sample,
     };
   });
 }

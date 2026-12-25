@@ -107,13 +107,17 @@ export function CartContents({
         </p>
         {blocked ? (
           <p className={styles.warning}>
-            Có món chưa đặt được nên chưa cộng vào tạm tính.
+            Có món chưa đặt được nên chưa cộng vào tạm tính. Bạn sửa giỏ rồi đặt
+            hàng nhé.
           </p>
         ) : null}
-        {/* shortcut: chưa có trang đặt hàng, thay đoạn này bằng nút Đặt hàng ở T23. */}
-        <p>
-          Đặt hàng trên web sắp mở. Cần mua ngay, bạn gọi{" "}
-          <a href={SHOP.phoneHref}>{SHOP.phone}</a>.
+        {blocked ? null : (
+          <Link href="/dat-hang" className={styles.primaryAction}>
+            Đặt hàng
+          </Link>
+        )}
+        <p className={styles.muted}>
+          Cần hỏi thêm, bạn gọi <a href={SHOP.phoneHref}>{SHOP.phone}</a>.
         </p>
       </section>
     </div>

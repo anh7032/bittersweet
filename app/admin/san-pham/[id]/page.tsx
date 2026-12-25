@@ -114,6 +114,7 @@ export default async function EditProductPage({
           brandId: product.brandId ?? "",
           description: product.description ?? "",
           price: String(product.price),
+          shipSize: product.shipSize,
           status: product.status,
         }}
         categories={categories}

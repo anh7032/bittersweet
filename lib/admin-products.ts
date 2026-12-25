@@ -2,6 +2,7 @@ import { z } from "zod";
 import { requireAdminAccess } from "./admin";
 import { MEDIA_BUCKET, mediaPathFromPublicUrl } from "./media";
 import type { Database } from "./database.types";
+import { toShipSize, type ShipSize } from "./shipping";
 import type { AuthClient } from "./supabase/server";
 
 export type ProductStatus = Database["public"]["Enums"]["product_status"];
@@ -138,6 +139,9 @@ export const productInputSchema = z.strictObject({
     .transform((val) => (val === "" ? null : val))
     .default(null),
   price: priceSchema,
+  shipSize: z
+    .enum(["nho", "vua", "lon", "cong_kenh"], "Chọn cỡ giao hàng.")
+    .default("cong_kenh"),
   status: productStatusSchema.default("draft"),
 });
 
@@ -219,6 +223,7 @@ export type ProductFormValues = {
   brandId: string;
   description: string;
   price: string;
+  shipSize: ShipSize | "";
   status: ProductStatus;
 };
 
@@ -296,6 +301,7 @@ export type AdminProductDetail = {
   brandId: string | null;
   description: string | null;
   price: number;
+  shipSize: ShipSize;
   status: ProductStatus;
   categoryName: string;
   brandName: string | null;
@@ -456,7 +462,7 @@ export async function getAdminProductDetail(
     service
       .from("products")
       .select(
-        "id, name, slug, category_id, brand_id, description, price, status, categories(name), brands(name)",
+        "id, name, slug, category_id, brand_id, description, price, ship_size, status, categories(name), brands(name)",
       )
       .eq("id", idCheck.data)
       .maybeSingle(),
@@ -532,6 +538,7 @@ export async function getAdminProductDetail(
       brandId: p.brand_id,
       description: p.description,
       price: p.price,
+      shipSize: toShipSize(p.ship_size),
       status: p.status,
       categoryName: category?.name ?? "Chưa phân loại",
       brandName: brand?.name ?? null,
@@ -569,6 +576,7 @@ export async function createAdminProduct(
       brand_id: parsed.data.brandId,
       description: parsed.data.description,
       price: parsed.data.price,
+      ship_size: parsed.data.shipSize,
       status: parsed.data.status,
     })
     .select("id")
@@ -629,6 +637,7 @@ export async function updateAdminProduct(
       brand_id: parsed.data.brandId,
       description: parsed.data.description,
       price: parsed.data.price,
+      ship_size: parsed.data.shipSize,
       status: parsed.data.status,
     })
     .eq("id", idCheck.data)

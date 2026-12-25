@@ -20,6 +20,8 @@ const flute: CartVariant = {
   productName: "Sáo trúc",
   productSlug: "sao-truc",
   image: null,
+  shipSize: "vua",
+  isSample: false,
 };
 const item = { variantId: "a", quantity: 2, seenPrice: 250_000 };
 

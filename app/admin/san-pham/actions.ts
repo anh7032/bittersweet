@@ -65,6 +65,7 @@ function readProductValues(formData: FormData): ProductFormValues {
     brandId: formText(formData, "brandId"),
     description: formText(formData, "description"),
     price: formText(formData, "price"),
+    shipSize: formText(formData, "shipSize") as ProductFormValues["shipSize"],
     status,
   };
 }

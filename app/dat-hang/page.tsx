@@ -4,6 +4,8 @@ import styles from "./checkout.module.css";
 import { getAdminAccess } from "@/lib/auth";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Đặt hàng",
   robots: { index: false },

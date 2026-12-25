@@ -7,15 +7,14 @@ import { loadCartVariantsAction } from "./actions";
 import styles from "./cart.module.css";
 import {
   priceCart,
-  saveCart,
   setQuantity,
-  useCart,
   type CartItem,
   type CartLine,
   type CartVariant,
 } from "@/lib/cart";
 import { formatVnd } from "@/lib/money";
 import { SHOP } from "@/lib/shop";
+import { saveCart, useCart } from "@/lib/use-cart";
 
 export function CartView() {
   const items = useCart();

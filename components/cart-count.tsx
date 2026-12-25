@@ -1,6 +1,6 @@
 "use client";
 
-import { useCart } from "@/lib/cart";
+import { useCart } from "@/lib/use-cart";
 
 /** Số món trong giỏ, đặt cạnh chữ "Giỏ hàng" trên menu. */
 export function CartCount() {

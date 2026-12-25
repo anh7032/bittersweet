@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useState } from "react";
 import styles from "./product.module.css";
-import { MAX_CART_LINES, saveCart, setQuantity, useCart } from "@/lib/cart";
+import { MAX_CART_LINES, setQuantity } from "@/lib/cart";
 import type { ProductVariant } from "@/lib/products";
+import { saveCart, useCart } from "@/lib/use-cart";
 
 export function AddToCart({ variant }: { variant: ProductVariant }) {
   const items = useCart() ?? [];

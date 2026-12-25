@@ -2,6 +2,7 @@ import { execSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { loadCartVariantsAction } from "@/app/gio-hang/actions";
 import type { Database } from "@/lib/database.types";
 import {
   loadCategories,
@@ -191,5 +192,49 @@ describe("trang danh mục", () => {
       total: 0,
       items: [],
     });
+  });
+});
+
+describe("giỏ hàng", () => {
+  it("trả giá và tồn thật, không trả phiên bản ẩn, bản nháp hay mã lạ", async () => {
+    const { data } = await admin
+      .from("variants")
+      .select("id, name")
+      .in("sku", [`A-${suffix}`, `B-${suffix}`]);
+    const draft = await admin
+      .from("products")
+      .select("id")
+      .eq("slug", `mon-0-${suffix}`)
+      .single();
+    const draftVariant = await admin
+      .from("variants")
+      .insert({ product_id: draft.data!.id, name: "Nháp", sku: `N-${suffix}`, price: 1, stock: 1, is_active: true })
+      .select("id")
+      .single();
+    expect(draftVariant.error).toBeNull();
+
+    const result = await loadCartVariantsAction([
+      ...data!.map((variant) => variant.id),
+      draftVariant.data!.id,
+      randomUUID(),
+    ]);
+    expect(result).toEqual([
+      {
+        id: data!.find((variant) => variant.name === "A")!.id,
+        name: "A",
+        price: 900_000,
+        stock: 1,
+        productName: `Món ${PRODUCTS_PAGE_SIZE + 1}`,
+        productSlug: `mon-${PRODUCTS_PAGE_SIZE + 1}-${suffix}`,
+        image: { url: "https://example.com/1.jpg", alt: "Ảnh một" },
+      },
+    ]);
+  });
+
+  it("từ chối dữ liệu lạ thay vì hỏi database", async () => {
+    expect(await loadCartVariantsAction([])).toEqual([]);
+    for (const bad of [null, "x", ["x"], [1], Array.from({ length: 51 }, () => randomUUID())]) {
+      expect(await loadCartVariantsAction(bad)).toBeNull();
+    }
   });
 });

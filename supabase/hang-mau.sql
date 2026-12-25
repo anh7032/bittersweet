@@ -1079,10 +1079,11 @@ from jsonb_array_elements($hang$[
 create temp table moi on commit drop as
 with them as (
   insert into public.products
-    (category_id, name, slug, description, price, specs, status, is_sample, created_at)
+    (category_id, name, slug, description, price, specs, ship_size, status, is_sample, created_at)
   select
     c.id, m.n, m.s, m.d, m.p,
     jsonb_build_object('Loại', m.l, 'Cỡ giao hàng', m.z),
+    case m.z when 'Nhỏ' then 'nho' when 'Vừa' then 'vua' when 'Lớn' then 'lon' else 'cong_kenh' end,
     'published', true, now() - m.stt * interval '1 second'
   from mau m
   join public.categories c on c.slug = m.c

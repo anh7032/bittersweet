@@ -186,9 +186,9 @@ Ký hiệu: ⏱ ước lượng · 📅 hạn · ⛓ phụ thuộc · 🏷 nhãn
 - ⏱ 3 h · 📅 2027-02-04 · ⛓ T24 · 🏷 P1 area:backend type:feature
 - **Mục tiêu:** khách không tài khoản vẫn theo dõi được đơn.
 - **Việc cần làm:** tra bằng mã đơn và số điện thoại; giới hạn số lần thử; che bớt địa chỉ.
-- 📁 `app/tra-cuu/`, `app/api/orders/lookup/`
+- 📁 `app/tra-cuu/`
 - ✅ Sai mã và sai số điện thoại cho cùng một câu trả lời; thử quá giới hạn thì bị chặn.
-- ▶ `npm test -- lookup`
+- ▶ `npm test -- checkout` và `npm run test:db`
 - 🧠 Câu báo lỗi có thể làm lộ thông tin thế nào.
 
 ### T27 — Hồ sơ và đơn của tôi

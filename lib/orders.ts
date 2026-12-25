@@ -122,6 +122,22 @@ export async function placeOrder(
   return { ok: true, id: orderResultSchema.parse(data).id };
 }
 
+/** Phải đúng cả mã đơn và số điện thoại. Sai cái nào cũng chỉ trả null. */
+export async function findOrderId(
+  code: string,
+  phone: string,
+): Promise<string | null> {
+  const { data, error } = await createServiceClient()
+    .from("orders")
+    .select("id")
+    .eq("code", code)
+    .eq("recipient_phone", phone)
+    .maybeSingle();
+
+  if (error) throw new Error("Không tra được đơn hàng", { cause: error });
+  return data?.id ?? null;
+}
+
 /** Khách xem đơn bằng link có mã ngẫu nhiên, nên chỉ trả những gì trang kết quả cần, không có địa chỉ hay số điện thoại. */
 export async function loadOrderSummary(id: string) {
   if (!z.uuid().safeParse(id).success) return null;

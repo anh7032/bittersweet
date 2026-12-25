@@ -9,6 +9,7 @@ import type { Database } from "@/lib/database.types";
 import { createPublicClient } from "@/lib/db";
 import {
   createOrder,
+  findOrderId,
   loadOrderSummary,
   placeOrder,
   type CreateOrderInput,
@@ -667,6 +668,15 @@ describe("place_order", () => {
       p_allow_sample: true,
     });
     expect(error?.code).toBe("42501");
+  });
+
+  it("tra cứu cần đúng cả mã đơn và số điện thoại", async () => {
+    const result = await place(order());
+    if (!result.ok) throw new Error("Không tạo được đơn");
+    const { code } = (await loadOrderSummary(result.id))!;
+    expect(await findOrderId(code, "0901234567")).toBe(result.id);
+    expect(await findOrderId(code, "0901234568")).toBeNull();
+    expect(await findOrderId("BS-261225-00000000", "0901234567")).toBeNull();
   });
 
   it("mã đơn sai trả null", async () => {

@@ -41,8 +41,8 @@ export default async function OrderPage({ params }: PageProps<"/don-hang/[id]">)
             </p>
           ) : null}
           <p>
-            Lưu lại mã đơn và trang này để xem trạng thái. Cần đổi thông tin hay
-            hủy đơn, bạn gọi <a href={SHOP.phoneHref}>{SHOP.phone}</a>.
+            Lưu lại mã đơn để <Link href="/tra-cuu">tra cứu</Link> sau này. Cần
+            đổi thông tin hay hủy đơn, bạn gọi <a href={SHOP.phoneHref}>{SHOP.phone}</a>.
           </p>
           <p>
             <Link href="/nhac-cu" className={styles.primaryAction}>

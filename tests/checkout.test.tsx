@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { CheckoutForm } from "@/app/dat-hang/checkout-view";
 import type { CartVariant } from "@/lib/cart";
-import { checkoutSchema, normalizePhone } from "@/lib/checkout";
+import { checkoutSchema, lookupSchema, normalizePhone } from "@/lib/checkout";
 import { shippingFee, toShipSize } from "@/lib/shipping";
 
 vi.mock("@/app/gio-hang/actions", () => ({ loadCartVariantsAction: vi.fn() }));
@@ -63,6 +63,17 @@ describe("thông tin nhận hàng", () => {
       checkoutSchema.safeParse({ ...valid, items: [{ ...valid.items[0], price: 1 }] }).success,
     ).toBe(false);
     expect(checkoutSchema.safeParse({ ...valid, shippingFee: 0 }).success).toBe(false);
+  });
+});
+
+describe("tra cứu đơn", () => {
+  it("nhận mã gõ thường hoặc dính dấu cách, từ chối mã sai dạng", () => {
+    expect(
+      lookupSchema.parse({ code: " bs-261225-1e95eab2 ", phone: "+84901234567" }),
+    ).toEqual({ code: "BS-261225-1E95EAB2", phone: "0901234567" });
+    for (const code of ["", "261225", "BS-261225-1E95EAB", "BS-261225-1E95EAB2%"]) {
+      expect(lookupSchema.safeParse({ code, phone: "0901234567" }).success).toBe(false);
+    }
   });
 });
 

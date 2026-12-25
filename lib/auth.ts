@@ -26,6 +26,10 @@ export const AUTH_RATE_LIMITS = {
   loginIp: { max: 20, windowSeconds: 10 * 60 },
   forgotEmail: { max: 3, windowSeconds: 30 * 60 },
   forgotIp: { max: 10, windowSeconds: 15 * 60 },
+  lookupCode: { max: 5, windowSeconds: 15 * 60 },
+  lookupIp: { max: 20, windowSeconds: 15 * 60 },
+  orderPhone: { max: 5, windowSeconds: 60 * 60 },
+  orderIp: { max: 20, windowSeconds: 60 * 60 },
 } as const;
 
 export type AuthField = "email" | "password" | "confirmPassword";
@@ -122,9 +126,12 @@ export function getSiteUrl(): string {
   ).replace(/\/+$/, "");
 }
 
+type LimitAction = "login" | "forgot" | "lookup" | "order";
+type LimitKind = "ip" | "email" | "code" | "phone";
+
 export function rateLimitKey(
-  action: "login" | "forgot",
-  kind: "ip" | "email",
+  action: LimitAction,
+  kind: LimitKind,
   value: string,
 ): string {
   if (kind === "ip") {
@@ -134,7 +141,7 @@ export function rateLimitKey(
   const digest = createHash("sha256")
     .update(value.trim().toLowerCase())
     .digest("hex");
-  return `${action}:email:${digest}`;
+  return `${action}:${kind}:${digest}`;
 }
 
 export async function consumeRateLimit(
@@ -158,14 +165,14 @@ export async function consumeRateLimit(
 }
 
 type LimitCheck = {
-  action: "login" | "forgot";
-  kind: "ip" | "email";
+  action: LimitAction;
+  kind: LimitKind;
   value: string;
   max: number;
   windowSeconds: number;
 };
 
-async function allowAttempts(
+export async function allowAttempts(
   service: AuthClient,
   checks: LimitCheck[],
 ): Promise<boolean> {

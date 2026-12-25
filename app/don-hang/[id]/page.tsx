@@ -4,9 +4,10 @@ import { notFound } from "next/navigation";
 import styles from "../../dat-hang/checkout.module.css";
 import { formatVietnamDateTime, ORDER_STATUS_LABELS } from "@/lib/admin";
 import { formatVnd } from "@/lib/money";
-import { loadOrderSummary } from "@/lib/orders";
+import { loadMyRecipient, loadOrderSummary } from "@/lib/orders";
 import { DELIVERIES, type Delivery } from "@/lib/shipping";
 import { SHOP } from "@/lib/shop";
+import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
   title: "Đơn hàng",
@@ -16,8 +17,10 @@ export const metadata: Metadata = {
 };
 
 export default async function OrderPage({ params }: PageProps<"/don-hang/[id]">) {
-  const order = await loadOrderSummary((await params).id);
+  const { id } = await params;
+  const order = await loadOrderSummary(id);
   if (!order) notFound();
+  const recipient = await loadMyRecipient(await createServerSupabaseClient(), id);
 
   const pickup = order.delivery === "tai_tiem";
 
@@ -38,6 +41,13 @@ export default async function OrderPage({ params }: PageProps<"/don-hang/[id]">)
           {pickup ? (
             <p>
               Tới nhận tại {SHOP.address}. Mở cửa {SHOP.hours}.
+            </p>
+          ) : null}
+          {recipient ? (
+            <p>
+              Người nhận: {recipient.recipient_name}, {recipient.recipient_phone}
+              {recipient.address ? `. Giao tới ${recipient.address}` : null}
+              {recipient.note ? `. Ghi chú: ${recipient.note}` : null}
             </p>
           ) : null}
           <p>

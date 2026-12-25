@@ -390,6 +390,9 @@ export type CurrentAccount = {
   id: string;
   email: string;
   role: UserRole;
+  name: string;
+  phone: string;
+  address: string;
 };
 
 export async function getCurrentAccount(
@@ -400,7 +403,7 @@ export async function getCurrentAccount(
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("role")
+    .select("role, full_name, phone, address")
     .eq("id", data.user.id)
     .maybeSingle();
 
@@ -408,5 +411,8 @@ export async function getCurrentAccount(
     id: data.user.id,
     email: data.user.email ?? "",
     role: profile?.role ?? "khach",
+    name: profile?.full_name ?? "",
+    phone: profile?.phone ?? "",
+    address: profile?.address ?? "",
   };
 }

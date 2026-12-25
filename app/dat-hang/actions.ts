@@ -5,7 +5,7 @@ import { loadCartVariantsAction } from "../gio-hang/actions";
 import {
   allowAttempts,
   AUTH_RATE_LIMITS,
-  getAdminAccess,
+  getCurrentAccount,
   RATE_LIMIT_MESSAGE,
 } from "@/lib/auth";
 import { priceCart } from "@/lib/cart";
@@ -112,9 +112,7 @@ export async function placeOrderAction(
   ]);
   if (!allowed) return { status: "error", message: RATE_LIMIT_MESSAGE };
 
-  const allowSample =
-    variants.some((variant) => variant.isSample) &&
-    (await getAdminAccess(await createServerSupabaseClient())).allowed;
+  const account = await getCurrentAccount(await createServerSupabaseClient());
 
   const result = await placeOrder({
     idempotencyKey: input.idempotencyKey,
@@ -129,7 +127,8 @@ export async function placeOrderAction(
     },
     shippingFee: fee,
     expectedTotal: input.expectedTotal,
-    allowSample,
+    allowSample: account !== null && account.role !== "khach",
+    userId: account?.id,
   });
 
   if (result.ok) return { status: "success", orderId: result.id };

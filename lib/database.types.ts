@@ -101,14 +101,14 @@ isOneToOne: false
                   ]
                 },"orders": {
                   Row: {
-                    "recipient_name": string | null,"recipient_phone": string | null,"delivery": string | null,"address": string | null,"note": string | null,"shipping_fee": number,"code": string,"created_at": string,"expires_at": string | null,"id": string,"idempotency_key": string,"payment_method": Database["public"]['Enums']["payment_method"],"status": Database["public"]['Enums']["order_status"],"total": number
+                    "user_id": string | null,"recipient_name": string | null,"recipient_phone": string | null,"delivery": string | null,"address": string | null,"note": string | null,"shipping_fee": number,"code": string,"created_at": string,"expires_at": string | null,"id": string,"idempotency_key": string,"payment_method": Database["public"]['Enums']["payment_method"],"status": Database["public"]['Enums']["order_status"],"total": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "recipient_name"?: string | null,"recipient_phone"?: string | null,"delivery"?: string | null,"address"?: string | null,"note"?: string | null,"shipping_fee"?: number,"code": string,"created_at"?: string,"expires_at"?: string | null,"id"?: string,"idempotency_key": string,"payment_method": Database["public"]['Enums']["payment_method"],"status": Database["public"]['Enums']["order_status"],"total": number
+                    "user_id"?: string | null,"recipient_name"?: string | null,"recipient_phone"?: string | null,"delivery"?: string | null,"address"?: string | null,"note"?: string | null,"shipping_fee"?: number,"code": string,"created_at"?: string,"expires_at"?: string | null,"id"?: string,"idempotency_key": string,"payment_method": Database["public"]['Enums']["payment_method"],"status": Database["public"]['Enums']["order_status"],"total": number
                   }
                   Update: {
-                    "recipient_name"?: string | null,"recipient_phone"?: string | null,"delivery"?: string | null,"address"?: string | null,"note"?: string | null,"shipping_fee"?: number,"code"?: string,"created_at"?: string,"expires_at"?: string | null,"id"?: string,"idempotency_key"?: string,"payment_method"?: Database["public"]['Enums']["payment_method"],"status"?: Database["public"]['Enums']["order_status"],"total"?: number
+                    "user_id"?: string | null,"recipient_name"?: string | null,"recipient_phone"?: string | null,"delivery"?: string | null,"address"?: string | null,"note"?: string | null,"shipping_fee"?: number,"code"?: string,"created_at"?: string,"expires_at"?: string | null,"id"?: string,"idempotency_key"?: string,"payment_method"?: Database["public"]['Enums']["payment_method"],"status"?: Database["public"]['Enums']["order_status"],"total"?: number
                   }
                   Relationships: [
 
@@ -141,14 +141,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "created_at": string,"id": string,"role": Database["public"]['Enums']["user_role"]
+                    "address": string | null,"created_at": string,"full_name": string | null,"id": string,"phone": string | null,"role": Database["public"]['Enums']["user_role"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id": string,"role"?: Database["public"]['Enums']["user_role"]
+                    "address"?: string | null,"created_at"?: string,"full_name"?: string | null,"id": string,"phone"?: string | null,"role"?: Database["public"]['Enums']["user_role"]
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"role"?: Database["public"]['Enums']["user_role"]
+                    "address"?: string | null,"created_at"?: string,"full_name"?: string | null,"id"?: string,"phone"?: string | null,"role"?: Database["public"]['Enums']["user_role"]
                   }
                   Relationships: [
 

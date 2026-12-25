@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { z } from "zod";
 import { getClientIp } from "@/lib/client-ip";
 import {
   applyNewPassword,
@@ -11,6 +12,7 @@ import {
   safeNextPath,
   type AuthFormState,
 } from "@/lib/auth";
+import { profileSchema, type ProfileState } from "@/lib/checkout";
 import {
   createServerSupabaseClient,
   createServiceSupabaseClient,
@@ -100,4 +102,47 @@ export async function logoutAction(): Promise<void> {
   const supabase = await createServerSupabaseClient();
   await supabase.auth.signOut();
   redirect("/tai-khoan/dang-nhap");
+}
+
+export async function updateProfileAction(
+  _previousState: ProfileState,
+  formData: FormData,
+): Promise<ProfileState> {
+  const parsed = profileSchema.safeParse({
+    name: formText(formData, "name"),
+    phone: formText(formData, "phone"),
+    address: formText(formData, "address"),
+  });
+  if (!parsed.success) {
+    const errors = z.flattenError(parsed.error).fieldErrors;
+    return {
+      status: "error",
+      fieldErrors: {
+        name: errors.name?.[0],
+        phone: errors.phone?.[0],
+        address: errors.address?.[0],
+      },
+    };
+  }
+
+  const supabase = await createServerSupabaseClient();
+  const { data } = await supabase.auth.getUser();
+  if (!data.user) redirect("/tai-khoan/dang-nhap");
+
+  const { name, phone, address } = parsed.data;
+  const { data: saved, error } = await supabase
+    .from("profiles")
+    .update({
+      full_name: name || null,
+      phone: phone || null,
+      address: address || null,
+    })
+    .eq("id", data.user.id)
+    .select("id");
+
+  if (error || saved.length === 0) {
+    console.error("Không lưu được hồ sơ", error);
+    return { status: "error", message: "Chưa lưu được. Bạn thử lại nhé." };
+  }
+  return { status: "success", message: "Đã lưu." };
 }

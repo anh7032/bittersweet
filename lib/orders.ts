@@ -2,6 +2,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { Database } from "./database.types";
 import type { Delivery } from "./shipping";
+import type { AuthClient } from "./supabase/server";
 
 export const createOrderSchema = z.strictObject({
   idempotencyKey: z.string().trim().min(1).max(128),
@@ -87,6 +88,8 @@ export type PlaceOrderInput = CreateOrderInput & {
   /** Tổng khách nhìn thấy lúc bấm đặt. Database tính ra khác thì không tạo đơn. */
   expectedTotal: number;
   allowSample: boolean;
+  /** Tài khoản đang đăng nhập, lấy ở server. */
+  userId?: string | null;
 };
 
 export type PlaceOrderResult =
@@ -108,7 +111,7 @@ export async function placeOrder(
     p_idempotency_key: input.idempotencyKey,
     p_payment_method: input.paymentMethod,
     p_items: input.items,
-    p_recipient: input.recipient,
+    p_recipient: { ...input.recipient, user_id: input.userId ?? null },
     p_shipping_fee: input.shippingFee,
     p_expected_total: input.expectedTotal,
     p_allow_sample: input.allowSample,
@@ -151,5 +154,34 @@ export async function loadOrderSummary(id: string) {
     .maybeSingle();
 
   if (error) throw new Error("Không đọc được đơn hàng", { cause: error });
+  return data;
+}
+
+/**
+ * Đọc bằng phiên của khách, không dùng service_role: database chỉ trả đơn của chính họ.
+ * shortcut: chỉ hiện 50 đơn gần nhất, thêm phân trang khi có khách vượt mức này.
+ */
+export async function loadMyOrders(supabase: AuthClient) {
+  const { data, error } = await supabase
+    .from("orders")
+    .select("id, code, status, total, created_at")
+    .order("created_at", { ascending: false })
+    .limit(50);
+
+  if (error) throw new Error("Không đọc được đơn của bạn", { cause: error });
+  return data;
+}
+
+/** Người nhận chỉ hiện cho chủ đơn đang đăng nhập. Người khác, kể cả có link đơn, nhận null. */
+export async function loadMyRecipient(supabase: AuthClient, id: string) {
+  if (!(await supabase.auth.getUser()).data.user) return null;
+
+  const { data, error } = await supabase
+    .from("orders")
+    .select("recipient_name, recipient_phone, address, note")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error) throw new Error("Không đọc được người nhận", { cause: error });
   return data;
 }

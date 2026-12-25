@@ -24,18 +24,22 @@ beforeAll(async () => {
     const status = execSync("npx supabase status -o env", { encoding: "utf8" });
     for (const [, key, value] of status.matchAll(/^([A-Z0-9_]+)="?(.*?)"?\r?$/gm)) env[key] = value;
   }
-  const url = env.API_URL!;
+  // CI để nguyên dấu ngoặc kép quanh giá trị.
+  const read = (key: string) => (env[key] ?? "").replace(/^"|"$/g, "");
+  const url = read("API_URL");
+  const serviceKey = read("SERVICE_ROLE_KEY");
+  const anonKey = read("ANON_KEY");
   process.env.NEXT_PUBLIC_SUPABASE_URL = url;
-  process.env.SUPABASE_SERVICE_ROLE_KEY = env.SERVICE_ROLE_KEY;
+  process.env.SUPABASE_SERVICE_ROLE_KEY = serviceKey;
   const auth = { persistSession: false, autoRefreshToken: false };
-  admin = createClient<Database>(url, env.SERVICE_ROLE_KEY!, { auth });
-  anon = createClient<Database>(url, env.ANON_KEY!, { auth });
+  admin = createClient<Database>(url, serviceKey, { auth });
+  anon = createClient<Database>(url, anonKey, { auth });
 
   const signIn = async (label: string) => {
     const email = `don-${label}-${suffix}@vidu.test`;
     const password = randomUUID();
     const created = await admin.auth.admin.createUser({ email, password, email_confirm: true });
-    const client = createClient<Database>(url, env.ANON_KEY!, { auth });
+    const client = createClient<Database>(url, anonKey, { auth });
     expect((await client.auth.signInWithPassword({ email, password })).error).toBeNull();
     return { id: created.data.user!.id, client };
   };

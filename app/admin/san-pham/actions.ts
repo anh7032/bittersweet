@@ -23,6 +23,18 @@ import {
   createServerSupabaseClient,
   createServiceSupabaseClient,
 } from "@/lib/supabase/server";
+import {
+  deleteAdminMedia,
+  MAX_MEDIA_BYTES,
+  MEDIA_EMPTY_MESSAGE,
+  MEDIA_TOO_LARGE_MESSAGE,
+  moveAdminMedia,
+  uploadAdminMedia,
+  type MediaFormState,
+  type MediaFormValues,
+  type MediaMoveDirection,
+  type MediaMutationResult,
+} from "@/lib/media";
 
 function formText(formData: FormData, key: string): string {
   const value = formData.get(key);
@@ -65,6 +77,15 @@ function readVariantValues(formData: FormData): VariantFormValues {
     size: formText(formData, "size"),
     price: formText(formData, "price"),
     isActive: formData.get("isActive") !== "off",
+  };
+}
+
+function readMediaValues(formData: FormData): MediaFormValues {
+  return {
+    alt: formText(formData, "alt"),
+    sourceUrl: formText(formData, "sourceUrl"),
+    author: formText(formData, "author"),
+    license: formText(formData, "license"),
   };
 }
 
@@ -287,6 +308,112 @@ export async function deleteVariantAction(
     createServiceSupabaseClient,
     productId,
     variantId,
+  );
+
+  if (result.ok) {
+    revalidatePath(`/admin/san-pham/${productId}`);
+    revalidatePath(`/admin/san-pham/${productId}/xem-truoc`);
+  }
+
+  return result;
+}
+
+export async function uploadMediaAction(
+  productId: string,
+  previousState: MediaFormState,
+  formData: FormData,
+): Promise<MediaFormState> {
+  const supabase = await createServerSupabaseClient();
+  await requireAdminAccess(supabase);
+
+  const resetKey = previousState.resetKey ?? 0;
+  const values = readMediaValues(formData);
+  const rawFile = formData.get("file");
+
+  if (!(rawFile instanceof File) || rawFile.size === 0) {
+    return {
+      status: "error",
+      message: MEDIA_EMPTY_MESSAGE,
+      fieldErrors: { file: MEDIA_EMPTY_MESSAGE },
+      values,
+      resetKey,
+    };
+  }
+
+  if (rawFile.size > MAX_MEDIA_BYTES) {
+    return {
+      status: "error",
+      message: MEDIA_TOO_LARGE_MESSAGE,
+      fieldErrors: { file: MEDIA_TOO_LARGE_MESSAGE },
+      values,
+      resetKey,
+    };
+  }
+
+  const bytes = new Uint8Array(await rawFile.arrayBuffer());
+  const result = await uploadAdminMedia(
+    supabase,
+    createServiceSupabaseClient,
+    productId,
+    { bytes, metadata: values },
+  );
+
+  if (!result.ok) {
+    return {
+      status: "error",
+      message: result.error,
+      fieldErrors: result.fieldErrors,
+      values,
+      resetKey,
+    };
+  }
+
+  revalidatePath(`/admin/san-pham/${productId}`);
+  revalidatePath(`/admin/san-pham/${productId}/xem-truoc`);
+
+  return {
+    status: "success",
+    message: "Đã tải lên.",
+    resetKey: resetKey + 1,
+  };
+}
+
+export async function deleteMediaAction(
+  productId: string,
+  mediaId: string,
+): Promise<MediaMutationResult> {
+  const supabase = await createServerSupabaseClient();
+  await requireAdminAccess(supabase);
+
+  const result = await deleteAdminMedia(
+    supabase,
+    createServiceSupabaseClient,
+    productId,
+    mediaId,
+  );
+
+  if (result.ok) {
+    revalidatePath(`/admin/san-pham/${productId}`);
+    revalidatePath(`/admin/san-pham/${productId}/xem-truoc`);
+  }
+
+  return result;
+}
+
+export async function moveMediaAction(
+  productId: string,
+  mediaId: string,
+  direction: MediaMoveDirection,
+): Promise<MediaMutationResult> {
+  const supabase = await createServerSupabaseClient();
+  await requireAdminAccess(supabase);
+
+  const result = await moveAdminMedia(
+    supabase,
+    createServiceSupabaseClient,
+    productId,
+    mediaId,
+    direction,
   );
 
   if (result.ok) {

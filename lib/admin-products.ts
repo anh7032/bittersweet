@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { requireAdminAccess } from "./admin";
+import { MEDIA_BUCKET, mediaPathFromPublicUrl } from "./media";
 import type { Database } from "./database.types";
 import type { AuthClient } from "./supabase/server";
 
@@ -723,6 +724,19 @@ export async function deleteAdminProduct(
     }
   }
 
+  const { data: mediaRows, error: mediaLoadError } = await service
+    .from("media")
+    .select("url")
+    .eq("product_id", idCheck.data);
+
+  if (mediaLoadError) {
+    return { ok: false, error: GENERIC_ACTION_ERROR_MESSAGE };
+  }
+
+  const mediaPaths = (mediaRows ?? [])
+    .map((row) => mediaPathFromPublicUrl(row.url))
+    .filter((path): path is string => path !== null);
+
   const { error } = await service
     .from("products")
     .delete()
@@ -733,6 +747,12 @@ export async function deleteAdminProduct(
       return { ok: false, error: PRODUCT_HAS_ORDERS_DELETE_MESSAGE };
     }
     return { ok: false, error: GENERIC_ACTION_ERROR_MESSAGE };
+  }
+
+  // Dòng media đã bị xóa theo cascade; dọn tiếp file trên Storage.
+  // shortcut: xóa DB trước rồi mới xóa file, lỗi xóa file không chặn kết quả; cần job dọn file mồ côi khi kho lớn hơn.
+  if (mediaPaths.length > 0) {
+    await service.storage.from(MEDIA_BUCKET).remove(mediaPaths);
   }
 
   return { ok: true };

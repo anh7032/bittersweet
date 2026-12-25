@@ -292,6 +292,23 @@
   font-variant-numeric: tabular-nums;
 }
 
+.orderCodeLink {
+  color: var(--action);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  overflow-wrap: anywhere;
+  border-radius: 0.25rem;
+}
+
+.orderCodeLink:hover {
+  opacity: 0.85;
+}
+
+.orderCodeLink:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+
 .orderMeta {
   display: grid;
   grid-template-columns: 1fr;

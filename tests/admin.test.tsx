@@ -184,5 +184,15 @@ describe("AdminOrdersView", () => {
     expect(html).toContain("Chuyển khoản");
     expect(html).toContain("Cần xử lý");
     expect(html).toContain("2.900.000\u00A0₫");
+
+    // Mã đơn trong thẻ và trong bảng đều mở trang chi tiết.
+    const orderId = "11111111-1111-4111-8111-111111111111";
+    const codeLinks = html.match(
+      new RegExp(
+        `<a[^>]*href="/admin/don-hang/${orderId}"[^>]*>BS-261224-ABCD1234</a>`,
+        "g",
+      ),
+    );
+    expect(codeLinks).toHaveLength(2);
   });
 });

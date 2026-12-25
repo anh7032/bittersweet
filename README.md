@@ -37,6 +37,7 @@ Phần database cần Docker Desktop đang chạy:
 npx supabase start      # bật database ở máy
 npx supabase db reset   # xóa dữ liệu ở máy, dựng lại từ số 0
 npm run test:db         # test phân quyền
+npm run test:e2e        # test luồng mua trên Chrome, cần Supabase ở máy
 ```
 
 Lệnh `git config` bật bộ kiểm tra commit: commit nào có dòng ghi công cho AI sẽ bị chặn.

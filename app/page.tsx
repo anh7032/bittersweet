@@ -102,7 +102,7 @@ export default function Home() {
             </div>
             <div>
               <dt>Giờ mở cửa</dt>
-              <dd>Đang cập nhật. Bạn gọi trước khi ghé nhé.</dd>
+              <dd>{SHOP.hours}</dd>
             </div>
             <div>
               <dt>Điện thoại</dt>

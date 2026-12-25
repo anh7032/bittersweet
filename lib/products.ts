@@ -25,12 +25,14 @@ export type ProductCardData = {
   /** Các biến thể khác giá nhau: hiện "Từ" trước giá thấp nhất. */
   priceVaries: boolean;
   soldOut: boolean;
+  isSample: boolean;
 };
 
 type ProductRow = {
   name: string;
   slug: string;
   price: number;
+  is_sample: boolean;
   brands: { name: string } | null;
   variants: { price: number; stock: number }[];
   media: ProductImage[];
@@ -49,6 +51,7 @@ export function toProductCard(row: ProductRow): ProductCardData {
     price: lowest,
     priceVaries: prices.some((price) => price !== lowest),
     soldOut: row.variants.every((variant) => variant.stock === 0),
+    isSample: row.is_sample,
   };
 }
 
@@ -99,7 +102,7 @@ export const loadCategory = cache(
 );
 
 const CARD_COLUMNS =
-  "name, slug, price, brands(name), variants(price, stock), media(url, alt)";
+  "name, slug, price, is_sample, brands(name), variants(price, stock), media(url, alt)";
 
 export async function loadNewestProducts(
   limit: number,
@@ -192,6 +195,7 @@ export type ProductDetail = {
   specs: [name: string, value: string][];
   variants: ProductVariant[];
   images: ProductDetailImage[];
+  isSample: boolean;
 };
 
 /** Dùng chung một lần đọc cho thẻ tiêu đề và nội dung trang. */
@@ -200,7 +204,7 @@ export const loadProduct = cache(
     const { data, error } = await createPublicClient()
       .from("products")
       .select(
-        "name, slug, description, price, specs, brands(name), categories(name, slug), variants(id, name, sku, color, size, price, stock), media(id, url, alt, variant_id, author, license, source_url)",
+        "name, slug, description, price, is_sample, specs, brands(name), categories(name, slug), variants(id, name, sku, color, size, price, stock), media(id, url, alt, variant_id, author, license, source_url)",
       )
       .eq("slug", slug)
       .eq("status", "published")
@@ -228,6 +232,7 @@ export const loadProduct = cache(
         ([name, value]) => [name, String(value)],
       ),
       variants: data.variants,
+      isSample: data.is_sample,
       images: data.media
         .filter((image) => !image.variant_id || activeIds.has(image.variant_id))
         .map((image) => ({

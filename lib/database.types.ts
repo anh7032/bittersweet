@@ -115,14 +115,14 @@ isOneToOne: false
                   ]
                 },"products": {
                   Row: {
-                    "brand_id": string | null,"category_id": string,"created_at": string,"description": string | null,"id": string,"name": string,"price": number,"slug": string,"specs": NonNullable<Json>,"status": Database["public"]['Enums']["product_status"],"updated_at": string
+                    "brand_id": string | null,"category_id": string,"created_at": string,"description": string | null,"id": string,"is_sample": boolean,"name": string,"price": number,"slug": string,"specs": NonNullable<Json>,"status": Database["public"]['Enums']["product_status"],"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "brand_id"?: string | null,"category_id": string,"created_at"?: string,"description"?: string | null,"id"?: string,"name": string,"price": number,"slug": string,"specs"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["product_status"],"updated_at"?: string
+                    "brand_id"?: string | null,"category_id": string,"created_at"?: string,"description"?: string | null,"id"?: string,"is_sample"?: boolean,"name": string,"price": number,"slug": string,"specs"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["product_status"],"updated_at"?: string
                   }
                   Update: {
-                    "brand_id"?: string | null,"category_id"?: string,"created_at"?: string,"description"?: string | null,"id"?: string,"name"?: string,"price"?: number,"slug"?: string,"specs"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["product_status"],"updated_at"?: string
+                    "brand_id"?: string | null,"category_id"?: string,"created_at"?: string,"description"?: string | null,"id"?: string,"is_sample"?: boolean,"name"?: string,"price"?: number,"slug"?: string,"specs"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["product_status"],"updated_at"?: string
                   }
                   Relationships: [
                     {

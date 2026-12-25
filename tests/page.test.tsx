@@ -25,6 +25,7 @@ describe("trang chủ", () => {
       expect(existsSync(`public/trang-chu/${slug}.webp`)).toBe(true);
     }
     expect(html).toContain(SHOP.address);
+    expect(html).toContain(SHOP.hours);
   });
 
   it("hàng mới: có dữ liệu, trống và lỗi đều nói rõ", () => {
@@ -36,6 +37,7 @@ describe("trang chủ", () => {
       price: 250_000,
       priceVaries: false,
       soldOut: false,
+      isSample: false,
     };
     expect(
       renderToStaticMarkup(<NewestProducts products={[product]} />),

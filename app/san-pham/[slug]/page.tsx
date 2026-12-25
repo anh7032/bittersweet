@@ -39,13 +39,16 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
   return (
     <section className={`container ${styles.section}`}>
-      <script
-        type="application/ld+json"
-        // Đổi dấu < để mô tả sản phẩm không chèn được thẻ HTML.
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
-        }}
-      />
+      {/* Không khai hàng mẫu với Google như hàng đang bán. */}
+      {product.isSample ? null : (
+        <script
+          type="application/ld+json"
+          // Đổi dấu < để mô tả sản phẩm không chèn được thẻ HTML.
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
+      )}
       <nav aria-label="Đường dẫn">
         <Link
           href={`/nhac-cu/${product.category.slug}`}

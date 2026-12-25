@@ -46,6 +46,12 @@ export function ProductView({ product, children }: ProductViewProps) {
       <div className={styles.info}>
         {product.brand ? <p className={styles.muted}>{product.brand}</p> : null}
         <h1 className={styles.title}>{product.name}</h1>
+        {product.isSample ? (
+          <p className={styles.sample}>
+            <strong>Hàng mẫu.</strong> Ảnh, giá và số lượng chỉ để chạy thử web,
+            tiệm chưa bán món này.
+          </p>
+        ) : null}
 
         <div aria-live="polite" aria-atomic="true">
           <p className={`price ${styles.price}`}>

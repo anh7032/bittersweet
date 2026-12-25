@@ -100,6 +100,7 @@ describe("nút thêm vào giỏ", () => {
     category: { name: "Kèn & Sáo", slug: "ken-sao" },
     specs: [],
     images: [],
+    isSample: false,
     variants: [
       { id: "a", name: "Tông Đô", sku: "A", color: null, size: null, price: 250_000, stock },
     ],

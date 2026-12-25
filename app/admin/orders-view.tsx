@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { refreshPendingOrdersAction } from "./actions";
 import styles from "./admin.module.css";
@@ -89,7 +90,12 @@ export function AdminOrdersView({ initialResult }: AdminOrdersViewProps) {
               <li key={order.id}>
                 <article className={styles.orderCard}>
                   <div className={styles.orderCardHeader}>
-                    <span className={styles.orderCode}>{order.code}</span>
+                    <Link
+                      href={`/admin/don-hang/${order.id}`}
+                      className={`${styles.orderCode} ${styles.orderCodeLink}`}
+                    >
+                      {order.code}
+                    </Link>
                     <span className={statusClassName(order.status)}>
                       {ORDER_STATUS_LABELS[order.status]}
                     </span>
@@ -131,7 +137,14 @@ export function AdminOrdersView({ initialResult }: AdminOrdersViewProps) {
               <tbody>
                 {orders.map((order) => (
                   <tr key={order.id}>
-                    <td className={styles.orderCode}>{order.code}</td>
+                    <td>
+                      <Link
+                        href={`/admin/don-hang/${order.id}`}
+                        className={`${styles.orderCode} ${styles.orderCodeLink}`}
+                      >
+                        {order.code}
+                      </Link>
+                    </td>
                     <td>{formatVietnamDateTime(order.created_at)}</td>
                     <td>{PAYMENT_METHOD_LABELS[order.payment_method]}</td>
                     <td>

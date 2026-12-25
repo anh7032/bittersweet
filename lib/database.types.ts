@@ -73,6 +73,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"order_events": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"from_status": Database["public"]['Enums']["order_status"],"id": number,"note": string | null,"order_id": string,"to_status": Database["public"]['Enums']["order_status"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"from_status": Database["public"]['Enums']["order_status"],"id"?: never,"note"?: string | null,"order_id": string,"to_status": Database["public"]['Enums']["order_status"]
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"from_status"?: Database["public"]['Enums']["order_status"],"id"?: never,"note"?: string | null,"order_id"?: string,"to_status"?: Database["public"]['Enums']["order_status"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "order_events_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: false
+      referencedRelation: "orders"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"order_items": {
                   Row: {
                     "id": string,"line_total": number,"order_id": string,"product_name": string,"quantity": number,"sku": string,"unit_price": number,"variant_id": string,"variant_name": string
@@ -205,7 +225,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "consume_auth_attempt":
+            "change_order_status":
+{ Args: { "p_from": Database["public"]['Enums']["order_status"],"p_note": string,"p_order_id": string,"p_staff": string,"p_to": Database["public"]['Enums']["order_status"] }; Returns: Json
+                           },
+"consume_auth_attempt":
 { Args: { "p_bucket": string,"p_max": number,"p_window_seconds": number }; Returns: Json
                            },
 "create_order":

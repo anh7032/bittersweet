@@ -56,10 +56,12 @@ Trang "cảm ơn" chỉ đọc trạng thái đơn. Nó không bao giờ tự đ
 
 `cho_thanh_toan → da_xac_nhan → dang_dong_goi → dang_giao → hoan_tat`
 
-- COD vào thẳng `da_xac_nhan` sau khi nhân viên gọi xác nhận.
+- COD vào thẳng `da_xac_nhan` sau khi nhân viên gọi xác nhận. `cho_thanh_toan → da_xac_nhan` chỉ do webhook thanh toán T31 (đã kiểm chữ ký) thực hiện; nhân viên không tự xác nhận.
 - `cho_thanh_toan` quá 15 phút → `het_han`, trả hàng về kho.
-- Trước `dang_giao` có thể `da_huy`. Sau `hoan_tat` có thể `doi_tra`.
-- Tiền tới sau khi đơn hết hạn: đánh dấu `can_xu_ly`, báo nhân viên, không tự mở lại đơn.
+- Nhận tại tiệm: `dang_dong_goi → hoan_tat`, không qua `dang_giao`. Giao hàng (gồm đơn cũ chưa ghi cách nhận): `dang_dong_goi → dang_giao`; khách nhận hàng thì `dang_giao → hoan_tat`.
+- Hủy được từ `cho_thanh_toan`, `da_xac_nhan`, `dang_dong_goi` và `can_xu_ly`; `dang_giao → da_huy` chỉ khi khách không nhận và hàng đã về tiệm. Mọi lần hủy bắt buộc ghi lý do.
+- Tiền tới sau khi đơn hết hạn: đánh dấu `can_xu_ly`, báo nhân viên, không tự mở lại đơn. Hàng còn giữ thì xác nhận lại `da_xac_nhan` không đổi tồn; hàng đã trả về kho lúc hết hạn thì xác nhận lại phải giữ hàng lại (thiếu tồn thì từ chối), còn hủy thì không cộng tồn lần nữa. Mọi thao tác từ `can_xu_ly` bắt buộc ghi lý do.
+- Mọi lần đổi trạng thái đi qua `change_order_status` (chỉ `service_role` gọi, tự kiểm vai trò và cặp hợp lệ, khóa `orders` rồi `variants` theo id, sửa tồn + ghi `stock_moves` + `order_events` cùng giao dịch). `doi_tra` chưa làm.
 
 ## Bảng chính
 
@@ -72,6 +74,7 @@ Trang "cảm ơn" chỉ đọc trạng thái đơn. Nó không bao giờ tự đ
 | `units` | Từng món có seri: ảnh, cân nặng, phân hạng, phiếu kiểm |
 | `media` | Ảnh, âm thanh, thứ tự, mô tả thay thế, nguồn và giấy phép ảnh |
 | `orders`, `order_items` | Đơn; giá và tên được chép lại lúc đặt |
+| `order_events` | Lịch sử đổi trạng thái: ai, lúc nào, lý do |
 | `payments` | Mã giao dịch (duy nhất), số tiền, dữ liệu webhook |
 | `stock_moves` | Mọi lần tăng giảm tồn và lý do |
 | `reviews` | Gắn với `order_item` đã hoàn tất |

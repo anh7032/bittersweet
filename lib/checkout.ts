@@ -56,6 +56,7 @@ export const checkoutSchema = z
     delivery: z.enum(["tai_tiem", "hcm", "tinh_khac"], "Chọn cách nhận hàng."),
     address: z.string().trim().max(300, "Địa chỉ tối đa 300 ký tự."),
     note: z.string().trim().max(500, "Ghi chú tối đa 500 ký tự."),
+    paymentMethod: z.enum(["cod", "chuyen_khoan"]),
     idempotencyKey: z.uuid(),
     expectedTotal: z.coerce.number().int().min(0),
     items: z
@@ -87,4 +88,8 @@ export type CheckoutState =
       /** Giá hoặc tồn đã đổi: trang phải đọc lại giỏ trước khi khách đặt tiếp. */
       reload?: boolean;
     }
-  | { status: "success"; orderId: string };
+  | {
+      status: "success";
+      /** Trang đơn, hoặc trang quét mã QR khi khách chọn chuyển khoản. */
+      href: string;
+    };

@@ -16,6 +16,7 @@ import {
 } from "@/lib/checkout";
 import { getClientIp } from "@/lib/client-ip";
 import { placeOrder } from "@/lib/orders";
+import { isPayosConfigured } from "@/lib/payos";
 import { shippingFee } from "@/lib/shipping";
 import { SHOP } from "@/lib/shop";
 import {
@@ -46,6 +47,7 @@ export async function placeOrderAction(
     delivery: text("delivery"),
     address: text("address"),
     note: text("note"),
+    paymentMethod: text("paymentMethod") || "cod",
     idempotencyKey: text("idempotencyKey"),
     expectedTotal: text("expectedTotal"),
     items: readItems(formData.get("items")),
@@ -69,6 +71,13 @@ export async function placeOrderAction(
   }
 
   const input = parsed.data;
+  if (input.paymentMethod === "chuyen_khoan" && !isPayosConfigured()) {
+    return {
+      status: "error",
+      message:
+        "Tiệm đang tạm ngưng nhận chuyển khoản. Bạn chọn trả tiền khi nhận hàng nhé.",
+    };
+  }
   const variants = await loadCartVariantsAction(
     input.items.map((item) => item.variantId),
   );
@@ -116,7 +125,7 @@ export async function placeOrderAction(
 
   const result = await placeOrder({
     idempotencyKey: input.idempotencyKey,
-    paymentMethod: "cod",
+    paymentMethod: input.paymentMethod,
     items: input.items,
     recipient: {
       name: input.name,
@@ -131,7 +140,10 @@ export async function placeOrderAction(
     userId: account?.id,
   });
 
-  if (result.ok) return { status: "success", orderId: result.id };
+  if (result.ok) {
+    const page = result.paymentMethod === "cod" ? "don-hang" : "thanh-toan";
+    return { status: "success", href: `/${page}/${result.id}` };
+  }
   switch (result.reason) {
     case "stock":
     case "total":

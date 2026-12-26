@@ -23,9 +23,18 @@ import { saveCart, useCart } from "@/lib/use-cart";
 /** Lấy từ hồ sơ của khách đã đăng nhập. */
 type Defaults = { name: string; phone: string; address: string };
 
-type CheckoutViewProps = { canOrderSamples: boolean; defaults?: Defaults };
+type CheckoutViewProps = {
+  canOrderSamples: boolean;
+  /** Đã có khóa payOS thì khách mới chọn được chuyển khoản. */
+  canTransfer: boolean;
+  defaults?: Defaults;
+};
 
-export function CheckoutView({ canOrderSamples, defaults }: CheckoutViewProps) {
+export function CheckoutView({
+  canOrderSamples,
+  canTransfer,
+  defaults,
+}: CheckoutViewProps) {
   const router = useRouter();
   const items = useCart();
   const [variants, setVariants] = useState<CartVariant[] | null>(null);
@@ -46,7 +55,7 @@ export function CheckoutView({ canOrderSamples, defaults }: CheckoutViewProps) {
       if (next.status === "success") {
         setDone(true);
         saveCart([]);
-        router.replace(`/don-hang/${next.orderId}`);
+        router.replace(next.href);
       } else if (next.status === "error" && next.reload) {
         setAttempt((value) => value + 1);
       }
@@ -115,6 +124,7 @@ export function CheckoutView({ canOrderSamples, defaults }: CheckoutViewProps) {
       items={items}
       variants={variants}
       canOrderSamples={canOrderSamples}
+      canTransfer={canTransfer}
       defaults={defaults}
       state={state}
       pending={pending}
@@ -131,6 +141,7 @@ type CheckoutFormProps = {
   items: CartItem[];
   variants: CartVariant[];
   canOrderSamples: boolean;
+  canTransfer: boolean;
   defaults?: Defaults;
   state: CheckoutState;
   pending: boolean;
@@ -141,12 +152,14 @@ export function CheckoutForm({
   items,
   variants,
   canOrderSamples,
+  canTransfer,
   defaults,
   state,
   pending,
   onSubmit,
 }: CheckoutFormProps) {
   const [delivery, setDelivery] = useState<Delivery>("hcm");
+  const [transfer, setTransfer] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const { lines, total: subtotal } = priceCart(items, variants);
   const blocked = lines.some((line) => line.problem);
@@ -252,6 +265,32 @@ export function CheckoutForm({
             <FieldError name="note" message={errors.note} />
           </div>
         </div>
+
+        {canTransfer ? (
+          <fieldset className={styles.group}>
+            <legend className={styles.heading}>Cách trả tiền</legend>
+            <label className={styles.choice}>
+              <input
+                type="radio"
+                name="paymentMethod"
+                value="cod"
+                checked={!transfer}
+                onChange={() => setTransfer(false)}
+              />
+              <span>Trả tiền khi nhận hàng</span>
+            </label>
+            <label className={styles.choice}>
+              <input
+                type="radio"
+                name="paymentMethod"
+                value="chuyen_khoan"
+                checked={transfer}
+                onChange={() => setTransfer(true)}
+              />
+              <span>Chuyển khoản bằng mã QR</span>
+            </label>
+          </fieldset>
+        ) : null}
       </div>
 
       <section className={styles.summary} aria-labelledby="don-cua-ban">
@@ -291,9 +330,11 @@ export function CheckoutForm({
           </div>
         </dl>
         <p className={styles.muted}>
-          {delivery === "tai_tiem"
-            ? "Trả tiền khi tới tiệm nhận hàng."
-            : "Trả tiền mặt khi nhận hàng."}
+          {transfer
+            ? "Bấm đặt hàng xong, web hiện mã QR. Tiệm giữ hàng cho bạn trong 15 phút."
+            : delivery === "tai_tiem"
+              ? "Trả tiền khi tới tiệm nhận hàng."
+              : "Trả tiền mặt khi nhận hàng."}
         </p>
 
         <input type="hidden" name="expectedTotal" value={total} />

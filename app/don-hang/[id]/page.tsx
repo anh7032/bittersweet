@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import styles from "../../dat-hang/checkout.module.css";
-import { formatVietnamDateTime, ORDER_STATUS_LABELS } from "@/lib/admin";
+import {
+  formatVietnamDateTime,
+  ORDER_STATUS_LABELS,
+  type OrderStatus,
+} from "@/lib/admin";
 import { formatVnd } from "@/lib/money";
 import { loadMyRecipient, loadOrderSummary } from "@/lib/orders";
 import { DELIVERIES, type Delivery } from "@/lib/shipping";
@@ -16,6 +20,14 @@ export const metadata: Metadata = {
   referrer: "no-referrer",
 };
 
+const PAYMENT_NOTES: Partial<Record<OrderStatus, string>> = {
+  da_xac_nhan: "Tiệm đã nhận được tiền chuyển khoản và đang chuẩn bị hàng.",
+  het_han:
+    "Đơn đã hết thời gian giữ hàng. Bạn đừng chuyển tiền cho đơn này nữa; nếu đã lỡ chuyển, bạn gọi tiệm nhé.",
+  can_xu_ly:
+    "Tiệm đang kiểm tra khoản tiền bạn chuyển và sẽ gọi lại cho bạn.",
+};
+
 export default async function OrderPage({ params }: PageProps<"/don-hang/[id]">) {
   const { id } = await params;
   const order = await loadOrderSummary(id);
@@ -23,6 +35,9 @@ export default async function OrderPage({ params }: PageProps<"/don-hang/[id]">)
   const recipient = await loadMyRecipient(await createServerSupabaseClient(), id);
 
   const pickup = order.delivery === "tai_tiem";
+  const waiting = order.status === "cho_thanh_toan";
+  const paymentNote =
+    order.payment_method === "chuyen_khoan" ? PAYMENT_NOTES[order.status] : null;
 
   return (
     <section className={`container ${styles.section}`}>
@@ -32,6 +47,7 @@ export default async function OrderPage({ params }: PageProps<"/don-hang/[id]">)
           <p>
             Trạng thái: <strong>{ORDER_STATUS_LABELS[order.status]}</strong>
           </p>
+          {paymentNote ? <p>{paymentNote}</p> : null}
           <p className={styles.muted}>
             Đặt lúc {formatVietnamDateTime(order.created_at)}
             {order.delivery
@@ -55,9 +71,15 @@ export default async function OrderPage({ params }: PageProps<"/don-hang/[id]">)
             đổi thông tin hay hủy đơn, bạn gọi <a href={SHOP.phoneHref}>{SHOP.phone}</a>.
           </p>
           <p>
-            <Link href="/nhac-cu" className={styles.primaryAction}>
-              Xem tiếp nhạc cụ
-            </Link>
+            {waiting ? (
+              <Link href={`/thanh-toan/${id}`} className={styles.primaryAction}>
+                Mở mã QR để chuyển khoản
+              </Link>
+            ) : (
+              <Link href="/nhac-cu" className={styles.primaryAction}>
+                Xem tiếp nhạc cụ
+              </Link>
+            )}
           </p>
         </div>
 

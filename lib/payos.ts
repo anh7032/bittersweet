@@ -479,6 +479,10 @@ function checkPayable(
   return { ok: true, expiresAt: new Date(expiresMs).toISOString() };
 }
 
+export function secondsUntil(iso: string): number {
+  return Math.max(0, Math.ceil((Date.parse(iso) - Date.now()) / 1000));
+}
+
 function paymentSiteUrl(): string {
   const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim() || PAYOS_SITE_URL_DEFAULT;
   return raw.replace(/\/+$/, "");
@@ -584,8 +588,9 @@ async function getOrCreatePaymentLinkInner(
     };
   }
 
-  const returnUrl = `${paymentSiteUrl()}/thanh-toan/${encodeURIComponent(row.code)}`;
-  const cancelUrl = `${returnUrl}?huy=1`;
+  // Khách quét mã ngay trên web, không qua trang payOS; hai địa chỉ này payOS bắt phải có.
+  const returnUrl = `${paymentSiteUrl()}/thanh-toan/${row.id}`;
+  const cancelUrl = returnUrl;
   const expiredAt = Math.floor(Date.parse(payable.expiresAt) / 1000);
 
   const created = await createPayosPaymentLink({

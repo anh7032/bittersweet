@@ -34,6 +34,7 @@ const valid = {
   delivery: "hcm",
   address: "12 Lê Lợi, Bến Nghé",
   note: "",
+  paymentMethod: "cod",
   idempotencyKey: "00000000-0000-4000-8000-000000000001",
   expectedTotal: "290000",
   items: [{ variantId: "00000000-0000-4000-8000-000000000002", quantity: 1 }],
@@ -89,12 +90,17 @@ describe("form đặt hàng", () => {
     shipSize: "nho",
     isSample: false,
   };
-  const render = (patch: Partial<CartVariant>, canOrderSamples = false) =>
+  const render = (
+    patch: Partial<CartVariant>,
+    canOrderSamples = false,
+    canTransfer = false,
+  ) =>
     renderToStaticMarkup(
       <CheckoutForm
         items={[{ variantId: "a", quantity: 2, seenPrice: 250_000 }]}
         variants={[{ ...variant, ...patch }]}
         canOrderSamples={canOrderSamples}
+        canTransfer={canTransfer}
         state={{ status: "error", message: "Sửa nhé", fieldErrors: { phone: "Sai số" } }}
         pending={false}
         onSubmit={() => {}}
@@ -108,6 +114,13 @@ describe("form đặt hàng", () => {
     expect(html).toContain('id="loi-phone"');
     expect(html).toContain('aria-describedby="loi-phone"');
     expect(disabled(html)).toBe(false);
+  });
+
+  it("chưa có khóa payOS thì không cho chọn chuyển khoản", () => {
+    expect(render({})).not.toContain("Chuyển khoản bằng mã QR");
+    const html = render({}, false, true);
+    expect(html).toContain("Chuyển khoản bằng mã QR");
+    expect(html).toMatch(/checked=""[^>]*value="cod"|value="cod"[^>]*checked=""/);
   });
 
   it("khóa nút khi hết hàng, cồng kềnh hoặc hàng mẫu", () => {

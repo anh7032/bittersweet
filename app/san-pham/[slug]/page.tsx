@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ProductInfo } from "./product-info";
 import { ProductView } from "./product-view";
 import styles from "./product.module.css";
 import { loadProduct, productJsonLd } from "@/lib/products";
@@ -73,29 +74,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
       </nav>
 
       <ProductView product={product} comparable={comparable}>
-        {product.description ? (
-          <section className={styles.block} aria-labelledby="mo-ta">
-            <h2 id="mo-ta" className={styles.heading}>
-              Mô tả
-            </h2>
-            <p className={styles.description}>{product.description}</p>
-          </section>
-        ) : null}
-        {product.specs.length > 0 ? (
-          <section className={styles.block} aria-labelledby="thong-so">
-            <h2 id="thong-so" className={styles.heading}>
-              Thông số
-            </h2>
-            <dl className={styles.specs}>
-              {product.specs.map(([name, value]) => (
-                <div key={name}>
-                  <dt>{name}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-        ) : null}
+        <ProductInfo product={product} />
       </ProductView>
     </section>
   );

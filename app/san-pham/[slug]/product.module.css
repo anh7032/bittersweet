@@ -335,6 +335,10 @@
   overflow-wrap: anywhere;
 }
 
+.specs .condition {
+  white-space: pre-line;
+}
+
 @media (min-width: 900px) {
   .section {
     padding-block: 2rem 6rem;

@@ -26,7 +26,15 @@ const EMPTY_MEDIA_VALUES: MediaFormValues = {
   license: "",
 };
 
-function UploadMediaForm({ productId }: { productId: string }) {
+type VariantOption = { id: string; name: string };
+
+function UploadMediaForm({
+  productId,
+  variants,
+}: {
+  productId: string;
+  variants: VariantOption[];
+}) {
   const boundAction = uploadMediaAction.bind(null, productId);
   const [state, formAction, isPending] = useActionState<
     MediaFormState,
@@ -35,6 +43,8 @@ function UploadMediaForm({ productId }: { productId: string }) {
 
   const [values, setValues] = useState<MediaFormValues>(EMPTY_MEDIA_VALUES);
   const [lastResetKey, setLastResetKey] = useState(0);
+  // Giữ lựa chọn sau mỗi lần tải để chụp nhiều ảnh cho cùng một món.
+  const [variantId, setVariantId] = useState("");
 
   if (
     state.status === "success" &&
@@ -117,6 +127,28 @@ function UploadMediaForm({ productId }: { productId: string }) {
             </p>
           )}
         </div>
+
+        {variants.length > 0 ? (
+          <div className={`${styles.field} ${styles.fieldFull}`}>
+            <label htmlFor="media-variant" className={styles.label}>
+              File này của
+            </label>
+            <select
+              id="media-variant"
+              name="variantId"
+              value={variantId}
+              onChange={(e) => setVariantId(e.target.value)}
+              className={styles.select}
+            >
+              <option value="">Cả sản phẩm</option>
+              {variants.map((variant) => (
+                <option key={variant.id} value={variant.id}>
+                  Riêng {variant.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : null}
 
         <div className={`${styles.field} ${styles.fieldFull}`}>
           <label htmlFor="media-alt" className={styles.label}>
@@ -252,11 +284,13 @@ function UploadMediaForm({ productId }: { productId: string }) {
 function MediaItemCard({
   productId,
   item,
+  variantName,
   index,
   total,
 }: {
   productId: string;
   item: AdminMediaItem;
+  variantName?: string;
   index: number;
   total: number;
 }) {
@@ -345,6 +379,12 @@ function MediaItemCard({
         </div>
 
         <dl className={styles.mediaMeta}>
+          {variantName ? (
+            <div>
+              <dt>Dùng cho</dt>
+              <dd>{variantName}</dd>
+            </div>
+          ) : null}
           <div>
             <dt>Nguồn</dt>
             <dd>
@@ -450,10 +490,12 @@ function MediaItemCard({
 export function MediaManager({
   productId,
   initialItems,
+  variants,
   loadError,
 }: {
   productId: string;
   initialItems: AdminMediaItem[];
+  variants: VariantOption[];
   loadError?: string;
 }) {
   return (
@@ -484,6 +526,9 @@ export function MediaManager({
               key={item.id}
               productId={productId}
               item={item}
+              variantName={
+                variants.find((variant) => variant.id === item.variantId)?.name
+              }
               index={index}
               total={initialItems.length}
             />
@@ -491,7 +536,7 @@ export function MediaManager({
         </ul>
       )}
 
-      <UploadMediaForm productId={productId} />
+      <UploadMediaForm productId={productId} variants={variants} />
     </section>
   );
 }

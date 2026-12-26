@@ -79,6 +79,13 @@ Trang "cảm ơn" chỉ đọc trạng thái đơn. Nó không bao giờ tự đ
 - Nhận hàng và hoàn tiền là hai bước. `receive_return` chỉ cộng tồn phần bán lại được, hàng hỏng chỉ ghi số lượng. `mark_refunded` chỉ ghi sổ, không chuyển tiền; mức tối đa là giá trị món đã trả cộng phí giao chưa hoàn ở các yêu cầu trước.
 - Ảnh được thu nhỏ trên máy khách (cạnh dài 1600px), server kiểm byte đầu, lưu ở bucket riêng tư `doi-tra`. Nhân viên xem bằng link ký 5 phút.
 
+## Món theo số seri
+
+- Hàng cũ, hàng thủ công: mỗi món là một biến thể chỉ có một cái, kèm một dòng `units`. Giỏ hàng, `create_order`, hết hạn giữ, hủy và đổi trả chạy như biến thể thường, nên một seri chỉ bán được một lần nhờ đúng khóa tồn kho đang có.
+- Trigger `variants_guard_unit_stock` chặn `stock + reserved > 1` cho món có seri, kể cả khi nhập kho hay kiểm kho nhầm.
+- Chỉ `create_unit` (tạo biến thể, nhập kho 1 cái, ghi `stock_moves`) và `update_unit` ghi được bảng `units`, và chỉ `service_role` gọi. Khách đọc `units` theo quyền đọc `variants`.
+- Trang `/san-pham/[slug]/[seri]` chỉ hiện ảnh gắn với món đó; chưa có ảnh riêng thì ghi rõ đang dùng ảnh chung.
+
 ## Chuyển khoản payOS và webhook
 
 - `lib/payos.ts` chỉ chạy ở server, dùng `fetch` + `node:crypto` (không thêm thư viện), timeout 10 giây, kiểm câu trả lời bằng Zod. Ba khóa `PAYOS_CLIENT_ID`, `PAYOS_API_KEY`, `PAYOS_CHECKSUM_KEY` nằm trong `.env.local`; thiếu khóa thì web vẫn chạy COD, `isPayosConfigured()` trả `false`.
@@ -98,7 +105,7 @@ Trang "cảm ơn" chỉ đọc trạng thái đơn. Nó không bao giờ tự đ
 | `categories`, `brands` | Danh mục, hãng |
 | `products` | Tên, slug, mô tả, giá, thông số (jsonb), trạng thái |
 | `variants` | Màu, cỡ, SKU, giá riêng, `stock` (còn bán được, đã trừ phần giữ), `reserved` (đang giữ cho đơn) |
-| `units` | Từng món có seri: ảnh, cân nặng, phân hạng, phiếu kiểm |
+| `units` | Món có seri, mỗi dòng gắn đúng một biến thể: số seri (duy nhất), cân nặng (gam), tình trạng; ảnh riêng nằm ở `media.variant_id` |
 | `media` | Ảnh, âm thanh, thứ tự, mô tả thay thế, nguồn và giấy phép ảnh |
 | `orders`, `order_items` | Đơn; giá và tên được chép lại lúc đặt |
 | `order_events` | Lịch sử đổi trạng thái: ai, lúc nào, lý do; `is_system` đánh dấu việc do hệ thống làm |

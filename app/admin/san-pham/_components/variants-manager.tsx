@@ -9,8 +9,10 @@ import {
 } from "../actions";
 import styles from "../products.module.css";
 import { submitWithoutReset } from "./submit-without-reset";
+import { AddUnitForm, EditUnitForm } from "./unit-forms";
 import adminStyles from "../../admin.module.css";
 import { formatVnd } from "@/lib/money";
+import { formatWeight } from "@/lib/units";
 import {
   GENERIC_ACTION_ERROR_MESSAGE,
   VARIANT_HAS_ORDERS_DELETE_MESSAGE,
@@ -339,6 +341,17 @@ function VariantRowCard({
           <dt>Đang giữ (chỉ đọc)</dt>
           <dd>{variant.reserved}</dd>
         </div>
+        {variant.unit ? (
+          <div>
+            <dt>Seri / Cân nặng</dt>
+            <dd>
+              {variant.unit.serial} ·{" "}
+              {variant.unit.weightGrams
+                ? formatWeight(variant.unit.weightGrams)
+                : "chưa cân"}
+            </dd>
+          </div>
+        ) : null}
       </dl>
 
       {feedback ? (
@@ -375,6 +388,14 @@ function VariantRowCard({
           </button>
         )}
       </div>
+
+      {variant.unit ? (
+        <EditUnitForm
+          productId={productId}
+          variantId={variant.id}
+          unit={variant.unit}
+        />
+      ) : null}
 
       <details className={styles.editDetails}>
         <summary>Sửa biến thể</summary>
@@ -457,6 +478,7 @@ export function VariantsManager({
       )}
 
       <AddVariantForm productId={productId} defaultPrice={defaultPrice} />
+      <AddUnitForm productId={productId} />
     </section>
   );
 }

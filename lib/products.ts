@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { z } from "zod";
 import { createPublicClient } from "./db";
+import { toUnit, type Unit } from "./units";
 
 export const PRODUCTS_PAGE_SIZE = 24;
 
@@ -341,6 +342,8 @@ export type ProductVariant = {
   size: string | null;
   price: number;
   stock: number;
+  /** Có khi biến thể là một món riêng theo số seri. */
+  unit?: Unit | null;
 };
 
 /** Ảnh hoặc bản thu; `alt` là mô tả ảnh hoặc tên bản thu. */
@@ -372,7 +375,7 @@ export const loadProduct = cache(
     const { data, error } = await createPublicClient()
       .from("products")
       .select(
-        "name, slug, description, price, is_sample, specs, brands(name), categories(name, slug), variants(id, name, sku, color, size, price, stock), media(id, kind, url, alt, variant_id, author, license, source_url)",
+        "name, slug, description, price, is_sample, specs, brands(name), categories(name, slug), variants(id, name, sku, color, size, price, stock, units(serial, weight_grams, condition)), media(id, kind, url, alt, variant_id, author, license, source_url)",
       )
       .eq("slug", slug)
       .eq("status", "published")
@@ -410,7 +413,10 @@ export const loadProduct = cache(
       specs: Object.entries(specsSchema.parse(data.specs)).map(
         ([name, value]) => [name, String(value)],
       ),
-      variants: data.variants,
+      variants: data.variants.map(({ units, ...variant }) => ({
+        ...variant,
+        unit: toUnit(units),
+      })),
       isSample: data.is_sample,
       images: media.filter((item) => item.kind === "image"),
       sounds: media.filter((item) => item.kind === "audio"),

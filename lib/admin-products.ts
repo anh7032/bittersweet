@@ -4,6 +4,7 @@ import { MEDIA_BUCKET, mediaPathFromPublicUrl } from "./media";
 import type { Database } from "./database.types";
 import { toShipSize, type ShipSize } from "./shipping";
 import type { AuthClient } from "./supabase/server";
+import { toUnit, type Unit } from "./units";
 
 export type ProductStatus = Database["public"]["Enums"]["product_status"];
 
@@ -68,7 +69,7 @@ export function sanitizeSearchTerm(raw: string): string {
     .trim();
 }
 
-const priceSchema = z
+export const priceSchema = z
   .union([z.number(), z.string()])
   .transform((val, ctx): number => {
     if (typeof val === "number") {
@@ -291,6 +292,7 @@ export type AdminVariantItem = {
   reserved: number;
   isActive: boolean;
   hasOrders: boolean;
+  unit: Unit | null;
 };
 
 export type AdminProductDetail = {
@@ -469,7 +471,7 @@ export async function getAdminProductDetail(
     service
       .from("variants")
       .select(
-        "id, name, sku, color, size, price, stock, reserved, is_active, created_at",
+        "id, name, sku, color, size, price, stock, reserved, is_active, created_at, units(serial, weight_grams, condition)",
       )
       .eq("product_id", idCheck.data)
       .order("created_at", { ascending: true }),
@@ -522,6 +524,7 @@ export async function getAdminProductDetail(
     reserved: v.reserved,
     isActive: v.is_active,
     hasOrders: orderedVariantIds.has(v.id),
+    unit: toUnit(v.units),
   }));
 
   const p = productRes.data;
@@ -927,6 +930,16 @@ export async function deleteAdminVariant(
     return { ok: false, error: VARIANT_HAS_ORDERS_DELETE_MESSAGE };
   }
 
+  const { data: mediaRows, error: mediaLoadError } = await service
+    .from("media")
+    .select("url")
+    .eq("variant_id", variantCheck.data)
+    .eq("product_id", productCheck.data);
+
+  if (mediaLoadError) {
+    return { ok: false, error: GENERIC_ACTION_ERROR_MESSAGE };
+  }
+
   const { error } = await service
     .from("variants")
     .delete()
@@ -938,6 +951,14 @@ export async function deleteAdminVariant(
       return { ok: false, error: VARIANT_HAS_ORDERS_DELETE_MESSAGE };
     }
     return { ok: false, error: GENERIC_ACTION_ERROR_MESSAGE };
+  }
+
+  // Dòng media riêng của biến thể đã xóa theo cascade; dọn tiếp file trên Storage.
+  const mediaPaths = mediaRows
+    .map((row) => mediaPathFromPublicUrl(row.url))
+    .filter((path) => path !== null);
+  if (mediaPaths.length > 0) {
+    await service.storage.from(MEDIA_BUCKET).remove(mediaPaths);
   }
 
   return { ok: true };

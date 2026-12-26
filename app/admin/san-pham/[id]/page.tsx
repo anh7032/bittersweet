@@ -125,6 +125,7 @@ export default async function EditProductPage({
       <MediaManager
         productId={product.id}
         initialItems={mediaResult.ok ? mediaResult.items : []}
+        variants={product.variants}
         loadError={mediaResult.ok ? undefined : mediaResult.error}
       />
 

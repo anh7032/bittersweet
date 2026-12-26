@@ -75,14 +75,14 @@ isOneToOne: false
                   ]
                 },"order_events": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"from_status": Database["public"]['Enums']["order_status"],"id": number,"note": string | null,"order_id": string,"to_status": Database["public"]['Enums']["order_status"]
+                    "created_at": string,"created_by": string | null,"from_status": Database["public"]['Enums']["order_status"],"id": number,"is_system": boolean,"note": string | null,"order_id": string,"to_status": Database["public"]['Enums']["order_status"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"from_status": Database["public"]['Enums']["order_status"],"id"?: never,"note"?: string | null,"order_id": string,"to_status": Database["public"]['Enums']["order_status"]
+                    "created_at"?: string,"created_by"?: string | null,"from_status": Database["public"]['Enums']["order_status"],"id"?: never,"is_system"?: boolean,"note"?: string | null,"order_id": string,"to_status": Database["public"]['Enums']["order_status"]
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"from_status"?: Database["public"]['Enums']["order_status"],"id"?: never,"note"?: string | null,"order_id"?: string,"to_status"?: Database["public"]['Enums']["order_status"]
+                    "created_at"?: string,"created_by"?: string | null,"from_status"?: Database["public"]['Enums']["order_status"],"id"?: never,"is_system"?: boolean,"note"?: string | null,"order_id"?: string,"to_status"?: Database["public"]['Enums']["order_status"]
                   }
                   Relationships: [
                     {
@@ -121,17 +121,37 @@ isOneToOne: false
                   ]
                 },"orders": {
                   Row: {
-                    "user_id": string | null,"recipient_name": string | null,"recipient_phone": string | null,"delivery": string | null,"address": string | null,"note": string | null,"shipping_fee": number,"code": string,"created_at": string,"expires_at": string | null,"id": string,"idempotency_key": string,"payment_method": Database["public"]['Enums']["payment_method"],"status": Database["public"]['Enums']["order_status"],"total": number
+                    "user_id": string | null,"recipient_name": string | null,"recipient_phone": string | null,"delivery": string | null,"address": string | null,"note": string | null,"shipping_fee": number,"code": string,"created_at": string,"expires_at": string | null,"id": string,"idempotency_key": string,"payment_method": Database["public"]['Enums']["payment_method"],"status": Database["public"]['Enums']["order_status"],"total": number,"payment_code": number,"payment_link_id": string | null,"checkout_url": string | null,"qr_code": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "user_id"?: string | null,"recipient_name"?: string | null,"recipient_phone"?: string | null,"delivery"?: string | null,"address"?: string | null,"note"?: string | null,"shipping_fee"?: number,"code": string,"created_at"?: string,"expires_at"?: string | null,"id"?: string,"idempotency_key": string,"payment_method": Database["public"]['Enums']["payment_method"],"status": Database["public"]['Enums']["order_status"],"total": number
+                    "user_id"?: string | null,"recipient_name"?: string | null,"recipient_phone"?: string | null,"delivery"?: string | null,"address"?: string | null,"note"?: string | null,"shipping_fee"?: number,"code": string,"created_at"?: string,"expires_at"?: string | null,"id"?: string,"idempotency_key": string,"payment_method": Database["public"]['Enums']["payment_method"],"status": Database["public"]['Enums']["order_status"],"total": number,"payment_code"?: number,"payment_link_id"?: string | null,"checkout_url"?: string | null,"qr_code"?: string | null
                   }
                   Update: {
-                    "user_id"?: string | null,"recipient_name"?: string | null,"recipient_phone"?: string | null,"delivery"?: string | null,"address"?: string | null,"note"?: string | null,"shipping_fee"?: number,"code"?: string,"created_at"?: string,"expires_at"?: string | null,"id"?: string,"idempotency_key"?: string,"payment_method"?: Database["public"]['Enums']["payment_method"],"status"?: Database["public"]['Enums']["order_status"],"total"?: number
+                    "user_id"?: string | null,"recipient_name"?: string | null,"recipient_phone"?: string | null,"delivery"?: string | null,"address"?: string | null,"note"?: string | null,"shipping_fee"?: number,"code"?: string,"created_at"?: string,"expires_at"?: string | null,"id"?: string,"idempotency_key"?: string,"payment_method"?: Database["public"]['Enums']["payment_method"],"status"?: Database["public"]['Enums']["order_status"],"total"?: number,"payment_code"?: number,"payment_link_id"?: string | null,"checkout_url"?: string | null,"qr_code"?: string | null
                   }
                   Relationships: [
 
+                  ]
+                },"payments": {
+                  Row: {
+                    "amount": number,"created_at": string,"id": number,"order_id": string,"paid_at": string,"reference": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"created_at"?: string,"id"?: never,"order_id": string,"paid_at": string,"reference": string
+                  }
+                  Update: {
+                    "amount"?: number,"created_at"?: string,"id"?: never,"order_id"?: string,"paid_at"?: string,"reference"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payments_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: false
+      referencedRelation: "orders"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"products": {
                   Row: {
@@ -237,6 +257,9 @@ isOneToOne: false
 "expire_orders":
 { Args: { "p_limit"?: number }; Returns: Json
                            },
+"mark_paid":
+{ Args: { "p_amount": number,"p_order_id": string,"p_paid_at": string,"p_reference": string }; Returns: Json
+                           },
 "place_order":
 { Args: { "p_allow_sample"?: boolean,"p_expected_total": number,"p_idempotency_key": string,"p_items": Json,"p_payment_method": string,"p_recipient": Json,"p_shipping_fee": number }; Returns: Json
                            },
@@ -254,6 +277,9 @@ isOneToOne: false
                            },
 "stocktake_variant":
 { Args: { "p_actor_id": string,"p_counted": number,"p_note": string,"p_variant_id": string }; Returns: Json
+                           },
+"switch_order_to_cod":
+{ Args: { "p_order_id": string }; Returns: Json
                            }
           }
           Enums: {

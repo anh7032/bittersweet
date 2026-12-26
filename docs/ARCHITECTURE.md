@@ -63,6 +63,16 @@ Trang "cảm ơn" chỉ đọc trạng thái đơn. Nó không bao giờ tự đ
 - Tiền tới sau khi đơn hết hạn: đánh dấu `can_xu_ly`, báo nhân viên, không tự mở lại đơn. Hàng còn giữ thì xác nhận lại `da_xac_nhan` không đổi tồn; hàng đã trả về kho lúc hết hạn thì xác nhận lại phải giữ hàng lại (thiếu tồn thì từ chối), còn hủy thì không cộng tồn lần nữa. Mọi thao tác từ `can_xu_ly` bắt buộc ghi lý do.
 - Mọi lần đổi trạng thái đi qua `change_order_status` (chỉ `service_role` gọi, tự kiểm vai trò và cặp hợp lệ, khóa `orders` rồi `variants` theo id, sửa tồn + ghi `stock_moves` + `order_events` cùng giao dịch). `doi_tra` chưa làm.
 
+## Chuyển khoản payOS và webhook
+
+- `lib/payos.ts` chỉ chạy ở server, dùng `fetch` + `node:crypto` (không thêm thư viện), timeout 10 giây, kiểm câu trả lời bằng Zod. Ba khóa `PAYOS_CLIENT_ID`, `PAYOS_API_KEY`, `PAYOS_CHECKSUM_KEY` nằm trong `.env.local`; thiếu khóa thì web vẫn chạy COD, `isPayosConfigured()` trả `false`.
+- `getOrCreatePaymentLink(orderId)` chỉ tạo link cho đơn `chuyen_khoan` đang `cho_thanh_toan` và chưa quá hạn. Đơn đã có link trả link cũ; hai yêu cầu cùng lúc chỉ ra một link. `description` là `"BS" + payment_code` (tối đa 9 ký tự), `expiredAt` là giây Unix của `expires_at`; lưu `payment_link_id`, `checkout_url`, `qr_code` trên đơn. Lỗi payOS trả kết quả lỗi rõ ràng, không làm hỏng đơn.
+- Chữ ký tạo link: HMAC-SHA256 hex của `amount=..&cancelUrl=..&description=..&orderCode=..&returnUrl=..`. Chữ ký webhook: chỉ ký object `data` gốc, khóa sắp theo alphabet, nối `key=value` bằng `&`, `null`/`undefined` thành chuỗi rỗng, không URL-encode; so bằng `timingSafeEqual`. Kiểm trên `data` gốc trước khi lọc Zod nên chịu được trường mới payOS thêm.
+- `POST /api/webhooks/payos` (`runtime = "nodejs"`): thiếu khóa → 503; JSON hỏng → 400; sai chữ ký → 401 không đụng database; chữ ký đúng nhưng `data` sai Zod → 400; `data.code` khác `"00"` hoặc mã đơn không có trong database → 200 bỏ qua; lỗi database → 500 để payOS gửi lại. `transactionDateTime` là giờ Việt Nam, đổi sang UTC trước khi lưu. Không ghi log nội dung webhook, số tài khoản hay khóa.
+- `mark_paid` (security definer, `search_path = ''`, chỉ `service_role`) khóa `orders` trước như `expire_orders` rồi ghi `payments`, đổi trạng thái và ghi `order_events` cùng giao dịch. `reference` duy nhất nên gửi lại không ghi thêm. Đúng tiền: `cho_thanh_toan → da_xac_nhan` (kể cả đã quá 15 phút nếu cron chưa chuyển `het_han`). Sai tiền: `can_xu_ly`, vẫn giữ hàng. Tới sau `het_han`/`da_huy`: `can_xu_ly`, không tự giữ hàng. Trạng thái khác hoặc đơn COD: chỉ ghi `payments`.
+- `switch_order_to_cod(orderId)`: chỉ đơn `chuyen_khoan` `cho_thanh_toan` chưa quá hạn → `cod`/`da_xac_nhan`, xóa `expires_at`, giữ nguyên tồn và `stock_moves`, ghi event hệ thống; chỉ `service_role` gọi.
+- Trang quản trị chi tiết đơn chuyển khoản có mục "Thanh toán": từng lần nhận tiền, tổng đã nhận so với tổng đơn, cảnh báo thiếu/thừa/nhận hai lần. Người làm là hệ thống hiện `"Hệ thống"` nhờ `order_events.is_system`.
+
 ## Bảng chính
 
 | Bảng | Nội dung |
@@ -74,8 +84,8 @@ Trang "cảm ơn" chỉ đọc trạng thái đơn. Nó không bao giờ tự đ
 | `units` | Từng món có seri: ảnh, cân nặng, phân hạng, phiếu kiểm |
 | `media` | Ảnh, âm thanh, thứ tự, mô tả thay thế, nguồn và giấy phép ảnh |
 | `orders`, `order_items` | Đơn; giá và tên được chép lại lúc đặt |
-| `order_events` | Lịch sử đổi trạng thái: ai, lúc nào, lý do |
-| `payments` | Mã giao dịch (duy nhất), số tiền, dữ liệu webhook |
+| `order_events` | Lịch sử đổi trạng thái: ai, lúc nào, lý do; `is_system` đánh dấu việc do hệ thống làm |
+| `payments` | Sổ nhận tiền chuyển khoản: `order_id`, `reference` duy nhất, `amount`, `paid_at` (UTC), `created_at`; không lưu tên hay số tài khoản người chuyển; bật RLS, chỉ `service_role` đọc/ghi |
 | `stock_moves` | Mọi lần tăng giảm tồn và lý do |
 | `reviews` | Gắn với `order_item` đã hoàn tất |
 | `bookings` | Lịch chơi thử, sửa nhạc cụ |
@@ -89,14 +99,14 @@ Tiền lưu bằng số nguyên đồng. Thời gian lưu UTC, hiển thị gi�
 | `GET /api/products?q=&loai=&gia_max=&trang=` | Danh sách, tìm, lọc |
 | `POST /api/orders` | Tạo đơn |
 | server action ở `/tra-cuu` | Tra đơn bằng mã + số điện thoại, giới hạn số lần thử |
-| `POST /api/webhooks/payos` | Nhận thanh toán |
+| `POST /api/webhooks/payos` | Nhận thanh toán payOS: kiểm chữ ký, ghi `payments`, đổi trạng thái qua `mark_paid` |
 | `/admin/**` | Server action, kiểm vai trò ở từng action |
 
 ## Bảo mật
 
 1. Server tự lấy giá từ database. Không tin giá, tổng tiền hay vai trò gửi từ trình duyệt.
 2. Bật Row Level Security cho mọi bảng. Khóa `service_role` chỉ nằm ở server.
-3. Webhook sai chữ ký thì từ chối. Mã giao dịch là duy nhất nên gửi lại không cộng tiền hai lần.
+3. Webhook sai chữ ký thì từ chối. Mã giao dịch là duy nhất nên gửi lại không cộng tiền hai lần. Database chỉ cho `service_role` ghi `payments` và gọi `mark_paid`, `switch_order_to_cod`; `anon`/`authenticated` bị chặn ở cả bảng, hàm lẫn sequence.
 4. Khóa bí mật nằm trong `.env.local`, không commit. Repo chỉ có `.env.example`.
 5. File tải lên: kiểm loại và dung lượng ở server.
 6. Giới hạn số lần thử ở đăng nhập, tra đơn, đặt hàng.

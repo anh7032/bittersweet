@@ -185,6 +185,97 @@ export default async function AdminOrderDetailPage({
         </div>
 
         <div className={styles.column}>
+          {order.paymentMethod === "chuyen_khoan" || order.payments.length > 0 ? (
+            <section
+              className={styles.panel}
+              aria-labelledby="order-payments-heading"
+            >
+              <h2 id="order-payments-heading" className={styles.panelTitle}>
+                Thanh toán
+              </h2>
+              <p className={styles.panelHint}>
+                Giao dịch chuyển khoản do payOS xác nhận bằng chữ ký. Không lưu
+                tên hay số tài khoản người chuyển.
+              </p>
+              {order.payments.length === 0 ? (
+                <p className={styles.emptyText}>
+                  Chưa nhận được chuyển khoản nào.
+                </p>
+              ) : (
+                <ul
+                  className={styles.paymentList}
+                  aria-label="Các lần nhận thanh toán"
+                >
+                  {order.payments.map((payment) => (
+                    <li key={payment.id} className={styles.paymentRow}>
+                      <div className={styles.paymentTop}>
+                        <p className={styles.paymentAmount}>
+                          {formatVnd(payment.amount)}
+                        </p>
+                        <time
+                          dateTime={payment.paidAt}
+                          className={styles.historyTime}
+                        >
+                          {formatVietnamDateTime(payment.paidAt)}
+                        </time>
+                      </div>
+                      <p className={styles.paymentRef}>
+                        Mã giao dịch: {payment.reference}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              <dl className={styles.totals}>
+                <div className={styles.totalRow}>
+                  <dt>Đã nhận</dt>
+                  <dd className="price">
+                    {formatVnd(order.paymentSummary.received)}
+                  </dd>
+                </div>
+                <div className={`${styles.totalRow} ${styles.grandTotal}`}>
+                  <dt>Tổng đơn</dt>
+                  <dd className="price">
+                    {formatVnd(order.paymentSummary.total)}
+                  </dd>
+                </div>
+              </dl>
+
+              {/* Khách đổi sang COD rồi vẫn quét mã QR cũ. */}
+              {order.paymentMethod === "cod" ? (
+                <p
+                  className={`${styles.alert} ${styles.alertError}`}
+                  role="alert"
+                >
+                  Đơn COD nhưng khách đã chuyển khoản{" "}
+                  {formatVnd(order.paymentSummary.received)}. Chỉ thu phần còn
+                  thiếu khi giao hàng.
+                </p>
+              ) : null}
+
+              {order.paymentSummary.warnings.map((warning) => {
+                let message = "";
+                if (warning === "short") {
+                  message = `Thiếu ${formatVnd(order.paymentSummary.shortfall)} so với tổng đơn.`;
+                } else if (warning === "over") {
+                  message = `Nhận thừa ${formatVnd(order.paymentSummary.overpaid)} so với tổng đơn.`;
+                } else {
+                  message = `Đã nhận ${order.paymentSummary.count} lần thanh toán cho đơn này, cần kiểm tra lại.`;
+                }
+                return (
+                  <p
+                    key={warning}
+                    className={`${styles.alert} ${styles.alertError}`}
+                    role="alert"
+                  >
+                    {message}
+                  </p>
+                );
+              })}
+            </section>
+          ) : null}
+
           <OrderStatusControls
             orderId={order.id}
             status={order.status}

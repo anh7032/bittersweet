@@ -1,5 +1,5 @@
 import { randomInt, randomUUID } from "node:crypto";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/database.types";
 
@@ -119,4 +119,61 @@ test("tìm hàng, bỏ giỏ, đặt COD rồi tra lại đơn", async ({ page }
 
   await page.goto("/gio-hang");
   await expect(page.getByText(/đang trống|chưa có/i).first()).toBeVisible();
+});
+
+/** Bấm Tab tới khi đứng ở đúng chỗ, và chỗ đó phải có viền cho người dùng thấy. */
+async function tabTo(page: Page, target: Locator) {
+  await expect(target).toBeVisible();
+  for (let step = 0; step < 80; step += 1) {
+    await page.keyboard.press("Tab");
+    if (await target.evaluate((element) => element === document.activeElement)) {
+      // Thẻ sản phẩm vẽ viền quanh cả thẻ bằng ::after của link.
+      const outline = await target.evaluate((element) =>
+        [undefined, "::after"].some((pseudo) => {
+          const style = getComputedStyle(element, pseudo);
+          return style.outlineStyle !== "none" && parseFloat(style.outlineWidth) > 0;
+        }),
+      );
+      expect(outline, "Chỗ đang chọn phải có viền").toBe(true);
+      return;
+    }
+  }
+  throw new Error(`Bấm Tab 80 lần không tới được ${target}`);
+}
+
+test("đặt COD chỉ bằng bàn phím", async ({ page, isMobile }) => {
+  test.skip(isMobile, "Điện thoại không dùng bàn phím rời");
+  const phone = `09${randomInt(10_000_000, 99_999_999)}`;
+  await page.setExtraHTTPHeaders({
+    "x-forwarded-for": `10.${randomInt(256)}.${randomInt(256)}.${randomInt(256)}`,
+  });
+  const main = page.getByRole("main");
+
+  await page.goto("/tim-kiem");
+  await tabTo(page, page.locator("#tim-kiem-q"));
+  await page.keyboard.type(`sao truc do ${suffix}`);
+  await page.keyboard.press("Enter");
+  await tabTo(page, page.getByRole("link", { name }));
+  await page.keyboard.press("Enter");
+
+  await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+  await tabTo(page, page.getByRole("button", { name: "Thêm vào giỏ" }));
+  await page.keyboard.press("Enter");
+  await tabTo(page, main.getByRole("link", { name: /giỏ hàng/i }));
+  await page.keyboard.press("Enter");
+
+  await expect(page).toHaveURL(/\/gio-hang$/);
+  await tabTo(page, page.getByRole("link", { name: "Đặt hàng", exact: true }));
+  await page.keyboard.press("Enter");
+
+  await tabTo(page, page.getByLabel("Họ và tên"));
+  await page.keyboard.type("Khách Thử");
+  await tabTo(page, page.getByLabel("Số điện thoại"));
+  await page.keyboard.type(phone);
+  await tabTo(page, page.getByLabel("Địa chỉ nhận hàng"));
+  await page.keyboard.type("12 Đường Thử, Phường Thử, TP.HCM");
+  await tabTo(page, page.getByRole("button", { name: "Đặt hàng", exact: true }));
+  await page.keyboard.press("Enter");
+
+  await expect(page).toHaveURL(/\/don-hang\/[0-9a-f-]{36}$/);
 });

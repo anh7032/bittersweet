@@ -7,6 +7,7 @@ import {
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Database } from "@/lib/database.types";
 import { createPublicClient } from "@/lib/db";
+import { loadSitemapProducts } from "@/lib/products";
 
 function readStatusEnv(): Record<string, string> {
   const output = execSync("npx supabase status -o env", { encoding: "utf8" });
@@ -392,5 +393,26 @@ describe("RLS với khóa công khai", () => {
       .single();
     expect(category.error).toBeNull();
     expect(category.data).toEqual({ name: "Đàn tranh" });
+  });
+});
+
+describe("sitemap", () => {
+  it("chỉ có hàng đang bán thật, không có bản nháp và hàng mẫu", async () => {
+    const { data } = await admin
+      .from("products")
+      .select("id, slug")
+      .in("id", [publishedId, draftId]);
+    const slugOf = (id: string) => data!.find((row) => row.id === id)!.slug;
+    const slugs = async () =>
+      (await loadSitemapProducts()).map((product) => product.slug);
+
+    const before = await slugs();
+    expect(before).toContain(slugOf(publishedId));
+    expect(before).not.toContain(slugOf(draftId));
+
+    await admin.from("products").update({ is_sample: true }).eq("id", publishedId);
+    const after = await slugs();
+    await admin.from("products").update({ is_sample: false }).eq("id", publishedId);
+    expect(after).not.toContain(slugOf(publishedId));
   });
 });

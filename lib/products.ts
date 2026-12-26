@@ -123,6 +123,31 @@ export async function loadNewestProducts(
   return data.map(toProductCard);
 }
 
+/** Hàng đang bán thật; hàng mẫu không đưa cho công cụ tìm kiếm. */
+export async function loadSitemapProducts(): Promise<
+  { slug: string; updatedAt: string }[]
+> {
+  const supabase = createPublicClient();
+  const pageSize = 1000; // Supabase trả tối đa 1.000 dòng mỗi lần.
+  const products: { slug: string; updatedAt: string }[] = [];
+
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await supabase
+      .from("products")
+      .select("slug, updated_at")
+      .eq("status", "published")
+      .eq("is_sample", false)
+      .order("id")
+      .range(from, from + pageSize - 1);
+
+    if (error) throw new Error("Không tải được sitemap", { cause: error });
+    products.push(
+      ...data.map((row) => ({ slug: row.slug, updatedAt: row.updated_at })),
+    );
+    if (data.length < pageSize) return products;
+  }
+}
+
 export type ProductPage = {
   items: ProductCardData[];
   total: number;

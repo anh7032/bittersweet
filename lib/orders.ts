@@ -80,6 +80,8 @@ export type PlaceOrderInput = CreateOrderInput & {
   recipient: {
     name: string;
     phone: string;
+    /** Khách không để lại thì không gửi email xác nhận. */
+    email: string | null;
     delivery: Delivery;
     address: string | null;
     note: string | null;
@@ -107,11 +109,13 @@ const REASONS: Record<string, "stock" | "total" | "sample"> = {
 export async function placeOrder(
   input: PlaceOrderInput,
 ): Promise<PlaceOrderResult> {
-  const { data, error } = await createServiceClient().rpc("place_order", {
+  const supabase = createServiceClient();
+  const { email, ...recipient } = input.recipient;
+  const { data, error } = await supabase.rpc("place_order", {
     p_idempotency_key: input.idempotencyKey,
     p_payment_method: input.paymentMethod,
     p_items: input.items,
-    p_recipient: { ...input.recipient, user_id: input.userId ?? null },
+    p_recipient: { ...recipient, user_id: input.userId ?? null },
     p_shipping_fee: input.shippingFee,
     p_expected_total: input.expectedTotal,
     p_allow_sample: input.allowSample,
@@ -123,6 +127,15 @@ export async function placeOrder(
     return { ok: false, reason: reason ?? "unknown" };
   }
   const order = orderResultSchema.parse(data);
+  if (email) {
+    // Đơn đã đặt xong, không lưu được email thì chỉ mất thư xác nhận.
+    const saved = await supabase
+      .from("orders")
+      .update({ recipient_email: email })
+      .eq("id", order.id)
+      .is("recipient_email", null);
+    if (saved.error) console.error("Không lưu được email của đơn", order.id, saved.error.code);
+  }
   return { ok: true, id: order.id, paymentMethod: order.payment_method };
 }
 

@@ -30,6 +30,9 @@ vi.mock("@/lib/supabase/server", () => ({
   },
 }));
 
+const queueOrderConfirmation = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/email", () => ({ queueOrderConfirmation }));
+
 function makeService(
   options: { order?: QueryResult; rpc?: QueryResult } = {},
 ) {
@@ -337,6 +340,7 @@ describe("POST /api/webhooks/payos: ghi nhận thanh toán", () => {
       error: "server_error",
     });
     expect(rpcErrorService.rpc).toHaveBeenCalledTimes(1);
+    expect(queueOrderConfirmation).not.toHaveBeenCalled();
   });
 
   it("mark_paid trả kết quả sai cấu trúc: 500", async () => {
@@ -364,6 +368,7 @@ describe("POST /api/webhooks/payos: ghi nhận thanh toán", () => {
     const first = await POST(webhookRequest(signedPayload()));
     expect(first.status).toBe(200);
     expect(await first.json()).toEqual({ ok: true, duplicate: false });
+    expect(queueOrderConfirmation).toHaveBeenCalledWith(ORDER_ID);
 
     useService(
       makeService({

@@ -123,8 +123,11 @@ export function safeNextPath(
 }
 
 export function getSiteUrl(): string {
+  // Vercel tự cho biết tên miền chính, nên quên đặt biến thì link trong email vẫn đúng.
+  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
   return (
-    process.env.NEXT_PUBLIC_SITE_URL?.trim() || "http://127.0.0.1:3000"
+    process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
+    (vercel ? `https://${vercel}` : "http://127.0.0.1:3000")
   ).replace(/\/+$/, "");
 }
 

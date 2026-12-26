@@ -15,6 +15,7 @@ import {
   type CheckoutState,
 } from "@/lib/checkout";
 import { getClientIp } from "@/lib/client-ip";
+import { queueOrderConfirmation } from "@/lib/email";
 import { placeOrder } from "@/lib/orders";
 import { isPayosConfigured } from "@/lib/payos";
 import { shippingFee } from "@/lib/shipping";
@@ -44,6 +45,7 @@ export async function placeOrderAction(
   const parsed = checkoutSchema.safeParse({
     name: text("name"),
     phone: text("phone"),
+    email: text("email"),
     delivery: text("delivery"),
     address: text("address"),
     note: text("note"),
@@ -56,7 +58,7 @@ export async function placeOrderAction(
   if (!parsed.success) {
     const errors = z.flattenError(parsed.error).fieldErrors;
     const fieldErrors: Partial<Record<CheckoutField, string>> = {};
-    for (const field of ["name", "phone", "delivery", "address", "note"] as const) {
+    for (const field of ["name", "phone", "email", "delivery", "address", "note"] as const) {
       const message = errors[field]?.[0];
       if (message) fieldErrors[field] = message;
     }
@@ -130,6 +132,7 @@ export async function placeOrderAction(
     recipient: {
       name: input.name,
       phone: input.phone,
+      email: input.email || null,
       delivery: input.delivery,
       address: input.delivery === "tai_tiem" ? null : input.address,
       note: input.note || null,
@@ -141,6 +144,8 @@ export async function placeOrderAction(
   });
 
   if (result.ok) {
+    // Đơn chuyển khoản chưa xác nhận thì hàm này tự bỏ qua, webhook sẽ gửi sau.
+    queueOrderConfirmation(result.id);
     const page = result.paymentMethod === "cod" ? "don-hang" : "thanh-toan";
     return { status: "success", href: `/${page}/${result.id}` };
   }

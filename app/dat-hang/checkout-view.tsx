@@ -21,18 +21,26 @@ import { SHOP } from "@/lib/shop";
 import { saveCart, useCart } from "@/lib/use-cart";
 
 /** Lấy từ hồ sơ của khách đã đăng nhập. */
-type Defaults = { name: string; phone: string; address: string };
+type Defaults = {
+  name: string;
+  phone: string;
+  email: string;
+  address: string;
+};
 
 type CheckoutViewProps = {
   canOrderSamples: boolean;
   /** Đã có khóa payOS thì khách mới chọn được chuyển khoản. */
   canTransfer: boolean;
+  /** Đã có khóa Resend thì mới hỏi email. */
+  canEmail: boolean;
   defaults?: Defaults;
 };
 
 export function CheckoutView({
   canOrderSamples,
   canTransfer,
+  canEmail,
   defaults,
 }: CheckoutViewProps) {
   const router = useRouter();
@@ -125,6 +133,7 @@ export function CheckoutView({
       variants={variants}
       canOrderSamples={canOrderSamples}
       canTransfer={canTransfer}
+      canEmail={canEmail}
       defaults={defaults}
       state={state}
       pending={pending}
@@ -142,6 +151,7 @@ type CheckoutFormProps = {
   variants: CartVariant[];
   canOrderSamples: boolean;
   canTransfer: boolean;
+  canEmail: boolean;
   defaults?: Defaults;
   state: CheckoutState;
   pending: boolean;
@@ -153,6 +163,7 @@ export function CheckoutForm({
   variants,
   canOrderSamples,
   canTransfer,
+  canEmail,
   defaults,
   state,
   pending,
@@ -247,6 +258,13 @@ export function CheckoutForm({
             <input type="tel" autoComplete="tel" maxLength={20} defaultValue={defaults?.phone} {...field("phone")} />
             <FieldError name="phone" message={errors.phone} />
           </div>
+          {canEmail ? (
+            <div className={styles.field}>
+              <label htmlFor="email">Email nhận xác nhận đơn (không bắt buộc)</label>
+              <input type="email" autoComplete="email" maxLength={254} defaultValue={defaults?.email} {...field("email")} />
+              <FieldError name="email" message={errors.email} />
+            </div>
+          ) : null}
           {/* Ẩn chứ không gỡ, để đổi cách nhận qua lại không mất địa chỉ đã gõ. */}
           <div className={styles.field} hidden={delivery === "tai_tiem"}>
             <label htmlFor="address">Địa chỉ nhận hàng</label>

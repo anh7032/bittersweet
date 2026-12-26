@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { queueOrderConfirmation } from "@/lib/email";
 import {
   isPayosConfigured,
   verifyPayosWebhookSignature,
@@ -125,6 +126,8 @@ export async function POST(request: Request): Promise<Response> {
   if (!parsedPaid.success) {
     return jsonResponse({ ok: false, error: "server_error" }, 500);
   }
+
+  queueOrderConfirmation(order.id);
 
   return jsonResponse({ ok: true, duplicate: parsedPaid.data.duplicate }, 200);
 }

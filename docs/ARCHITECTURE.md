@@ -63,6 +63,13 @@ Trang "cảm ơn" chỉ đọc trạng thái đơn. Nó không bao giờ tự đ
 - Tiền tới sau khi đơn hết hạn: đánh dấu `can_xu_ly`, báo nhân viên, không tự mở lại đơn. Hàng còn giữ thì xác nhận lại `da_xac_nhan` không đổi tồn; hàng đã trả về kho lúc hết hạn thì xác nhận lại phải giữ hàng lại (thiếu tồn thì từ chối), còn hủy thì không cộng tồn lần nữa. Mọi thao tác từ `can_xu_ly` bắt buộc ghi lý do.
 - Mọi lần đổi trạng thái đi qua `change_order_status` (chỉ `service_role` gọi, tự kiểm vai trò và cặp hợp lệ, khóa `orders` rồi `variants` theo id, sửa tồn + ghi `stock_moves` + `order_events` cùng giao dịch). Riêng `hoan_tat → doi_tra` chỉ do `receive_return` thực hiện khi đã nhận lại đủ mọi món.
 
+## Email xác nhận đơn
+
+- `lib/email.ts` gọi thẳng API Resend bằng `fetch`. Thiếu `RESEND_API_KEY` hoặc `EMAIL_FROM` thì trang đặt hàng không hỏi email và không gửi gì. Địa chỉ gửi phải thuộc tên miền tiệm sở hữu và đã xác minh ở Resend.
+- Gửi khi đơn vào `da_xac_nhan`: đặt COD, đổi sang COD, hoặc webhook báo nhận đủ tiền. Chạy bằng `after()`, tức là sau khi giao dịch đã xong và đã trả lời khách, nên email hỏng không làm hỏng đơn.
+- Mỗi đơn một thư: phải đổi được `orders.confirmation_sent_at` từ `null` thì mới gửi, kèm `Idempotency-Key` theo mã đơn. Gửi hỏng cả hai lần thì trả lại `null`.
+- Thư không ghi tên, số điện thoại hay địa chỉ, phòng khi khách gõ nhầm email.
+
 ## Đổi trả
 
 `cho_duyet → da_duyet → da_nhan_hang → da_hoan_tien`, hoặc `cho_duyet → tu_choi`

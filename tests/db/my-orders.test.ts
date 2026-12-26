@@ -68,7 +68,7 @@ async function order(userId?: string) {
     idempotencyKey: randomUUID(),
     paymentMethod: "cod",
     items: [{ variantId, quantity: 1 }],
-    recipient: { name: "Lan", phone: "0901234567", delivery: "hcm", address: "1 Đường Thử, Phường Thử", note: null },
+    recipient: { name: "Lan", phone: "0901234567", email: null, delivery: "hcm", address: "1 Đường Thử, Phường Thử", note: null },
     shippingFee: 25_000,
     expectedTotal: 225_000,
     allowSample: false,

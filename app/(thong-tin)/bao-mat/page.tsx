@@ -19,10 +19,9 @@ export default function BaoMatPage() {
       </header>
 
       <section className={styles.block} aria-labelledby="du-lieu-thu-thap">
-        <h2 id="du-lieu-thu-thap">Dữ liệu dự kiến thu thập</h2>
+        <h2 id="du-lieu-thu-thap">Dữ liệu tiệm thu thập</h2>
         <p>
-          Theo thiết kế hệ thống của Bittersweet, tiệm chỉ dự kiến thu thập các thông tin
-          cần thiết để xử lý đơn hàng và hỗ trợ khách:
+          Tiệm chỉ thu thập các thông tin cần để xử lý đơn hàng và hỗ trợ khách:
         </p>
         <ul className={styles.list}>
           <li>Họ tên người nhận</li>
@@ -52,8 +51,8 @@ export default function BaoMatPage() {
           <div className={styles.detailRow}>
             <dt>Hạ tầng hosting và cơ sở dữ liệu</dt>
             <dd>
-              Dự kiến dùng Vercel và Supabase (thông tin vùng máy chủ và điều khoản chuyển
-              dữ liệu nếu có: <span className={styles.pending}>Đang cập nhật</span>).
+              Vercel và Supabase, máy chủ đặt ở Mumbai, Ấn Độ. Dữ liệu đơn hàng vì vậy được
+              lưu ngoài Việt Nam.
             </dd>
           </div>
           <div className={styles.detailRow}>

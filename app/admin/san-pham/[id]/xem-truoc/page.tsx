@@ -93,7 +93,7 @@ export default async function PreviewProductPage({
 
       <article className={styles.previewCard}>
         <div className={styles.previewImagePlaceholder}>
-          Chưa có ảnh sản phẩm. Tải ảnh chụp thật sẽ được bổ sung ở T42.
+          Bản xem trước này không hiện ảnh. Xem ảnh ở trang chỉnh sửa.
         </div>
 
         <div>

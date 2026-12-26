@@ -1,4 +1,4 @@
-// Thông tin công khai của tiệm, chủ tiệm cung cấp ngày 24 và 25/12/2026.
+// Thông tin công khai của tiệm, chủ tiệm cung cấp từ 24 tới 26/12/2026.
 export const SHOP = {
   address: "488/7 Phan Văn Trị, phường An Nhơn, TP. Hồ Chí Minh",
   email: "bittersweet@gmail.com",
@@ -6,6 +6,10 @@ export const SHOP = {
   phoneHref: "tel:+84908299929",
   hours: "8:00 – 12:30 và 14:00 – 21:00",
   returnDays: 7,
+  refundDays: 7,
+  damageReportHours: 48,
+  warrantyMonths: { new: 12, used: 3 },
+  deliveryDays: { hcm: "1–2", other: "3–5" },
 } as const;
 
 // Phí giao dự kiến (đồng), chủ tiệm duyệt ngày 24/12/2026. Hàng cồng kềnh báo giá riêng.

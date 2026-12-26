@@ -196,7 +196,9 @@ export function ReturnForm({ orderId, items }: ReturnFormProps) {
           defaultValue=""
           className={base.input}
           aria-invalid={errors.reason ? true : undefined}
-          aria-describedby={errors.reason ? "return-reason-error" : undefined}
+          aria-describedby={
+            errors.reason ? "return-reason-error" : "return-reason-hint"
+          }
         >
           <option value="">Chọn lý do</option>
           {RETURN_REASON_VALUES.map((reason) => (
@@ -205,6 +207,10 @@ export function ReturnForm({ orderId, items }: ReturnFormProps) {
             </option>
           ))}
         </select>
+        <p id="return-reason-hint" className={base.muted}>
+          Hàng lỗi, giao sai hoặc hư lúc giao thì tiệm chịu phí gửi trả. Đổi ý thì
+          bạn chịu phí.
+        </p>
         {errors.reason ? (
           <p id="return-reason-error" className={base.error}>
             {errors.reason}

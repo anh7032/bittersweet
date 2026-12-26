@@ -84,23 +84,20 @@ export default function GiaoHangPage() {
 
       <section className={styles.block} aria-labelledby="thoi-gian-giao">
         <h2 id="thoi-gian-giao">Thời gian giao hàng dự kiến</h2>
+        <p>Tính từ lúc đơn được xác nhận.</p>
         <dl className={styles.details}>
           <div className={styles.detailRow}>
-            <dt>Nội thành</dt>
-            <dd>
-              <span className={styles.pending}>Đang cập nhật</span>
-            </dd>
+            <dt>TP. Hồ Chí Minh</dt>
+            <dd>{SHOP.deliveryDays.hcm} ngày</dd>
           </div>
           <div className={styles.detailRow}>
-            <dt>Ngoại thành / tỉnh khác</dt>
-            <dd>
-              <span className={styles.pending}>Đang cập nhật</span>
-            </dd>
+            <dt>Tỉnh khác</dt>
+            <dd>{SHOP.deliveryDays.other} ngày</dd>
           </div>
           <div className={styles.detailRow}>
             <dt>Hàng cồng kềnh (piano, trống)</dt>
             <dd>
-              <span className={styles.pending}>Đang cập nhật</span>
+              Tiệm gọi điện hẹn ngày riêng.
             </dd>
           </div>
         </dl>
@@ -112,19 +109,21 @@ export default function GiaoHangPage() {
           <div className={styles.detailRow}>
             <dt>Quy định đồng kiểm khi nhận hàng</dt>
             <dd>
-              <span className={styles.pending}>Đang cập nhật</span>
+              Bạn được mở hộp xem hàng trước khi trả tiền. Vui lòng xem ngoại hình và phụ
+              kiện, không chơi thử lâu khi người giao đang chờ.
             </dd>
           </div>
           <div className={styles.detailRow}>
             <dt>Xử lý khi hàng hư hại do vận chuyển</dt>
             <dd>
-              <span className={styles.pending}>Đang cập nhật</span>
+              Báo tiệm trong {SHOP.damageReportHours} giờ sau khi nhận, kèm ảnh hoặc video.
+              Tiệm đổi món khác hoặc hoàn tiền.
             </dd>
           </div>
         </dl>
         <p>
-          Khi mở bán, khách được khuyến nghị quay video quá trình mở hộp để có bằng chứng
-          rõ ràng nếu phát sinh trầy xước hoặc hư hại trong lúc vận chuyển.
+          Bạn nên quay video lúc mở hộp để dễ đối chiếu nếu hàng bị trầy xước hoặc hư hại
+          trên đường giao.
         </p>
       </section>
 

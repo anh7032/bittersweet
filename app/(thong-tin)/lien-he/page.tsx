@@ -13,8 +13,7 @@ export default function LienHePage() {
       <header className={styles.header}>
         <h1 className={styles.title}>Liên hệ</h1>
         <p className={styles.lead}>
-          Các kênh liên hệ chính thức của Bittersweet đang được hoàn thiện trước khi mở
-          bán hàng thật.
+          Gọi điện, gửi email hoặc ghé tiệm trong giờ mở cửa.
         </p>
       </header>
 
@@ -36,12 +35,6 @@ export default function LienHePage() {
           <div className={styles.detailRow}>
             <dt>Giờ mở cửa</dt>
             <dd>{SHOP.hours}</dd>
-          </div>
-          <div className={styles.detailRow}>
-            <dt>Kênh nhắn tin chính thức</dt>
-            <dd>
-              <span className={styles.pending}>Đang cập nhật</span>
-            </dd>
           </div>
         </dl>
       </section>

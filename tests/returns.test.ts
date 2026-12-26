@@ -101,7 +101,7 @@ describe("hằng số và thời hạn đổi trả", () => {
     expect(RETURN_MAX_NOTE_LENGTH).toBe(500);
     expect(KEN_SAO_SLUG).toBe("ken-sao");
     expect(KEN_SAO_NOTE).toBe(
-      "nhạc cụ đặt lên miệng có điều kiện riêng vì vệ sinh, tiệm sẽ kiểm trước khi nhận",
+      "nhạc cụ đặt lên miệng chỉ nhận lại khi bị lỗi, giao sai hoặc còn nguyên tem niêm phong",
     );
     expect(INITIAL_RETURN_STATE).toEqual({ status: "idle" });
     expect(INITIAL_RETURN_ACTION_STATE).toEqual({ status: "idle" });

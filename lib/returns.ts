@@ -116,7 +116,7 @@ export const RETURN_LIST_PAGE_SIZE = 20;
 /** Nhạc cụ đặt lên miệng có điều kiện riêng vì vệ sinh, tiệm sẽ kiểm trước khi nhận. */
 export const KEN_SAO_SLUG = "ken-sao";
 export const KEN_SAO_NOTE =
-  "nhạc cụ đặt lên miệng có điều kiện riêng vì vệ sinh, tiệm sẽ kiểm trước khi nhận";
+  "nhạc cụ đặt lên miệng chỉ nhận lại khi bị lỗi, giao sai hoặc còn nguyên tem niêm phong";
 
 export const RETURN_VERIFY_FAILED_MESSAGE =
   "Không tìm thấy đơn hàng khớp thông tin xác minh.";

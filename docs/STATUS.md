@@ -36,6 +36,7 @@ Cập nhật: 26/12/2026. Đọc file này đầu mỗi buổi làm, ghi đè �
 | D21 | 26/12/2026 | Email đặt hàng không bắt buộc; thư xác nhận gửi một lần sau khi đơn được xác nhận, không ghi tên, số điện thoại, địa chỉ; Resend hỏng thì đơn vẫn giữ nguyên | Khách Việt Nam quen dùng số điện thoại; gõ nhầm email cũng không lộ thông tin |
 | D22 | 26/12/2026 | Món có số seri là một biến thể chỉ có một cái, thông tin riêng nằm ở bảng `units`; số seri không trùng trong cả tiệm, database chặn tồn quá 1 | Dùng lại nguyên đường đặt hàng, giữ hàng và đổi trả; không thể bán một món hai lần |
 | D23 | 26/12/2026 | Phiếu kiểm dùng mã uuid ngẫu nhiên, lập theo từng món trong đơn, không sửa được, chỉ xóa và lập lại; tên người kiểm do nhân viên tự ghi | Không dò được phiếu của người khác; phiếu khách đang giữ không tự đổi nội dung |
+| D24 | 26/12/2026 | Đổi trả 7 ngày: hàng lỗi, giao sai, hư lúc giao tiệm chịu phí, đổi ý khách chịu; kèn sáo chỉ nhận khi lỗi, giao sai hoặc còn tem; hoàn tiền trong 7 ngày. Bảo hành hàng mới 12 tháng, hàng cũ 3 tháng. Giao TP.HCM 1–2 ngày, tỉnh 3–5 ngày, được mở hộp xem trước khi trả tiền | Chủ dự án chọn |
 
 ## Giờ thực tế
 

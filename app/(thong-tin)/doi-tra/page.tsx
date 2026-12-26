@@ -5,7 +5,7 @@ import styles from "../info-page.module.css";
 
 export const metadata: Metadata = {
   title: "Đổi trả",
-  description: "Chính sách đổi trả và hoàn tiền dự kiến của Bittersweet, tiệm nhạc cụ.",
+  description: "Chính sách đổi trả và hoàn tiền của Bittersweet, tiệm nhạc cụ.",
 };
 
 export default function DoiTraPage() {
@@ -14,8 +14,8 @@ export default function DoiTraPage() {
       <header className={styles.header}>
         <h1 className={styles.title}>Chính sách đổi trả</h1>
         <p className={styles.lead}>
-          Khung chính sách đổi trả và hoàn tiền cho nhạc cụ mua tại Bittersweet. Các mốc
-          thời gian và điều kiện cụ thể sẽ được chủ tiệm chốt trước khi mở bán.
+          Bạn được yêu cầu đổi trả trong {SHOP.returnDays} ngày kể từ ngày nhận hàng, kể cả
+          khi chỉ đổi ý. Kèn, sáo có điều kiện riêng ở bên dưới.
         </p>
       </header>
 
@@ -29,13 +29,14 @@ export default function DoiTraPage() {
           <div className={styles.detailRow}>
             <dt>Điều kiện về tình trạng hàng hóa, hộp, phụ kiện</dt>
             <dd>
-              <span className={styles.pending}>Đang cập nhật</span>
+              Còn nguyên hộp và phụ kiện đi kèm, không hư hỏng thêm so với lúc nhận.
             </dd>
           </div>
           <div className={styles.detailRow}>
             <dt>Quy định riêng với hàng cũ / đã qua sử dụng</dt>
             <dd>
-              <span className={styles.pending}>Đang cập nhật</span>
+              Áp dụng như hàng mới. Vết xước và tình trạng đã ghi ở trang của món đó không
+              tính là lỗi.
             </dd>
           </div>
         </dl>
@@ -44,17 +45,9 @@ export default function DoiTraPage() {
       <section className={styles.block} aria-labelledby="nhac-cu-dat-len-mieng">
         <h2 id="nhac-cu-dat-len-mieng">Nhạc cụ đặt lên miệng (kèn, sáo...)</h2>
         <p>
-          Vì lý do vệ sinh, các nhạc cụ tiếp xúc trực tiếp với miệng có điều kiện đổi trả
-          riêng so với nhạc cụ khác.
+          Vì lý do vệ sinh, tiệm chỉ nhận lại khi hàng bị lỗi, giao sai, hoặc còn nguyên tem
+          niêm phong.
         </p>
-        <dl className={styles.details}>
-          <div className={styles.detailRow}>
-            <dt>Điều kiện áp dụng (niêm phong / lỗi kỹ thuật)</dt>
-            <dd>
-              <span className={styles.pending}>Đang cập nhật</span>
-            </dd>
-          </div>
-        </dl>
       </section>
 
       <section className={styles.block} aria-labelledby="chi-phi-hoan-tien">
@@ -63,19 +56,20 @@ export default function DoiTraPage() {
           <div className={styles.detailRow}>
             <dt>Bên chịu phí vận chuyển khi đổi trả</dt>
             <dd>
-              <span className={styles.pending}>Đang cập nhật</span>
+              Hàng lỗi, giao sai hoặc hư lúc giao: tiệm chịu phí. Bạn đổi ý: bạn chịu phí
+              gửi trả.
             </dd>
           </div>
           <div className={styles.detailRow}>
             <dt>Phương thức hoàn tiền</dt>
             <dd>
-              <span className={styles.pending}>Đang cập nhật</span>
+              Chuyển khoản vào tài khoản ngân hàng của bạn.
             </dd>
           </div>
           <div className={styles.detailRow}>
             <dt>Thời hạn hoàn tiền</dt>
             <dd>
-              <span className={styles.pending}>Đang cập nhật</span>
+              Trong {SHOP.refundDays} ngày sau khi tiệm nhận lại hàng.
             </dd>
           </div>
         </dl>
@@ -90,7 +84,7 @@ export default function DoiTraPage() {
           </li>
           <li>Tiệm kiểm tra điều kiện và phản hồi xác nhận hướng xử lý.</li>
           <li>Nhận lại nhạc cụ, kiểm tra thực tế so với ảnh và phiếu kiểm ban đầu.</li>
-          <li>Thực hiện đổi sang sản phẩm khác hoặc hoàn tiền theo phương thức đã chốt.</li>
+          <li>Thực hiện đổi sang sản phẩm khác hoặc hoàn tiền qua chuyển khoản.</li>
         </ol>
         <p>
           Đầu mối tiếp nhận yêu cầu đổi trả: <a href={SHOP.phoneHref}>{SHOP.phone}</a>

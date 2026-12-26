@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { SHOP } from "@/lib/shop";
 import styles from "../info-page.module.css";
 
 export const metadata: Metadata = {
   title: "Bảo hành",
-  description: "Chính sách bảo hành nhạc cụ dự kiến của Bittersweet, tiệm nhạc cụ.",
+  description: "Chính sách bảo hành nhạc cụ của Bittersweet, tiệm nhạc cụ.",
 };
 
 export default function BaoHanhPage() {
@@ -12,9 +13,8 @@ export default function BaoHanhPage() {
       <header className={styles.header}>
         <h1 className={styles.title}>Chính sách bảo hành</h1>
         <p className={styles.lead}>
-          Khung thông tin bảo hành cho nhạc cụ và phụ kiện bán tại Bittersweet. Thời hạn
-          và phạm vi cụ thể sẽ được cập nhật theo từng hãng và nhóm nhạc cụ trước khi mở
-          bán.
+          Bittersweet bảo hành lỗi kỹ thuật cho nhạc cụ mua tại tiệm. Món nào có bảo hành
+          của hãng dài hơn thì theo hãng.
         </p>
       </header>
 
@@ -24,19 +24,19 @@ export default function BaoHanhPage() {
           <div className={styles.detailRow}>
             <dt>Nhạc cụ mới</dt>
             <dd>
-              <span className={styles.pending}>Đang cập nhật</span>
+              {SHOP.warrantyMonths.new} tháng
             </dd>
           </div>
           <div className={styles.detailRow}>
             <dt>Nhạc cụ cũ / đã qua sử dụng</dt>
             <dd>
-              <span className={styles.pending}>Đang cập nhật</span>
+              {SHOP.warrantyMonths.used} tháng
             </dd>
           </div>
           <div className={styles.detailRow}>
             <dt>Phụ kiện và vật tư hao mòn (dây, dùi trống, dăm kèn...)</dt>
             <dd>
-              <span className={styles.pending}>Đang cập nhật</span>
+              Không bảo hành, chỉ đổi khi bị lỗi lúc nhận.
             </dd>
           </div>
         </dl>
@@ -48,13 +48,13 @@ export default function BaoHanhPage() {
           <div className={styles.detailRow}>
             <dt>Các trường hợp được bảo hành</dt>
             <dd>
-              <span className={styles.pending}>Đang cập nhật</span>
+              Lỗi kỹ thuật phát sinh khi dùng bình thường, còn trong thời hạn bảo hành.
             </dd>
           </div>
           <div className={styles.detailRow}>
             <dt>Các trường hợp không thuộc bảo hành</dt>
             <dd>
-              <span className={styles.pending}>Đang cập nhật</span>
+              Rơi vỡ, vào nước, hoặc đã tự sửa.
             </dd>
           </div>
         </dl>
@@ -66,13 +66,13 @@ export default function BaoHanhPage() {
           <div className={styles.detailRow}>
             <dt>Hình thức bảo hành (phiếu giấy / mã đơn / số seri)</dt>
             <dd>
-              <span className={styles.pending}>Đang cập nhật</span>
+              Đưa mã đơn hàng, không cần phiếu giấy.
             </dd>
           </div>
           <div className={styles.detailRow}>
             <dt>Địa điểm tiếp nhận bảo hành</dt>
             <dd>
-              <span className={styles.pending}>Đang cập nhật</span>
+              Mang hoặc gửi về tiệm: {SHOP.address}.
             </dd>
           </div>
           <div className={styles.detailRow}>

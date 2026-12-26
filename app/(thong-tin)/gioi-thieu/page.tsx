@@ -73,7 +73,7 @@ export default function GioiThieuPage() {
           <div className={styles.detailRow}>
             <dt>Mã số thuế / Đăng ký kinh doanh</dt>
             <dd>
-              <span className={styles.pending}>Đang cập nhật</span>
+              Chưa đăng ký. Web đang chạy thử, chưa bán và chưa nhận tiền thật.
             </dd>
           </div>
           <div className={styles.detailRow}>
@@ -96,7 +96,7 @@ export default function GioiThieuPage() {
       </section>
 
       <p className={styles.legalNote}>
-        Ghi chú: thông tin pháp lý người bán sẽ được công khai đầy đủ trước khi nhận tiền
+        Ghi chú: tiệm sẽ đăng ký kinh doanh và công khai thông tin người bán đầy đủ trước khi nhận tiền
         thật, đối chiếu theo Luật Thương mại điện tử 2025 (122/2025/QH15), Nghị định
         248/2026/NĐ-CP và Luật Bảo vệ quyền lợi người tiêu dùng 2023 (19/2023/QH15). Nội
         dung này không phải tư vấn pháp lý.

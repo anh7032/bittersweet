@@ -123,7 +123,8 @@ export async function placeOrder(
 
   if (error) {
     const reason = REASONS[error.message];
-    if (!reason) console.error("Không tạo được đơn", error);
+    // Không ghi cả error: details của database chép nguyên tên, số điện thoại, địa chỉ.
+    if (!reason) console.error("Không tạo được đơn", error.code, error.message);
     return { ok: false, reason: reason ?? "unknown" };
   }
   const order = orderResultSchema.parse(data);

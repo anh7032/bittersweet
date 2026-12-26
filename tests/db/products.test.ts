@@ -12,6 +12,7 @@ import {
   loadProduct,
   PRODUCTS_PAGE_SIZE,
 } from "@/lib/products";
+import { loadSuggestions } from "@/lib/suggest";
 
 function readStatusEnv(): Record<string, string> {
   const output = execSync("npx supabase status -o env", { encoding: "utf8" });
@@ -238,6 +239,66 @@ describe("giỏ hàng", () => {
     expect(await loadCartVariantsAction([])).toEqual([]);
     for (const bad of [null, "x", ["x"], [1], Array.from({ length: 51 }, () => randomUUID())]) {
       expect(await loadCartVariantsAction(bad)).toBeNull();
+    }
+  });
+});
+
+describe("gợi ý nhạc cụ đầu tiên", () => {
+  it("chỉ ra món còn hàng, vừa tiền, đúng loại; không ra hộp đàn hay bản nháp", async () => {
+    const { data: category } = await admin
+      .from("categories")
+      .select("id")
+      .eq("slug", "guitar-ukulele")
+      .single();
+    // Giá rất thấp để chắc chắn đứng trước hàng khác đang có trong database thử.
+    const rows = [
+      { name: "Hộp đàn ukulele", price: 1_000, stock: 9 },
+      { name: "Ukulele hết hàng", price: 2_000, stock: 0 },
+      { name: "Ukulele bản nháp", price: 3_000, stock: 9, status: "draft" as const },
+      { name: "Đàn Ukulele đúng món", price: 4_000, stock: 9 },
+    ].map((row, index) => ({ ...row, slug: `goi-y-${index}-${suffix}` }));
+    const slugs = rows.map((row) => row.slug);
+
+    try {
+      const { data: products, error } = await admin
+        .from("products")
+        .insert(
+          rows.map(({ name, price, slug, status }) => ({
+            category_id: category!.id,
+            name,
+            price,
+            slug,
+            status: status ?? ("published" as const),
+          })),
+        )
+        .select("id, slug");
+      expect(error).toBeNull();
+      const variants = await admin.from("variants").insert(
+        rows.flatMap((row) => {
+          const product_id = products!.find((item) => item.slug === row.slug)!.id;
+          return [
+            { product_id, name: "Thường", sku: `${row.slug}-a`, price: row.price, stock: row.stock },
+            { product_id, name: "Đặc biệt", sku: `${row.slug}-b`, price: 90_000_000, stock: row.stock },
+          ];
+        }),
+      );
+      expect(variants.error).toBeNull();
+
+      const found = await loadSuggestions({
+        thich: "dem-hat",
+        tuoi: "duoi-8",
+        o: "can-ho",
+        tien: "1",
+        "muc-tieu": "nhanh",
+      });
+      expect(found.length).toBeLessThanOrEqual(3);
+      expect(found[0]).toMatchObject({
+        kind: "Ukulele",
+        product: { slug: slugs[3], price: 4_000, priceVaries: false, soldOut: false },
+      });
+      expect(found.every((item) => item.product.price <= 1_000_000)).toBe(true);
+    } finally {
+      await admin.from("products").delete().in("slug", slugs);
     }
   });
 });

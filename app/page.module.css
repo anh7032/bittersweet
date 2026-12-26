@@ -37,6 +37,16 @@
   font-weight: 700;
 }
 
+.introLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.introLink:focus-visible,
 .primaryAction:focus-visible,
 .panel:focus-visible {
   outline-color: var(--brand-action);

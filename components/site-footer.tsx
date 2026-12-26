@@ -10,6 +10,7 @@ const CATEGORY_LINKS = [
   { href: "/nhac-cu/ken-sao", label: "Kèn & Sáo" },
   { href: "/nhac-cu/nhac-cu-dan-toc", label: "Nhạc cụ dân tộc" },
   { href: "/nhac-cu/phu-kien", label: "Phụ kiện" },
+  { href: "/nhac-cu-dau-tien", label: "Chọn nhạc cụ đầu tiên" },
 ] as const;
 
 const ORDER_LINKS = [

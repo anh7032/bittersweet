@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Be_Vietnam_Pro, Playball } from "next/font/google";
+import { preconnect } from "react-dom";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
@@ -28,6 +29,10 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  // Ảnh sản phẩm nằm ở Supabase: mở kết nối sớm để ảnh đầu trang hiện nhanh hơn.
+  const imageHost = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (imageHost) preconnect(imageHost);
+
   return (
     <html lang="vi" className={`${playball.variable} ${beVietnamPro.variable}`}>
       <body>

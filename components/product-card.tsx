@@ -22,6 +22,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
             height={600}
             unoptimized
             loading={priority ? "eager" : "lazy"}
+            fetchPriority={priority ? "high" : "auto"}
             className={styles.image}
           />
         ) : (

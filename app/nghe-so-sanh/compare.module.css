@@ -1,0 +1,160 @@
+.piece {
+  margin-top: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.player {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  max-width: 48rem;
+  margin-top: 1.5rem;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  border: none;
+}
+
+.pair legend {
+  margin-bottom: 0.5rem;
+}
+
+.side {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  min-width: 0;
+  padding: 0.75rem;
+  border: 2px solid var(--line);
+  border-radius: 0.75rem;
+  cursor: pointer;
+}
+
+.side:has(:checked) {
+  border-color: var(--action);
+  background-color: var(--surface);
+}
+
+.side:has(:focus-visible) {
+  outline: 3px solid var(--note);
+  outline-offset: 2px;
+}
+
+.radio {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.letter {
+  position: absolute;
+  top: 1.25rem;
+  left: 1.25rem;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background-color: var(--bg);
+  color: var(--action);
+  font-weight: 700;
+}
+
+.side:has(:checked) .letter {
+  background-color: var(--action);
+  color: var(--on-action);
+}
+
+.photo,
+.noPhoto {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 0.5rem;
+  object-fit: cover;
+}
+
+.noPhoto {
+  display: grid;
+  place-items: center;
+  background-color: var(--surface);
+  color: var(--muted);
+}
+
+.name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.seek {
+  flex: 1 1 12rem;
+  min-height: var(--tap-min);
+  accent-color: var(--action);
+}
+
+.links,
+.others ul {
+  display: grid;
+  gap: 0.5rem;
+  list-style: none;
+}
+
+.links a,
+.others a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  color: var(--action);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.links span {
+  display: block;
+}
+
+.choose {
+  display: grid;
+  gap: 1rem;
+  max-width: 48rem;
+  margin-top: 2.5rem;
+}
+
+.secondary {
+  justify-self: start;
+  min-height: var(--tap-min);
+  padding-inline: 1.25rem;
+  border: 1px solid var(--action);
+  border-radius: 0.5rem;
+  background: none;
+  color: var(--action);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.others {
+  margin-top: 2.5rem;
+}
+
+@media (min-width: 768px) {
+  .pair {
+    gap: 1.5rem;
+  }
+
+  .choose {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

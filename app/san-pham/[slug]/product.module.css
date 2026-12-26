@@ -22,8 +22,19 @@
   margin-top: 0.5rem;
 }
 
-.gallery {
+.media {
   min-width: 0;
+}
+
+.sounds {
+  margin-top: 1.5rem;
+}
+
+.soundList {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 0.625rem;
+  list-style: none;
 }
 
 .strip {
@@ -79,7 +90,6 @@
   display: grid;
   place-items: center;
   aspect-ratio: 1;
-  align-self: start;
   border-radius: 0.5rem;
   background-color: var(--surface);
   color: var(--muted);

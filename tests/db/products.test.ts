@@ -180,6 +180,7 @@ describe("trang danh mục", () => {
       category: { slug },
       variants: [{ sku: `A-${suffix}`, stock: 1 }],
       images: [{ alt: "Ảnh một", license: "CC0" }, { alt: "Ảnh hai" }],
+      sounds: [{ alt: "Tiếng", kind: "audio" }],
     });
     expect(product?.variants).toHaveLength(1);
     expect(await loadProduct(`mon-0-${suffix}`)).toBeNull();

@@ -1,0 +1,30 @@
+.title {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.audio {
+  display: block;
+  width: 100%;
+  min-height: var(--tap-min);
+  margin-top: 0.5rem;
+}
+
+.error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 0.5rem;
+}
+
+.retry {
+  min-height: var(--tap-min);
+  padding-inline: 1.25rem;
+  border: 1px solid var(--action);
+  border-radius: 0.5rem;
+  background: none;
+  color: var(--action);
+  font-weight: 700;
+  cursor: pointer;
+}

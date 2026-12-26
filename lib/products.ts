@@ -343,7 +343,8 @@ export type ProductVariant = {
   stock: number;
 };
 
-export type ProductDetailImage = ProductImage & {
+/** Ảnh hoặc bản thu; `alt` là mô tả ảnh hoặc tên bản thu. */
+export type ProductDetailMedia = ProductImage & {
   id: string;
   variantId: string | null;
   author: string;
@@ -360,7 +361,8 @@ export type ProductDetail = {
   category: { name: string; slug: string };
   specs: [name: string, value: string][];
   variants: ProductVariant[];
-  images: ProductDetailImage[];
+  images: ProductDetailMedia[];
+  sounds: ProductDetailMedia[];
   isSample: boolean;
 };
 
@@ -370,11 +372,10 @@ export const loadProduct = cache(
     const { data, error } = await createPublicClient()
       .from("products")
       .select(
-        "name, slug, description, price, is_sample, specs, brands(name), categories(name, slug), variants(id, name, sku, color, size, price, stock), media(id, url, alt, variant_id, author, license, source_url)",
+        "name, slug, description, price, is_sample, specs, brands(name), categories(name, slug), variants(id, name, sku, color, size, price, stock), media(id, kind, url, alt, variant_id, author, license, source_url)",
       )
       .eq("slug", slug)
       .eq("status", "published")
-      .eq("media.kind", "image")
       .order("price", { referencedTable: "variants" })
       .order("name", { referencedTable: "variants" })
       .order("sort_order", { referencedTable: "media" })
@@ -384,8 +385,20 @@ export const loadProduct = cache(
     if (error) throw new Error("Không tải được sản phẩm", { cause: error });
     if (!data) return null;
 
-    // Ảnh của biến thể đã ẩn thì không hiện.
+    // Ảnh và bản thu của biến thể đã ẩn thì không hiện.
     const activeIds = new Set(data.variants.map((variant) => variant.id));
+    const media = data.media
+      .filter((item) => !item.variant_id || activeIds.has(item.variant_id))
+      .map((item) => ({
+        id: item.id,
+        kind: item.kind,
+        url: item.url,
+        alt: item.alt,
+        variantId: item.variant_id,
+        author: item.author,
+        license: item.license,
+        sourceUrl: item.source_url,
+      }));
 
     return {
       name: data.name,
@@ -399,17 +412,8 @@ export const loadProduct = cache(
       ),
       variants: data.variants,
       isSample: data.is_sample,
-      images: data.media
-        .filter((image) => !image.variant_id || activeIds.has(image.variant_id))
-        .map((image) => ({
-          id: image.id,
-          url: image.url,
-          alt: image.alt,
-          variantId: image.variant_id,
-          author: image.author,
-          license: image.license,
-          sourceUrl: image.source_url,
-        })),
+      images: media.filter((item) => item.kind === "image"),
+      sounds: media.filter((item) => item.kind === "audio"),
     };
   },
 );

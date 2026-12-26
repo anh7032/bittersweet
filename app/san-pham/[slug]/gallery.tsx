@@ -2,10 +2,11 @@
 
 import Image from "next/image";
 import { useRef, useState } from "react";
+import { Credit } from "./credit";
 import styles from "./product.module.css";
-import type { ProductDetailImage } from "@/lib/products";
+import type { ProductDetailMedia } from "@/lib/products";
 
-export function Gallery({ images }: { images: ProductDetailImage[] }) {
+export function Gallery({ images }: { images: ProductDetailMedia[] }) {
   const [index, setIndex] = useState(0);
   const stripRef = useRef<HTMLUListElement>(null);
   const zoomRef = useRef<HTMLDialogElement>(null);
@@ -21,7 +22,7 @@ export function Gallery({ images }: { images: ProductDetailImage[] }) {
   }
 
   return (
-    <div className={styles.gallery}>
+    <div>
       {/* Vuốt trên điện thoại; bàn phím dùng nút ảnh nhỏ bên dưới. */}
       <ul
         ref={stripRef}
@@ -82,18 +83,7 @@ export function Gallery({ images }: { images: ProductDetailImage[] }) {
         </ul>
       ) : null}
 
-      <p className={styles.credit}>
-        Ảnh:{" "}
-        {/* Ảnh tiệm tự chụp không có link nguồn. */}
-        {/^https?:\/\//i.test(current.sourceUrl) ? (
-          <a href={current.sourceUrl} target="_blank" rel="noopener noreferrer">
-            {current.author}
-          </a>
-        ) : (
-          current.author
-        )}
-        , {current.license}
-      </p>
+      <Credit label="Ảnh" media={current} />
 
       <dialog
         ref={zoomRef}

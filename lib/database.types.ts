@@ -193,6 +193,52 @@ isOneToOne: false
                   Relationships: [
 
                   ]
+                },"return_items": {
+                  Row: {
+                    "damaged_quantity": number | null,"id": string,"order_item_id": string,"quantity": number,"restock_quantity": number | null,"return_request_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "damaged_quantity"?: number | null,"id"?: string,"order_item_id": string,"quantity": number,"restock_quantity"?: number | null,"return_request_id": string
+                  }
+                  Update: {
+                    "damaged_quantity"?: number | null,"id"?: string,"order_item_id"?: string,"quantity"?: number,"restock_quantity"?: number | null,"return_request_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "return_items_order_item_id_fkey"
+      columns: ["order_item_id"]
+isOneToOne: false
+      referencedRelation: "order_items"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "return_items_return_request_id_fkey"
+      columns: ["return_request_id"]
+isOneToOne: false
+      referencedRelation: "return_requests"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"return_requests": {
+                  Row: {
+                    "created_at": string,"description": string,"id": string,"order_id": string,"photo_paths": string[],"reason": Database["public"]['Enums']["return_reason"],"receive_note": string | null,"received_at": string | null,"received_by": string | null,"refund_amount": number | null,"refund_method": Database["public"]['Enums']["refund_method"] | null,"refunded_at": string | null,"refunded_by": string | null,"review_note": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"status": Database["public"]['Enums']["return_status"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"description": string,"id"?: string,"order_id": string,"photo_paths"?: string[],"reason": Database["public"]['Enums']["return_reason"],"receive_note"?: string | null,"received_at"?: string | null,"received_by"?: string | null,"refund_amount"?: number | null,"refund_method"?: Database["public"]['Enums']["refund_method"] | null,"refunded_at"?: string | null,"refunded_by"?: string | null,"review_note"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["return_status"]
+                  }
+                  Update: {
+                    "created_at"?: string,"description"?: string,"id"?: string,"order_id"?: string,"photo_paths"?: string[],"reason"?: Database["public"]['Enums']["return_reason"],"receive_note"?: string | null,"received_at"?: string | null,"received_by"?: string | null,"refund_amount"?: number | null,"refund_method"?: Database["public"]['Enums']["refund_method"] | null,"refunded_at"?: string | null,"refunded_by"?: string | null,"review_note"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["return_status"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "return_requests_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: false
+      referencedRelation: "orders"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"stock_moves": {
                   Row: {
                     "created_at": string,"created_by": string | null,"id": number,"note": string | null,"order_id": string | null,"quantity": number,"reason": Database["public"]['Enums']["stock_move_reason"],"variant_id": string
@@ -254,11 +300,17 @@ isOneToOne: false
 "create_order":
 { Args: { "p_idempotency_key": string,"p_items": Json,"p_payment_method": string }; Returns: Json
                            },
+"create_return_request":
+{ Args: { "p_description": string,"p_items": Json,"p_order_id": string,"p_phone": string,"p_photo_paths": string[],"p_reason": Database["public"]['Enums']["return_reason"],"p_user_id": string | null }; Returns: Json
+                           },
 "expire_orders":
 { Args: { "p_limit"?: number }; Returns: Json
                            },
 "mark_paid":
 { Args: { "p_amount": number,"p_order_id": string,"p_paid_at": string,"p_reference": string }; Returns: Json
+                           },
+"mark_refunded":
+{ Args: { "p_amount": number,"p_method": Database["public"]['Enums']["refund_method"],"p_return_id": string,"p_staff": string }; Returns: Json
                            },
 "place_order":
 { Args: { "p_allow_sample"?: boolean,"p_expected_total": number,"p_idempotency_key": string,"p_items": Json,"p_payment_method": string,"p_recipient": Json,"p_shipping_fee": number }; Returns: Json
@@ -266,8 +318,14 @@ isOneToOne: false
 "product_search_text":
 { Args: { "p_brand": string,"p_category": string,"p_name": string }; Returns: string
                            },
+"receive_return":
+{ Args: { "p_items": Json,"p_note": string | null,"p_return_id": string,"p_staff": string }; Returns: Json
+                           },
 "restock_variant":
 { Args: { "p_actor_id": string,"p_note"?: string,"p_quantity": number,"p_variant_id": string }; Returns: Json
+                           },
+"review_return":
+{ Args: { "p_decision": Database["public"]['Enums']["return_status"],"p_note": string | null,"p_return_id": string,"p_staff": string }; Returns: Json
                            },
 "search_normalize":
 { Args: { "p_text": string }; Returns: string
@@ -283,7 +341,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "order_status": "cho_thanh_toan"|"da_xac_nhan"|"dang_dong_goi"|"dang_giao"|"hoan_tat"|"het_han"|"da_huy"|"doi_tra"|"can_xu_ly","payment_method": "chuyen_khoan"|"cod","product_status": "draft"|"published"|"archived","stock_move_reason": "dat_hang"|"het_han"|"huy_don"|"nhap_hang"|"kiem_kho","user_role": "khach"|"nhan_vien"|"chu_tiem"
+            "order_status": "cho_thanh_toan"|"da_xac_nhan"|"dang_dong_goi"|"dang_giao"|"hoan_tat"|"het_han"|"da_huy"|"doi_tra"|"can_xu_ly","payment_method": "chuyen_khoan"|"cod","product_status": "draft"|"published"|"archived","refund_method": "chuyen_khoan"|"tien_mat","return_reason": "loi_ky_thuat"|"giao_sai"|"hu_khi_giao"|"doi_y"|"khac","return_status": "cho_duyet"|"da_duyet"|"tu_choi"|"da_nhan_hang"|"da_hoan_tien","stock_move_reason": "dat_hang"|"het_han"|"huy_don"|"nhap_hang"|"kiem_kho"|"doi_tra","user_role": "khach"|"nhan_vien"|"chu_tiem"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -399,7 +457,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "order_status": ["cho_thanh_toan", "da_xac_nhan", "dang_dong_goi", "dang_giao", "hoan_tat", "het_han", "da_huy", "doi_tra", "can_xu_ly"],"payment_method": ["chuyen_khoan", "cod"],"product_status": ["draft", "published", "archived"],"stock_move_reason": ["dat_hang", "het_han", "huy_don", "nhap_hang", "kiem_kho"],"user_role": ["khach", "nhan_vien", "chu_tiem"]
+            "order_status": ["cho_thanh_toan", "da_xac_nhan", "dang_dong_goi", "dang_giao", "hoan_tat", "het_han", "da_huy", "doi_tra", "can_xu_ly"],"payment_method": ["chuyen_khoan", "cod"],"product_status": ["draft", "published", "archived"],"refund_method": ["chuyen_khoan", "tien_mat"],"return_reason": ["loi_ky_thuat", "giao_sai", "hu_khi_giao", "doi_y", "khac"],"return_status": ["cho_duyet", "da_duyet", "tu_choi", "da_nhan_hang", "da_hoan_tien"],"stock_move_reason": ["dat_hang", "het_han", "huy_don", "nhap_hang", "kiem_kho", "doi_tra"],"user_role": ["khach", "nhan_vien", "chu_tiem"]
           }
         }
 } as const

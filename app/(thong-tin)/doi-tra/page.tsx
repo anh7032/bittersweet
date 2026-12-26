@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { SHOP } from "@/lib/shop";
 import styles from "../info-page.module.css";
 
@@ -83,7 +84,10 @@ export default function DoiTraPage() {
       <section className={styles.block} aria-labelledby="quy-trinh-doi-tra">
         <h2 id="quy-trinh-doi-tra">Quy trình xử lý đổi trả</h2>
         <ol className={styles.list}>
-          <li>Gửi yêu cầu đổi trả kèm mã đơn hàng, lý do và ảnh/video tình trạng món.</li>
+          <li>
+            Mở trang đơn hàng (từ link đơn, tài khoản hoặc <Link href="/tra-cuu">tra cứu đơn</Link>),
+            bấm “Yêu cầu đổi trả”, ghi lý do và gửi ảnh tình trạng món.
+          </li>
           <li>Tiệm kiểm tra điều kiện và phản hồi xác nhận hướng xử lý.</li>
           <li>Nhận lại nhạc cụ, kiểm tra thực tế so với ảnh và phiếu kiểm ban đầu.</li>
           <li>Thực hiện đổi sang sản phẩm khác hoặc hoàn tiền theo phương thức đã chốt.</li>

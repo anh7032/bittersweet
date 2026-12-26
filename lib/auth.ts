@@ -30,6 +30,8 @@ export const AUTH_RATE_LIMITS = {
   lookupIp: { max: 20, windowSeconds: 15 * 60 },
   orderPhone: { max: 5, windowSeconds: 60 * 60 },
   orderIp: { max: 20, windowSeconds: 60 * 60 },
+  returnOrder: { max: 5, windowSeconds: 60 * 60 },
+  returnIp: { max: 20, windowSeconds: 60 * 60 },
 } as const;
 
 export type AuthField = "email" | "password" | "confirmPassword";
@@ -126,7 +128,7 @@ export function getSiteUrl(): string {
   ).replace(/\/+$/, "");
 }
 
-type LimitAction = "login" | "forgot" | "lookup" | "order";
+type LimitAction = "login" | "forgot" | "lookup" | "order" | "return";
 type LimitKind = "ip" | "email" | "code" | "phone";
 
 export function rateLimitKey(

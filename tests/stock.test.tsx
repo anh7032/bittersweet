@@ -151,10 +151,11 @@ describe("lỗi database và nhãn lý do", () => {
 
   it("có nhãn tiếng Việt cho mọi lý do đổi tồn", () => {
     expect(Object.keys(STOCK_MOVE_REASON_LABELS).sort()).toEqual(
-      ["dat_hang", "het_han", "huy_don", "kiem_kho", "nhap_hang"].sort(),
+      ["dat_hang", "doi_tra", "het_han", "huy_don", "kiem_kho", "nhap_hang"].sort(),
     );
     expect(STOCK_MOVE_REASON_LABELS.nhap_hang).toBe("Nhập hàng");
     expect(STOCK_MOVE_REASON_LABELS.kiem_kho).toBe("Kiểm kho");
+    expect(STOCK_MOVE_REASON_LABELS.doi_tra).toBe("Nhận lại hàng đổi trả");
     expect(ACTOR_SYSTEM_LABEL).toBe("Hệ thống");
   });
 });

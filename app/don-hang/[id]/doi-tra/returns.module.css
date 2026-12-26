@@ -1,0 +1,143 @@
+.itemList,
+.requestList {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.itemCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background-color: var(--surface);
+}
+
+.itemCheck {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  font-weight: 600;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.itemCheck input {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+  margin-top: 0.125rem;
+  accent-color: var(--action);
+}
+
+.kenSaoNote {
+  padding: 0.625rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--warning, #8a5a00) 45%, transparent);
+  border-radius: 0.5rem;
+  background-color: color-mix(in srgb, var(--warning, #8a5a00) 8%, var(--bg));
+  color: var(--ink);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.fileInput {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--ink) 50%, transparent);
+  border-radius: 0.5rem;
+  background-color: var(--bg);
+  color: var(--ink);
+  font: inherit;
+}
+
+.fileInput[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.requestCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background-color: var(--surface);
+}
+
+.requestHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.requestItems {
+  list-style: disc;
+  padding-left: 1.25rem;
+  color: var(--muted);
+}
+
+.requestDesc {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1875rem 0.625rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.statusPending {
+  border-color: color-mix(in srgb, #9b1c1c 45%, transparent);
+  background-color: #fdecea;
+  color: #9b1c1c;
+}
+
+.statusApproved {
+  border-color: color-mix(in srgb, var(--action) 45%, transparent);
+  background-color: color-mix(in srgb, var(--action) 10%, var(--bg));
+  color: var(--ink);
+}
+
+.statusRejected {
+  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+  background-color: color-mix(in srgb, var(--danger) 10%, var(--bg));
+  color: var(--danger);
+}
+
+.statusReceived {
+  border-color: color-mix(in srgb, var(--action) 45%, transparent);
+  background-color: var(--surface);
+  color: var(--ink);
+}
+
+.statusDone {
+  border-color: color-mix(in srgb, #1f5e2a 45%, transparent);
+  background-color: #e8f5eb;
+  color: #1f5e2a;
+}
+
+@media (prefers-color-scheme: dark) {
+  .statusPending {
+    border-color: color-mix(in srgb, #ffb4ab 45%, transparent);
+    background-color: #4a1512;
+    color: #ffb4ab;
+  }
+
+  .statusDone {
+    border-color: color-mix(in srgb, #8fd19e 45%, transparent);
+    background-color: #12351a;
+    color: #8fd19e;
+  }
+}

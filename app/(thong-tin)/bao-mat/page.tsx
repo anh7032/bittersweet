@@ -29,6 +29,7 @@ export default function BaoMatPage() {
           <li>Số điện thoại liên hệ</li>
           <li>Địa chỉ giao hàng</li>
           <li>Địa chỉ email (để gửi xác nhận đơn và hỗ trợ)</li>
+          <li>Mô tả và ảnh tình trạng hàng khi bạn gửi yêu cầu đổi trả</li>
         </ul>
         <p>
           Các thông tin này không được ghi vào nhật ký hệ thống (log). Trong giai đoạn

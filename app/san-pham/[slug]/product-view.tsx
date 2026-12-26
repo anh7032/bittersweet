@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { AddToCart } from "./add-to-cart";
+import { Credit } from "./credit";
 import { Gallery } from "./gallery";
 import styles from "./product.module.css";
+import { AudioPlayer } from "@/components/audio-player";
 import { formatVnd } from "@/lib/money";
-import type { ProductDetail } from "@/lib/products";
+import type { ProductDetail, ProductDetailMedia } from "@/lib/products";
 
 const LOW_STOCK = 5;
 
@@ -28,10 +30,13 @@ export function ProductView({ product, children }: ProductViewProps) {
     () => (variants.find((variant) => variant.stock > 0) ?? variants[0])?.id,
   );
   const selected = variants.find((variant) => variant.id === selectedId);
-  const images = [
-    ...product.images.filter((image) => image.variantId === selectedId),
-    ...product.images.filter((image) => image.variantId === null),
+  // Của riêng phiên bản đang chọn trước, dùng chung sau.
+  const forSelected = (media: ProductDetailMedia[]) => [
+    ...media.filter((item) => item.variantId === selectedId),
+    ...media.filter((item) => item.variantId === null),
   ];
+  const images = forSelected(product.images);
+  const sounds = forSelected(product.sounds);
   const details = [
     selected?.color && `Màu: ${selected.color}`,
     selected?.size && `Cỡ: ${selected.size}`,
@@ -41,7 +46,25 @@ export function ProductView({ product, children }: ProductViewProps) {
 
   return (
     <div className={styles.layout}>
-      <Gallery key={images[0]?.id ?? "trong"} images={images} />
+      <div className={styles.media}>
+        <Gallery key={images[0]?.id ?? "trong"} images={images} />
+
+        {sounds.length > 0 ? (
+          <section className={styles.sounds} aria-labelledby="nghe-thu">
+            <h2 id="nghe-thu" className={styles.heading}>
+              Nghe thử
+            </h2>
+            <ul className={styles.soundList}>
+              {sounds.map((sound) => (
+                <li key={sound.id}>
+                  <AudioPlayer src={sound.url} title={sound.alt} />
+                  <Credit label="Bản thu" media={sound} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+      </div>
 
       <div className={styles.info}>
         {product.brand ? <p className={styles.muted}>{product.brand}</p> : null}

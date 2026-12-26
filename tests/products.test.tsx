@@ -110,6 +110,10 @@ const detail: ProductDetail = {
     { id: "2", url: "https://example.com/b.jpg", alt: "Ảnh tông Rê", variantId: "b", author: "Bình", license: "CC BY 4.0", sourceUrl: "https://example.com/b" },
     { id: "3", url: "https://example.com/c.jpg", alt: "Ảnh chung", variantId: null, author: "Chi", license: "CC0", sourceUrl: "https://example.com/c" },
   ],
+  sounds: [
+    { id: "4", url: "https://example.com/a.mp3", alt: "Tiếng tông Đô", variantId: "a", author: "An", license: "CC BY 4.0", sourceUrl: "https://example.com/a" },
+    { id: "5", url: "https://example.com/b.mp3", alt: "Tiếng tông Rê", variantId: "b", author: "Dũng", license: "CC BY 4.0", sourceUrl: "https://example.com/b" },
+  ],
 };
 
 describe("trang sản phẩm", () => {
@@ -123,6 +127,22 @@ describe("trang sản phẩm", () => {
     expect(html).toContain("Bình</a>, CC BY 4.0");
     expect(html).toContain("(hết hàng)");
     expect(html).toContain("Màu: Nâu. Cỡ: 45 cm");
+  });
+
+  it("chỉ hiện bản thu của phiên bản đang chọn, chưa bấm thì chưa tải", () => {
+    const html = renderToStaticMarkup(<ProductView product={detail}>{null}</ProductView>);
+    expect(html.match(/<audio/g)).toHaveLength(1);
+    expect(html).toContain('src="https://example.com/b.mp3"');
+    expect(html).toContain('preload="none"');
+    expect(html).not.toMatch(/autoplay/i);
+    expect(html).toContain("Dũng</a>, CC BY 4.0");
+  });
+
+  it("không có bản thu thì không hiện mục nghe thử", () => {
+    const html = renderToStaticMarkup(
+      <ProductView product={{ ...detail, sounds: [] }}>{null}</ProductView>,
+    );
+    expect(html).not.toContain("Nghe thử");
   });
 
   it("nói rõ hàng mẫu chưa bán", () => {

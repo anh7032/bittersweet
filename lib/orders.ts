@@ -93,7 +93,7 @@ export type PlaceOrderInput = CreateOrderInput & {
 };
 
 export type PlaceOrderResult =
-  | { ok: true; id: string }
+  | { ok: true; id: string; paymentMethod: OrderResult["payment_method"] }
   | { ok: false; reason: "stock" | "total" | "sample" | "unknown" };
 
 const REASONS: Record<string, "stock" | "total" | "sample"> = {
@@ -122,7 +122,31 @@ export async function placeOrder(
     if (!reason) console.error("Không tạo được đơn", error);
     return { ok: false, reason: reason ?? "unknown" };
   }
-  return { ok: true, id: orderResultSchema.parse(data).id };
+  const order = orderResultSchema.parse(data);
+  return { ok: true, id: order.id, paymentMethod: order.payment_method };
+}
+
+/** Chỉ đổi được khi đơn còn chờ chuyển khoản và chưa quá hạn; database tự kiểm. */
+export async function switchOrderToCod(
+  id: string,
+): Promise<{ ok: true; paymentLinkId: string | null } | { ok: false }> {
+  if (!z.uuid().safeParse(id).success) return { ok: false };
+
+  const supabase = createServiceClient();
+  const { error } = await supabase.rpc("switch_order_to_cod", {
+    p_order_id: id,
+  });
+  if (error) {
+    console.error("Không đổi được đơn sang COD", error.message);
+    return { ok: false };
+  }
+
+  const { data } = await supabase
+    .from("orders")
+    .select("payment_link_id")
+    .eq("id", id)
+    .maybeSingle();
+  return { ok: true, paymentLinkId: data?.payment_link_id ?? null };
 }
 
 /** Phải đúng cả mã đơn và số điện thoại. Sai cái nào cũng chỉ trả null. */

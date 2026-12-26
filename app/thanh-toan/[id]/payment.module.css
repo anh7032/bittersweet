@@ -1,0 +1,75 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  margin-top: 1.5rem;
+}
+
+.qrBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem;
+  border-radius: 0.75rem;
+  background-color: var(--surface);
+}
+
+.qr {
+  width: 100%;
+  max-width: 20rem;
+  height: auto;
+  border-radius: 0.5rem;
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.facts dt {
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+
+.facts dd {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.facts .amount {
+  font-size: 1.75rem;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: 60ch;
+  padding-left: 1.25rem;
+}
+
+.secondary {
+  min-height: var(--tap-min);
+  padding: 0.625rem 1.25rem;
+  border: 1px solid var(--action);
+  border-radius: 0.5rem;
+  background: none;
+  color: var(--action);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.secondary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (min-width: 768px) {
+  .layout {
+    grid-template-columns: 24rem minmax(0, 1fr);
+    align-items: start;
+    gap: 4rem;
+  }
+}

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { CheckoutView } from "./checkout-view";
 import styles from "./checkout.module.css";
 import { getCurrentAccount } from "@/lib/auth";
+import { isPayosConfigured } from "@/lib/payos";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -19,6 +20,7 @@ export default async function CheckoutPage() {
       <h1 className={styles.title}>Đặt hàng</h1>
       <CheckoutView
         canOrderSamples={account !== null && account.role !== "khach"}
+        canTransfer={isPayosConfigured()}
         defaults={account ?? undefined}
       />
     </section>

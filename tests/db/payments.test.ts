@@ -22,6 +22,7 @@ import { getAdminOrderDetail } from "@/lib/admin-orders";
 import type { Database } from "@/lib/database.types";
 import { createPublicClient } from "@/lib/db";
 import { formatVnd } from "@/lib/money";
+import { switchOrderToCod } from "@/lib/orders";
 import {
   getOrCreatePaymentLink,
   PAYOS_API_BASE_URL,
@@ -1583,6 +1584,32 @@ describe("mark_paid: nhận tiền chuyển khoản", () => {
 });
 
 describe("switch_order_to_cod: khách đổi sang trả tiền khi nhận hàng", () => {
+  it("nút đổi sang COD trên web: trả link để hủy mã QR, bấm lần hai hoặc mã lạ thì từ chối", async () => {
+    const variant = await createVariant("doi-cod-web", 10);
+    const orderId = await createOrder("chuyen_khoan", [
+      { variantId: variant, quantity: 1 },
+    ]);
+    const saved = await serviceClient
+      .from("orders")
+      .update({ payment_link_id: "pl-doi-cod-web" })
+      .eq("id", orderId);
+    expect(saved.error).toBeNull();
+
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(await switchOrderToCod(orderId)).toEqual({
+      ok: true,
+      paymentLinkId: "pl-doi-cod-web",
+    });
+    expect(await switchOrderToCod(orderId)).toEqual({ ok: false });
+    expect(await switchOrderToCod("khong-phai-ma")).toEqual({ ok: false });
+    log.mockRestore();
+    expect(await readOrder(orderId)).toMatchObject({
+      payment_method: "cod",
+      status: "da_xac_nhan",
+    });
+    await expectStock(variant, { stock: 9, reserved: 1 });
+  });
+
   it("đơn chuyển khoản đang chờ, còn hạn: cod/da_xac_nhan, bỏ expires_at, giữ hàng, event hệ thống", async () => {
     const variant = await createVariant("doi-cod", 10);
     const orderId = await createOrder("chuyen_khoan", [
@@ -1996,10 +2023,10 @@ describe("getOrCreatePaymentLink: tạo và dùng lại link payOS", () => {
     const result = await getOrCreatePaymentLink(orderId);
     const expectedInput = {
       amount: 2_000_000,
-      cancelUrl: `${SITE_URL}/thanh-toan/${encodeURIComponent(order.code)}?huy=1`,
+      cancelUrl: `${SITE_URL}/thanh-toan/${orderId}`,
       description: `BS${order.payment_code}`,
       orderCode: order.payment_code,
-      returnUrl: `${SITE_URL}/thanh-toan/${encodeURIComponent(order.code)}`,
+      returnUrl: `${SITE_URL}/thanh-toan/${orderId}`,
       expiredAt: Math.floor(Date.parse(order.expires_at!) / 1000),
     };
 

@@ -683,4 +683,19 @@ describe("place_order", () => {
     expect(await loadOrderSummary("abc")).toBeNull();
     expect(await loadOrderSummary(randomUUID())).toBeNull();
   });
+
+  it("chọn chuyển khoản: đơn chờ thanh toán, giữ hàng 15 phút", async () => {
+    const result = await place(order({ paymentMethod: "chuyen_khoan" }));
+    expect(result).toMatchObject({ ok: true, paymentMethod: "chuyen_khoan" });
+    if (!result.ok) return;
+    const { data } = await admin
+      .from("orders")
+      .select("status, expires_at, created_at")
+      .eq("id", result.id)
+      .single();
+    expect(data!.status).toBe("cho_thanh_toan");
+    expect(
+      Date.parse(data!.expires_at!) - Date.parse(data!.created_at),
+    ).toBe(15 * 60 * 1000);
+  });
 });

@@ -131,14 +131,21 @@ function UploadMediaForm({ productId }: { productId: string }) {
             value={values.alt}
             onChange={(e) => updateField("alt", e.target.value)}
             aria-invalid={Boolean(fieldErrors.alt)}
-            aria-describedby={fieldErrors.alt ? "err-media-alt" : undefined}
+            aria-describedby={
+              fieldErrors.alt ? "err-media-alt" : "hint-media-alt"
+            }
             className={styles.input}
           />
           {fieldErrors.alt ? (
             <p id="err-media-alt" className={styles.fieldError}>
               {fieldErrors.alt}
             </p>
-          ) : null}
+          ) : (
+            <p id="hint-media-alt" className={styles.hint}>
+              Bản thu thì ghi tên bài. Hai món cùng danh mục có bản thu trùng
+              tên bài sẽ được đưa vào trang Nghe so sánh.
+            </p>
+          )}
         </div>
 
         <div className={styles.field}>

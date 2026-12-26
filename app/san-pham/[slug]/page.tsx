@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ProductView } from "./product-view";
 import styles from "./product.module.css";
 import { loadProduct, productJsonLd } from "@/lib/products";
+import { loadComparisons } from "@/lib/recordings";
 
 type ProductPageProps = PageProps<"/san-pham/[slug]">;
 
@@ -32,6 +33,19 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const product = await loadProduct((await params).slug);
   if (!product) notFound();
 
+  // Không đọc được phần so sánh thì trang sản phẩm vẫn phải mở được.
+  const comparable =
+    product.sounds.length > 0
+      ? await loadComparisons().then(
+          (groups) =>
+            groups.flatMap((group) => group.recordings.map((item) => item.id)),
+          (error: unknown) => {
+            console.error(error);
+            return [];
+          },
+        )
+      : [];
+
   const jsonLd = productJsonLd(
     product,
     process.env.NEXT_PUBLIC_SITE_URL?.trim() || "http://127.0.0.1:3000",
@@ -58,7 +72,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
         </Link>
       </nav>
 
-      <ProductView product={product}>
+      <ProductView product={product} comparable={comparable}>
         {product.description ? (
           <section className={styles.block} aria-labelledby="mo-ta">
             <h2 id="mo-ta" className={styles.heading}>

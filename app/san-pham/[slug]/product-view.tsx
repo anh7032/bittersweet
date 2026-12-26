@@ -19,11 +19,17 @@ export function stockLabel(stock: number): string {
 
 type ProductViewProps = {
   product: ProductDetail;
+  /** Mã các bản thu có món khác chơi cùng bài. */
+  comparable?: string[];
   /** Phần không đổi theo biến thể, dựng sẵn ở server. */
   children: ReactNode;
 };
 
-export function ProductView({ product, children }: ProductViewProps) {
+export function ProductView({
+  product,
+  comparable = [],
+  children,
+}: ProductViewProps) {
   const { variants } = product;
   // Mở trang là thấy bản còn hàng trước.
   const [selectedId, setSelectedId] = useState(
@@ -59,6 +65,14 @@ export function ProductView({ product, children }: ProductViewProps) {
                 <li key={sound.id}>
                   <AudioPlayer src={sound.url} title={sound.alt} />
                   <Credit label="Bản thu" media={sound} />
+                  {comparable.includes(sound.id) ? (
+                    <Link
+                      href={`/nghe-so-sanh?a=${sound.id}`}
+                      className={styles.back}
+                    >
+                      So tiếng với món khác
+                    </Link>
+                  ) : null}
                 </li>
               ))}
             </ul>

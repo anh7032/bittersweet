@@ -8,6 +8,7 @@ const ADMIN_NAV = [
   { href: "/admin", label: "Đơn cần xử lý", exact: true },
   { href: "/admin/don-hang", label: "Đơn hàng", exact: false },
   { href: "/admin/doi-tra", label: "Đổi trả", exact: false },
+  { href: "/admin/phieu-kiem", label: "Phiếu kiểm", exact: false },
   { href: "/admin/san-pham", label: "Sản phẩm", exact: false },
   { href: "/admin/kho", label: "Kho", exact: false },
 ] as const;

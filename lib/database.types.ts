@@ -47,6 +47,26 @@ export type Database = {
                   Relationships: [
 
                   ]
+                },"inspections": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"id": string,"inspector_name": string,"kind": string,"note": string | null,"order_item_id": string,"photo_paths": string[],"product_name": string,"results": NonNullable<Json>,"serial": string | null,"variant_name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"inspector_name": string,"kind": string,"note"?: string | null,"order_item_id": string,"photo_paths"?: string[],"product_name": string,"results": NonNullable<Json>,"serial"?: string | null,"variant_name": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"inspector_name"?: string,"kind"?: string,"note"?: string | null,"order_item_id"?: string,"photo_paths"?: string[],"product_name"?: string,"results"?: NonNullable<Json>,"serial"?: string | null,"variant_name"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "inspections_order_item_id_fkey"
+      columns: ["order_item_id"]
+isOneToOne: false
+      referencedRelation: "order_items"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"media": {
                   Row: {
                     "alt": string,"author": string,"created_at": string,"id": string,"kind": string,"license": string,"product_id": string,"sort_order": number,"source_url": string,"url": string,"variant_id": string | null

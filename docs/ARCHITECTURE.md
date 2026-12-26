@@ -86,6 +86,12 @@ Trang "cảm ơn" chỉ đọc trạng thái đơn. Nó không bao giờ tự đ
 - Chỉ `create_unit` (tạo biến thể, nhập kho 1 cái, ghi `stock_moves`) và `update_unit` ghi được bảng `units`, và chỉ `service_role` gọi. Khách đọc `units` theo quyền đọc `variants`.
 - Trang `/san-pham/[slug]/[seri]` chỉ hiện ảnh gắn với món đó; chưa có ảnh riêng thì ghi rõ đang dùng ảnh chung.
 
+## Phiếu kiểm nhạc cụ
+
+- Nhân viên lập phiếu từ từng món của đơn `da_xac_nhan` hoặc `dang_dong_goi`. Mẫu kiểm theo loại nằm ở `lib/inspections.ts`; phiếu chép luôn tên mục kiểm, tên món và số seri nên sửa mẫu sau này không làm đổi phiếu cũ.
+- Mã phiếu là uuid ngẫu nhiên, cũng là khóa chính. `anon` và `authenticated` không đọc được bảng `inspections` nên không liệt kê được mã; trang `/phieu-kiem/[ma]` đọc ở server theo đúng một mã và không chọn cột nào dẫn về đơn.
+- Phiếu không sửa được, chỉ xóa rồi lập lại. Ảnh nằm ở bucket `san-pham`, thư mục `phieu-kiem/<mã phiếu>/`, xóa phiếu thì xóa ảnh.
+
 ## Chuyển khoản payOS và webhook
 
 - `lib/payos.ts` chỉ chạy ở server, dùng `fetch` + `node:crypto` (không thêm thư viện), timeout 10 giây, kiểm câu trả lời bằng Zod. Ba khóa `PAYOS_CLIENT_ID`, `PAYOS_API_KEY`, `PAYOS_CHECKSUM_KEY` nằm trong `.env.local`; thiếu khóa thì web vẫn chạy COD, `isPayosConfigured()` trả `false`.
@@ -106,6 +112,7 @@ Trang "cảm ơn" chỉ đọc trạng thái đơn. Nó không bao giờ tự đ
 | `products` | Tên, slug, mô tả, giá, thông số (jsonb), trạng thái |
 | `variants` | Màu, cỡ, SKU, giá riêng, `stock` (còn bán được, đã trừ phần giữ), `reserved` (đang giữ cho đơn) |
 | `units` | Món có seri, mỗi dòng gắn đúng một biến thể: số seri (duy nhất), cân nặng (gam), tình trạng; ảnh riêng nằm ở `media.variant_id` |
+| `inspections` | Phiếu kiểm trước khi giao: kết quả, ghi chú, ảnh, tên người kiểm; bật RLS, chỉ `service_role` đọc, thêm, xóa |
 | `media` | Ảnh, âm thanh, thứ tự, mô tả thay thế, nguồn và giấy phép ảnh |
 | `orders`, `order_items` | Đơn; giá và tên được chép lại lúc đặt |
 | `order_events` | Lịch sử đổi trạng thái: ai, lúc nào, lý do; `is_system` đánh dấu việc do hệ thống làm |

@@ -31,6 +31,7 @@ describe("phí giao", () => {
 const valid = {
   name: "An",
   phone: "0901 234 567",
+  email: "",
   delivery: "hcm",
   address: "12 Lê Lợi, Bến Nghé",
   note: "",
@@ -48,6 +49,15 @@ describe("thông tin nhận hàng", () => {
     }
     for (const phone of ["", "123", "0101234567", "09012345678", "090123456a"]) {
       expect(checkoutSchema.safeParse({ ...valid, phone }).success).toBe(false);
+    }
+  });
+
+  it("email để trống được, nhưng đã ghi thì phải đúng", () => {
+    expect(checkoutSchema.parse({ ...valid, email: " an@vidu.test " }).email).toBe(
+      "an@vidu.test",
+    );
+    for (const email of ["an", "an@", "a@b.test, c@d.test", "a@b.test\nBcc: c@d.test"]) {
+      expect(checkoutSchema.safeParse({ ...valid, email }).success).toBe(false);
     }
   });
 
@@ -94,6 +104,7 @@ describe("form đặt hàng", () => {
     patch: Partial<CartVariant>,
     canOrderSamples = false,
     canTransfer = false,
+    canEmail = false,
   ) =>
     renderToStaticMarkup(
       <CheckoutForm
@@ -101,6 +112,7 @@ describe("form đặt hàng", () => {
         variants={[{ ...variant, ...patch }]}
         canOrderSamples={canOrderSamples}
         canTransfer={canTransfer}
+        canEmail={canEmail}
         state={{ status: "error", message: "Sửa nhé", fieldErrors: { phone: "Sai số" } }}
         pending={false}
         onSubmit={() => {}}
@@ -121,6 +133,11 @@ describe("form đặt hàng", () => {
     const html = render({}, false, true);
     expect(html).toContain("Chuyển khoản bằng mã QR");
     expect(html).toMatch(/checked=""[^>]*value="cod"|value="cod"[^>]*checked=""/);
+  });
+
+  it("chưa gửi được email thì không hỏi email", () => {
+    expect(render({})).not.toContain('name="email"');
+    expect(render({}, false, false, true)).toContain('name="email"');
   });
 
   it("khóa nút khi hết hàng, cồng kềnh hoặc hàng mẫu", () => {

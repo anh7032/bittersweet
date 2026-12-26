@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { CheckoutView } from "./checkout-view";
 import styles from "./checkout.module.css";
 import { getCurrentAccount } from "@/lib/auth";
+import { isEmailConfigured } from "@/lib/email";
 import { isPayosConfigured } from "@/lib/payos";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
@@ -21,6 +22,7 @@ export default async function CheckoutPage() {
       <CheckoutView
         canOrderSamples={account !== null && account.role !== "khach"}
         canTransfer={isPayosConfigured()}
+        canEmail={isEmailConfigured()}
         defaults={account ?? undefined}
       />
     </section>

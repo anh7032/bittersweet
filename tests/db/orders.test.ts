@@ -574,6 +574,7 @@ describe("place_order", () => {
     recipient: {
       name: "Khách thử",
       phone: "0901234567",
+      email: null,
       delivery: "hcm",
       address: "1 Đường Thử, Phường Thử",
       note: null,

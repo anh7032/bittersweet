@@ -53,6 +53,10 @@ export const checkoutSchema = z
       .min(1, "Nhập tên người nhận.")
       .max(100, "Tên tối đa 100 ký tự."),
     phone: phoneSchema,
+    email: z.union(
+      [z.string().trim().length(0), z.string().trim().max(254).pipe(z.email())],
+      "Email chưa đúng, ví dụ ten@gmail.com. Không cần thì để trống.",
+    ),
     delivery: z.enum(["tai_tiem", "hcm", "tinh_khac"], "Chọn cách nhận hàng."),
     address: z.string().trim().max(300, "Địa chỉ tối đa 300 ký tự."),
     note: z.string().trim().max(500, "Ghi chú tối đa 500 ký tự."),
@@ -77,7 +81,13 @@ export const checkoutSchema = z
     },
   );
 
-export type CheckoutField = "name" | "phone" | "delivery" | "address" | "note";
+export type CheckoutField =
+  | "name"
+  | "phone"
+  | "email"
+  | "delivery"
+  | "address"
+  | "note";
 
 export type CheckoutState =
   | { status: "idle" }

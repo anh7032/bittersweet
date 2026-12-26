@@ -147,6 +147,9 @@ describe("getSiteUrl", () => {
 
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "");
     expect(getSiteUrl()).toBe("http://127.0.0.1:3000");
+
+    vi.stubEnv("VERCEL_PROJECT_PRODUCTION_URL", "tiem.vercel.app");
+    expect(getSiteUrl()).toBe("https://tiem.vercel.app");
   });
 });
 

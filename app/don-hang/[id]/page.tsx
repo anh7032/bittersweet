@@ -81,6 +81,11 @@ export default async function OrderPage({ params }: PageProps<"/don-hang/[id]">)
               </Link>
             )}
           </p>
+          {order.status === "hoan_tat" || order.status === "doi_tra" ? (
+            <p>
+              <Link href={`/don-hang/${id}/doi-tra`}>Yêu cầu đổi trả</Link>
+            </p>
+          ) : null}
         </div>
 
         <section className={styles.summary} aria-labelledby="mon-da-dat">

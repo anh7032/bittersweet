@@ -61,7 +61,16 @@ Trang "cảm ơn" chỉ đọc trạng thái đơn. Nó không bao giờ tự đ
 - Nhận tại tiệm: `dang_dong_goi → hoan_tat`, không qua `dang_giao`. Giao hàng (gồm đơn cũ chưa ghi cách nhận): `dang_dong_goi → dang_giao`; khách nhận hàng thì `dang_giao → hoan_tat`.
 - Hủy được từ `cho_thanh_toan`, `da_xac_nhan`, `dang_dong_goi` và `can_xu_ly`; `dang_giao → da_huy` chỉ khi khách không nhận và hàng đã về tiệm. Mọi lần hủy bắt buộc ghi lý do.
 - Tiền tới sau khi đơn hết hạn: đánh dấu `can_xu_ly`, báo nhân viên, không tự mở lại đơn. Hàng còn giữ thì xác nhận lại `da_xac_nhan` không đổi tồn; hàng đã trả về kho lúc hết hạn thì xác nhận lại phải giữ hàng lại (thiếu tồn thì từ chối), còn hủy thì không cộng tồn lần nữa. Mọi thao tác từ `can_xu_ly` bắt buộc ghi lý do.
-- Mọi lần đổi trạng thái đi qua `change_order_status` (chỉ `service_role` gọi, tự kiểm vai trò và cặp hợp lệ, khóa `orders` rồi `variants` theo id, sửa tồn + ghi `stock_moves` + `order_events` cùng giao dịch). `doi_tra` chưa làm.
+- Mọi lần đổi trạng thái đi qua `change_order_status` (chỉ `service_role` gọi, tự kiểm vai trò và cặp hợp lệ, khóa `orders` rồi `variants` theo id, sửa tồn + ghi `stock_moves` + `order_events` cùng giao dịch). Riêng `hoan_tat → doi_tra` chỉ do `receive_return` thực hiện khi đã nhận lại đủ mọi món.
+
+## Đổi trả
+
+`cho_duyet → da_duyet → da_nhan_hang → da_hoan_tien`, hoặc `cho_duyet → tu_choi`
+
+- Bốn hàm chỉ `service_role` gọi, khóa `orders` trước rồi `variants` theo id: `create_return_request`, `review_return`, `receive_return`, `mark_refunded`. Ba hàm sau tự kiểm vai trò người làm.
+- Khách gửi ở `/don-hang/[id]/doi-tra`: đúng số điện thoại đặt hàng hoặc đang đăng nhập đúng chủ đơn, sai thì mọi trường hợp nhận cùng một câu. Đơn phải `hoan_tat` và chưa đủ 7 ngày kể từ mốc trong `order_events`. Mỗi đơn một yêu cầu đang mở (unique index).
+- Nhận hàng và hoàn tiền là hai bước. `receive_return` chỉ cộng tồn phần bán lại được, hàng hỏng chỉ ghi số lượng. `mark_refunded` chỉ ghi sổ, không chuyển tiền; mức tối đa là giá trị món đã trả cộng phí giao chưa hoàn ở các yêu cầu trước.
+- Ảnh được thu nhỏ trên máy khách (cạnh dài 1600px), server kiểm byte đầu, lưu ở bucket riêng tư `doi-tra`. Nhân viên xem bằng link ký 5 phút.
 
 ## Chuyển khoản payOS và webhook
 
@@ -88,6 +97,7 @@ Trang "cảm ơn" chỉ đọc trạng thái đơn. Nó không bao giờ tự đ
 | `order_events` | Lịch sử đổi trạng thái: ai, lúc nào, lý do; `is_system` đánh dấu việc do hệ thống làm |
 | `payments` | Sổ nhận tiền chuyển khoản: `order_id`, `reference` duy nhất, `amount`, `paid_at` (UTC), `created_at`; không lưu tên hay số tài khoản người chuyển; bật RLS, chỉ `service_role` đọc/ghi |
 | `stock_moves` | Mọi lần tăng giảm tồn và lý do |
+| `return_requests`, `return_items` | Yêu cầu đổi trả, món trả, số bán lại được và số hỏng, số tiền đã hoàn; bật RLS, chỉ `service_role` đọc/ghi |
 | `reviews` | Gắn với `order_item` đã hoàn tất |
 | `bookings` | Lịch chơi thử, sửa nhạc cụ |
 

@@ -25,6 +25,7 @@ export const STOCK_MOVE_REASON_LABELS: Record<StockMoveReason, string> = {
   huy_don: "Trả hàng do hủy đơn",
   nhap_hang: "Nhập hàng",
   kiem_kho: "Kiểm kho",
+  doi_tra: "Nhận lại hàng đổi trả",
 };
 
 export const WAREHOUSE_ERROR_MESSAGE =
@@ -256,6 +257,7 @@ export const stockMoveReasonSchema = z.enum([
   "huy_don",
   "nhap_hang",
   "kiem_kho",
+  "doi_tra",
 ]);
 
 const productSummarySchema = z.object({

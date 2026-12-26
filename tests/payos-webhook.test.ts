@@ -249,19 +249,6 @@ describe("POST /api/webhooks/payos: chặn trước khi đụng database", () =>
     expect(state.factoryCalls).toBe(0);
   });
 
-  it("transactionDateTime không hợp lệ: 400, không đụng database", async () => {
-    const response = await POST(
-      webhookRequest(
-        signedPayload(sampleData({ transactionDateTime: "2023-02-30 10:00:00" })),
-      ),
-    );
-    expect(response.status).toBe(400);
-    expect(await response.json()).toEqual({
-      ok: false,
-      error: "invalid_paid_at",
-    });
-    expect(state.factoryCalls).toBe(0);
-  });
 });
 
 describe("POST /api/webhooks/payos: ghi nhận thanh toán", () => {
@@ -287,6 +274,29 @@ describe("POST /api/webhooks/payos: ghi nhận thanh toán", () => {
       p_amount: 3000,
       p_paid_at: "2023-02-04T11:25:00.000Z",
     });
+  });
+
+  it("transactionDateTime lạ: vẫn ghi nhận, lấy giờ lúc nhận webhook", async () => {
+    const service = useService(
+      makeService({
+        order: { data: { id: ORDER_ID }, error: null },
+        rpc: { data: PAID_RESULT, error: null },
+      }),
+    );
+    const before = Date.now();
+
+    const response = await POST(
+      webhookRequest(
+        signedPayload(sampleData({ transactionDateTime: "2023-02-30 10:00:00" })),
+      ),
+    );
+    expect(response.status).toBe(200);
+    const [, args] = service.rpc.mock.calls[0] as unknown as [
+      string,
+      { p_paid_at: string },
+    ];
+    expect(Date.parse(args.p_paid_at)).toBeGreaterThanOrEqual(before);
+    expect(Date.parse(args.p_paid_at)).toBeLessThanOrEqual(Date.now());
   });
 
   it("chữ ký đúng nhưng mã đơn không có trong database: 200 bỏ qua", async () => {

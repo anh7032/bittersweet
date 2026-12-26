@@ -80,10 +80,10 @@ export async function POST(request: Request): Promise<Response> {
     return jsonResponse({ ok: true, ignored: true }, 200);
   }
 
-  const paidAt = vietnamDateTimeToUtcIso(data.transactionDateTime);
-  if (!paidAt) {
-    return jsonResponse({ ok: false, error: "invalid_paid_at" }, 400);
-  }
+  // Tiền đã vào thật (chữ ký đúng): giờ lạ thì lấy giờ nhận, không bỏ giao dịch.
+  const paidAt =
+    vietnamDateTimeToUtcIso(data.transactionDateTime) ??
+    new Date().toISOString();
 
   let service;
   try {

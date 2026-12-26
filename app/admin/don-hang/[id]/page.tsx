@@ -185,7 +185,7 @@ export default async function AdminOrderDetailPage({
         </div>
 
         <div className={styles.column}>
-          {order.paymentMethod === "chuyen_khoan" ? (
+          {order.paymentMethod === "chuyen_khoan" || order.payments.length > 0 ? (
             <section
               className={styles.panel}
               aria-labelledby="order-payments-heading"
@@ -241,6 +241,18 @@ export default async function AdminOrderDetailPage({
                   </dd>
                 </div>
               </dl>
+
+              {/* Khách đổi sang COD rồi vẫn quét mã QR cũ. */}
+              {order.paymentMethod === "cod" ? (
+                <p
+                  className={`${styles.alert} ${styles.alertError}`}
+                  role="alert"
+                >
+                  Đơn COD nhưng khách đã chuyển khoản{" "}
+                  {formatVnd(order.paymentSummary.received)}. Chỉ thu phần còn
+                  thiếu khi giao hàng.
+                </p>
+              ) : null}
 
               {order.paymentSummary.warnings.map((warning) => {
                 let message = "";

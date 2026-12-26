@@ -5,7 +5,6 @@ import {
   buildWebhookSignaturePayload,
   cancelPayosPaymentLink,
   createPayosPaymentLink,
-  getPayosPaymentLink,
   isPayosConfigured,
   PAYOS_API_BASE_URL,
   PAYOS_CONNECTION_ERROR_MESSAGE,
@@ -274,10 +273,9 @@ describe("gọi API payOS bằng fetch có timeout 10 giây", () => {
     });
   });
 
-  it("đọc link bằng GET và hủy link bằng POST /cancel", async () => {
+  it("hủy link bằng POST /cancel", async () => {
     const fetchMock = vi
       .fn()
-      .mockResolvedValueOnce(mockLinkResponse())
       .mockResolvedValueOnce(
         jsonResponse({
           code: "00",
@@ -288,18 +286,9 @@ describe("gọi API payOS bằng fetch có timeout 10 giây", () => {
       );
     vi.stubGlobal("fetch", fetchMock);
 
-    const got = await getPayosPaymentLink("pl/100123");
-    expect(got.ok).toBe(true);
-    const [getUrl, getInit] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(getUrl).toBe(
-      `${PAYOS_API_BASE_URL}/v2/payment-requests/pl%2F100123`,
-    );
-    expect(getInit.method).toBe("GET");
-    expect(getInit.body).toBeUndefined();
-
     const canceled = await cancelPayosPaymentLink("pl-100123", "Khách hủy");
     expect(canceled).toEqual({ ok: true, data: { status: "CANCELLED" } });
-    const [cancelUrl, cancelInit] = fetchMock.mock.calls[1] as [
+    const [cancelUrl, cancelInit] = fetchMock.mock.calls[0] as [
       string,
       RequestInit,
     ];

@@ -1843,7 +1843,7 @@ describe("webhook payOS với database thật", () => {
     expect(await readEvents(orderId)).toHaveLength(1);
   });
 
-  it("data.code khác 00, mã đơn mẫu payOS 123 và transactionDateTime sai: bỏ qua hay từ chối, không ghi", async () => {
+  it("data.code khác 00 và mã đơn mẫu payOS 123: bỏ qua, không ghi", async () => {
     const variant = await createVariant("webhook-bo-qua", 10);
     const orderId = await createOrder("chuyen_khoan", [
       { variantId: variant, quantity: 1 },
@@ -1866,16 +1866,6 @@ describe("webhook payOS với database thật", () => {
     const unknownResponse = await callWebhook(unknownOrder);
     expect(unknownResponse.status).toBe(200);
     expect(await unknownResponse.json()).toEqual({ ok: true, ignored: true });
-
-    const badTime = signedWebhookPayload(order, {
-      transactionDateTime: "2026-12-26 25:00:00",
-    });
-    const badTimeResponse = await callWebhook(badTime);
-    expect(badTimeResponse.status).toBe(400);
-    expect(await badTimeResponse.json()).toEqual({
-      ok: false,
-      error: "invalid_paid_at",
-    });
 
     expect(await readOrder(orderId)).toMatchObject({
       status: "cho_thanh_toan",
@@ -2111,6 +2101,34 @@ describe("getOrCreatePaymentLink: tạo và dùng lại link payOS", () => {
       });
     }
     expect(payosCallCount).toBe(1);
+  });
+
+  it("server khác vừa tạo link, payOS báo mã đơn đã tồn tại: dùng link đã lưu", async () => {
+    const variant = await createVariant("link-server-khac", 10);
+    const orderId = await createOrder("chuyen_khoan", [
+      { variantId: variant, quantity: 1 },
+    ]);
+    installFetch(async () => {
+      const { error } = await serviceClient
+        .from("orders")
+        .update({
+          payment_link_id: "pl-server-khac",
+          checkout_url: "https://pay.payos.vn/web/pl-server-khac",
+          qr_code: "qr-server-khac",
+        })
+        .eq("id", orderId);
+      expect(error).toBeNull();
+      return Response.json({
+        code: "231",
+        desc: "Đơn thanh toán đã tồn tại",
+        data: null,
+      });
+    });
+
+    expect(await getOrCreatePaymentLink(orderId)).toMatchObject({
+      ok: true,
+      link: { paymentLinkId: "pl-server-khac", reused: true },
+    });
   });
 
   it("payOS lỗi, phản hồi sai, mất kết nối hoặc timeout: lỗi rõ ràng, đơn vẫn chờ thanh toán, thử lại được", async () => {
@@ -2462,6 +2480,20 @@ describe("quản trị đơn: mục Thanh toán và người làm hệ thống",
     const codHtml = plainHtml(renderToStaticMarkup(codPage));
     expect(codHtml).not.toContain("order-payments-heading");
     expect(codHtml).not.toContain("Chưa nhận được chuyển khoản nào.");
+
+    // Khách đổi sang COD rồi vẫn quét mã QR cũ: nhân viên phải thấy tiền đã vào.
+    await markPaidOk(
+      codOrderId,
+      "REF-RENDER-COD",
+      1_000_000,
+      "2026-12-26T05:00:00.000Z",
+    );
+    const paidCodPage = await AdminOrderDetailPage({
+      params: Promise.resolve({ id: codOrderId }),
+    });
+    const paidCodHtml = plainHtml(renderToStaticMarkup(paidCodPage));
+    expect(paidCodHtml).toContain("REF-RENDER-COD");
+    expect(paidCodHtml).toContain("Đơn COD nhưng khách đã chuyển khoản");
   });
 
   it("trang chi tiết cảnh báo thiếu tiền và chưa nhận được chuyển khoản nào", async () => {

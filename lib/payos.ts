@@ -214,7 +214,7 @@ export type PayosPaymentLinkData = z.infer<typeof payosPaymentLinkDataSchema>;
 
 type PayosRequestOptions<T> = {
   path: string;
-  method: "GET" | "POST";
+  method: "POST";
   body?: unknown;
   schema: z.ZodType<T>;
 };
@@ -339,25 +339,6 @@ export async function createPayosPaymentLink(
     path: "/v2/payment-requests",
     method: "POST",
     body: { ...input, signature },
-    schema: payosPaymentLinkDataSchema,
-  });
-}
-
-export async function getPayosPaymentLink(
-  paymentLinkId: string,
-): Promise<PayosApiResult<PayosPaymentLinkData>> {
-  const id = paymentLinkId.trim();
-  if (!id) {
-    return {
-      ok: false,
-      code: "invalid_response",
-      error: PAYOS_INVALID_RESPONSE_MESSAGE,
-    };
-  }
-
-  return payosRequest({
-    path: `/v2/payment-requests/${encodeURIComponent(id)}`,
-    method: "GET",
     schema: payosPaymentLinkDataSchema,
   });
 }
@@ -617,6 +598,16 @@ async function getOrCreatePaymentLinkInner(
   });
 
   if (!created.ok) {
+    // payOS từ chối mã đơn trùng khi server khác vừa tạo link: dùng link đó.
+    const other = await loadPaymentOrder(service, orderId);
+    if (
+      other.ok &&
+      other.row &&
+      checkPayable(other.row, Date.now()).ok &&
+      hasStoredPaymentLink(other.row)
+    ) {
+      return { ok: true, link: buildPaymentLink(other.row, true) };
+    }
     return { ok: false, code: created.code, error: created.error };
   }
 

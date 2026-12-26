@@ -141,7 +141,7 @@ export async function updateProfileAction(
     .select("id");
 
   if (error || saved.length === 0) {
-    console.error("Không lưu được hồ sơ", error);
+    console.error("Không lưu được hồ sơ", error?.code, error?.message);
     return { status: "error", message: "Chưa lưu được. Bạn thử lại nhé." };
   }
   return { status: "success", message: "Đã lưu." };

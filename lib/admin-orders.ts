@@ -15,7 +15,7 @@ import {
   type OrderStatus,
 } from "./order-status";
 import type { Delivery } from "./shipping";
-import { ACTOR_MISSING_LABEL } from "./stock";
+import { ACTOR_MISSING_LABEL, ACTOR_SYSTEM_LABEL } from "./stock";
 import type { AuthClient } from "./supabase/server";
 
 export const ORDER_LIST_PAGE_SIZE = 20;
@@ -214,6 +214,15 @@ const orderEventRowSchema = z.object({
   to_status: orderStatusSchema,
   note: z.string().nullable(),
   created_by: z.uuid().nullable(),
+  is_system: z.boolean(),
+  created_at: z.string().min(1),
+});
+
+const orderPaymentRowSchema = z.object({
+  id: z.number().int(),
+  reference: z.string().min(1),
+  amount: z.number().int().min(0),
+  paid_at: z.string().min(1),
   created_at: z.string().min(1),
 });
 
@@ -236,6 +245,49 @@ export type AdminOrderEvent = {
   createdAt: string;
 };
 
+export type AdminOrderPayment = {
+  id: number;
+  reference: string;
+  amount: number;
+  paidAt: string;
+  createdAt: string;
+};
+
+export type AdminOrderPaymentWarning = "short" | "over" | "multiple";
+
+export type AdminOrderPaymentSummary = {
+  received: number;
+  total: number;
+  shortfall: number;
+  overpaid: number;
+  count: number;
+  warnings: AdminOrderPaymentWarning[];
+};
+
+/** So tổng đã nhận với tổng đơn; cảnh báo thiếu, thừa hoặc nhận nhiều lần. */
+export function summarizeOrderPayments(
+  payments: { amount: number }[],
+  total: number,
+): AdminOrderPaymentSummary {
+  const received = payments.reduce((sum, payment) => sum + payment.amount, 0);
+  const shortfall = Math.max(total - received, 0);
+  const overpaid = Math.max(received - total, 0);
+  const warnings: AdminOrderPaymentWarning[] = [];
+
+  if (shortfall > 0) warnings.push("short");
+  if (overpaid > 0) warnings.push("over");
+  if (payments.length > 1) warnings.push("multiple");
+
+  return {
+    received,
+    total,
+    shortfall,
+    overpaid,
+    count: payments.length,
+    warnings,
+  };
+}
+
 export type AdminOrderDetail = {
   id: string;
   code: string;
@@ -252,6 +304,8 @@ export type AdminOrderDetail = {
   note: string | null;
   items: AdminOrderItem[];
   events: AdminOrderEvent[];
+  payments: AdminOrderPayment[];
+  paymentSummary: AdminOrderPaymentSummary;
 };
 
 export type AdminOrderDetailResult =
@@ -295,7 +349,7 @@ export async function getAdminOrderDetail(
 
   const service = getServiceClient();
   const orderId = idCheck.data;
-  const [orderRes, itemsRes, eventsRes] = await Promise.all([
+  const [orderRes, itemsRes, eventsRes, paymentsRes] = await Promise.all([
     service
       .from("orders")
       .select(
@@ -313,13 +367,24 @@ export async function getAdminOrderDetail(
       .order("id", { ascending: true }),
     service
       .from("order_events")
-      .select("id, from_status, to_status, note, created_by, created_at")
+      .select("id, from_status, to_status, note, created_by, is_system, created_at")
       .eq("order_id", orderId)
       .order("created_at", { ascending: false })
       .order("id", { ascending: false }),
+    service
+      .from("payments")
+      .select("id, reference, amount, paid_at, created_at")
+      .eq("order_id", orderId)
+      .order("paid_at", { ascending: true })
+      .order("id", { ascending: true }),
   ]);
 
-  if (orderRes.error || itemsRes.error || eventsRes.error) {
+  if (
+    orderRes.error ||
+    itemsRes.error ||
+    eventsRes.error ||
+    paymentsRes.error
+  ) {
     return {
       ok: false,
       notFound: false,
@@ -336,8 +401,16 @@ export async function getAdminOrderDetail(
   const parsedEvents = z
     .array(orderEventRowSchema)
     .safeParse(eventsRes.data ?? []);
+  const parsedPayments = z
+    .array(orderPaymentRowSchema)
+    .safeParse(paymentsRes.data ?? []);
 
-  if (!parsedOrder.success || !parsedItems.success || !parsedEvents.success) {
+  if (
+    !parsedOrder.success ||
+    !parsedItems.success ||
+    !parsedEvents.success ||
+    !parsedPayments.success
+  ) {
     return {
       ok: false,
       notFound: false,
@@ -369,12 +442,22 @@ export async function getAdminOrderDetail(
     fromStatus: row.from_status,
     toStatus: row.to_status,
     note: row.note,
-    actorName: row.created_by
-      ? (actorNames.get(row.created_by) ?? ACTOR_MISSING_LABEL)
-      : ACTOR_MISSING_LABEL,
+    actorName: row.is_system
+      ? ACTOR_SYSTEM_LABEL
+      : row.created_by
+        ? (actorNames.get(row.created_by) ?? ACTOR_MISSING_LABEL)
+        : ACTOR_MISSING_LABEL,
+    createdAt: row.created_at,
+  }));
+  const payments: AdminOrderPayment[] = parsedPayments.data.map((row) => ({
+    id: row.id,
+    reference: row.reference,
+    amount: row.amount,
+    paidAt: row.paid_at,
     createdAt: row.created_at,
   }));
   const row = parsedOrder.data;
+  const paymentSummary = summarizeOrderPayments(payments, row.total);
 
   return {
     ok: true,
@@ -394,6 +477,8 @@ export async function getAdminOrderDetail(
       note: row.note,
       items,
       events,
+      payments,
+      paymentSummary,
     },
   };
 }

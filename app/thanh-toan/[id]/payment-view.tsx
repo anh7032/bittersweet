@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
-import { encode } from "uqr";
 import checkout from "../../dat-hang/checkout.module.css";
 import { isWaitingAction, switchToCodAction } from "../actions";
 import styles from "./payment.module.css";
+import { encodeQr, QrImage } from "@/components/qr-image";
 import { formatVnd } from "@/lib/money";
 import { SHOP } from "@/lib/shop";
 
@@ -37,7 +37,11 @@ export function PaymentView({
   return (
     <div className={styles.layout}>
       <div className={styles.qrBox}>
-        <QrImage text={qrCode} />
+        <QrImage
+            text={qrCode}
+            label="Mã QR chuyển khoản cho đơn này"
+            className={styles.qr}
+          />
         <button
           type="button"
           className={styles.secondary}
@@ -197,29 +201,6 @@ function useOrderWatch(orderId: string) {
 
 export function formatClock(seconds: number): string {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
-}
-
-/** Viền trắng 4 ô là mức tối thiểu để app ngân hàng nhận ra mã. */
-const encodeQr = (text: string) => encode(text, { ecc: "M", border: 4 });
-
-function QrImage({ text }: { text: string }) {
-  const { data, size } = encodeQr(text);
-  const path = data
-    .flatMap((row, y) => row.map((dark, x) => (dark ? `M${x} ${y}h1v1h-1z` : "")))
-    .join("");
-
-  return (
-    <svg
-      viewBox={`0 0 ${size} ${size}`}
-      role="img"
-      aria-label="Mã QR chuyển khoản cho đơn này"
-      shapeRendering="crispEdges"
-      className={styles.qr}
-    >
-      <rect width={size} height={size} fill="#fff" />
-      <path d={path} fill="#000" />
-    </svg>
-  );
 }
 
 async function saveQr(text: string, content: string) {

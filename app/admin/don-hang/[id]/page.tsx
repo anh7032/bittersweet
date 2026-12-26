@@ -10,6 +10,7 @@ import {
   requireAdminOrRedirect,
 } from "@/lib/admin";
 import { getAdminOrderDetail } from "@/lib/admin-orders";
+import { INSPECTABLE_STATUSES, listInspections } from "@/lib/inspection-service";
 import { formatVnd } from "@/lib/money";
 import { DELIVERIES } from "@/lib/shipping";
 import {
@@ -60,6 +61,13 @@ export default async function AdminOrderDetailPage({
   }
 
   const { order } = result;
+  // Không đọc được phiếu kiểm thì đơn vẫn phải mở được.
+  const sheets = await listInspections(supabase, createServiceSupabaseClient, {
+    orderId: order.id,
+  }).catch((error: unknown) => {
+    console.error(error);
+    return [];
+  });
   const address = order.address?.trim()
     ? order.address
     : order.delivery === "tai_tiem"
@@ -162,6 +170,26 @@ export default async function AdminOrderDetailPage({
                     <p className={styles.itemMeta}>
                       {item.quantity} × {formatVnd(item.unitPrice)}
                     </p>
+                    {sheets
+                      .filter((sheet) => sheet.orderItemId === item.id)
+                      .map((sheet) => (
+                        <p key={sheet.id} className={styles.itemMeta}>
+                          <Link
+                            href={`/admin/phieu-kiem/${sheet.id}`}
+                            className={styles.textLink}
+                          >
+                            Phiếu kiểm {formatVietnamDateTime(sheet.createdAt)}
+                          </Link>
+                        </p>
+                      ))}
+                    {INSPECTABLE_STATUSES.includes(order.status) ? (
+                      <Link
+                        href={`/admin/phieu-kiem/moi?mon=${item.id}`}
+                        className={styles.textLink}
+                      >
+                        Lập phiếu kiểm
+                      </Link>
+                    ) : null}
                   </li>
                 ))}
               </ul>

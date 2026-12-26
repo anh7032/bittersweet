@@ -1,0 +1,75 @@
+.checks {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.check {
+  min-width: 0;
+  border: none;
+}
+
+.answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+}
+
+.answer {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--tap-min);
+  cursor: pointer;
+}
+
+.answer input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--action);
+}
+
+/* Tem dán hộp luôn là chữ đen nền trắng, kể cả khi máy đang ở nền tối. */
+.label {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  max-width: 28rem;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background-color: #fff;
+  color: #000;
+}
+
+.label strong {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.label p + p {
+  margin-top: 0.375rem;
+  font-size: 0.875rem;
+}
+
+.link {
+  overflow-wrap: anywhere;
+}
+
+.qr {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media print {
+  /* Chỉ in tem, bỏ hết phần còn lại của trang. */
+  body:has(.label) *:not(:has(.label), .label, .label *) {
+    display: none;
+  }
+
+  .label {
+    break-inside: avoid;
+    border-color: #000;
+  }
+}

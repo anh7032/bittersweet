@@ -37,6 +37,13 @@ export default function Home() {
             <Link href="/nhac-cu" className={styles.primaryAction}>
               Xem tất cả nhạc cụ
             </Link>
+            <Link
+              href="/nhac-cu-dau-tien"
+              prefetch={false}
+              className={styles.introLink}
+            >
+              Mới chơi, chưa biết chọn gì?
+            </Link>
           </div>
         </div>
 

@@ -16,6 +16,8 @@ export const SELF_SHOT_SOURCE = "Ảnh do tiệm tự chụp";
 export const SELF_SHOT_AUTHOR = "Bittersweet";
 export const SELF_SHOT_LICENSE = "Ảnh do tiệm tự chụp, Bittersweet sở hữu";
 
+export const MEDIA_VARIANT_NOT_FOUND_MESSAGE =
+  "Biến thể đã chọn không còn trong sản phẩm này. Tải lại trang rồi chọn lại.";
 export const MEDIA_EMPTY_MESSAGE =
   "Chưa chọn file. Hãy chọn ảnh JPEG, PNG, WebP hoặc âm thanh MP3.";
 export const MEDIA_TOO_LARGE_MESSAGE =
@@ -200,6 +202,7 @@ export type AdminMediaItem = {
   author: string;
   license: string;
   sortOrder: number;
+  variantId: string | null;
 };
 
 export type AdminMediaListResult =
@@ -211,6 +214,8 @@ export type MediaMoveDirection = "up" | "down";
 export type UploadMediaInput = {
   bytes: Uint8Array;
   metadata: MediaFormValues;
+  /** Trống là ảnh chung của sản phẩm. */
+  variantId?: string;
 };
 
 /** Tên file trên Storage do server tự sinh, không lấy tên người dùng gửi lên. */
@@ -289,6 +294,22 @@ export async function uploadAdminMedia(
   }
 
   const service = getServiceClient();
+  const variantId = input.variantId || null;
+  if (variantId) {
+    const { data: variant, error: variantError } = z.uuid().safeParse(variantId)
+      .success
+      ? await service
+          .from("variants")
+          .select("id")
+          .eq("id", variantId)
+          .eq("product_id", productId)
+          .maybeSingle()
+      : { data: null, error: null };
+    if (variantError || !variant) {
+      return { ok: false, error: MEDIA_VARIANT_NOT_FOUND_MESSAGE };
+    }
+  }
+
   const detected = fileCheck.detected;
   const path = mediaStoragePath(productId, detected.extension);
   const storage = service.storage.from(MEDIA_BUCKET);
@@ -327,7 +348,7 @@ export async function uploadAdminMedia(
     .from("media")
     .insert({
       product_id: productId,
-      variant_id: null,
+      variant_id: variantId,
       url: publicUrl,
       kind: detected.kind,
       alt: metadataCheck.data.alt,
@@ -366,7 +387,7 @@ export async function listAdminProductMedia(
   const service = getServiceClient();
   const { data, error } = await service
     .from("media")
-    .select("id, kind, url, alt, source_url, author, license, sort_order")
+    .select("id, kind, url, alt, source_url, author, license, sort_order, variant_id")
     .eq("product_id", idCheck.data)
     .order("sort_order", { ascending: true })
     .order("created_at", { ascending: true })
@@ -385,6 +406,7 @@ export async function listAdminProductMedia(
     author: row.author,
     license: row.license,
     sortOrder: row.sort_order,
+    variantId: row.variant_id,
   }));
 
   return { ok: true, items };

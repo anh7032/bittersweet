@@ -166,6 +166,7 @@ const SAFE_DB_ERROR_MARKERS = [
   "Lý do kiểm kho tối đa",
   "Cần ghi lý do kiểm kho",
   "Tồn kho vượt giới hạn",
+  "Món có số seri chỉ có đúng một cái",
   "Người thực hiện không có quyền quản trị",
 ] as const;
 

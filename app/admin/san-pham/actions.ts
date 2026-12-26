@@ -20,6 +20,12 @@ import {
   type VariantFormValues,
 } from "@/lib/admin-products";
 import {
+  createAdminUnit,
+  updateAdminUnit,
+  type UnitFormState,
+  type UnitFormValues,
+} from "@/lib/admin-units";
+import {
   createServerSupabaseClient,
   createServiceSupabaseClient,
 } from "@/lib/supabase/server";
@@ -273,6 +279,68 @@ export async function updateVariantAction(
   };
 }
 
+function readUnitValues(formData: FormData): UnitFormValues {
+  return {
+    serial: formText(formData, "serial"),
+    price: formText(formData, "price"),
+    weight: formText(formData, "weight"),
+    condition: formText(formData, "condition"),
+  };
+}
+
+export async function createUnitAction(
+  productId: string,
+  previousState: UnitFormState,
+  formData: FormData,
+): Promise<UnitFormState> {
+  const supabase = await createServerSupabaseClient();
+  const result = await createAdminUnit(supabase, createServiceSupabaseClient, {
+    productId,
+    ...readUnitValues(formData),
+  });
+  const resetKey = previousState.resetKey ?? 0;
+  if (!result.ok) {
+    return {
+      status: "error",
+      message: result.error,
+      fieldErrors: result.fieldErrors,
+      resetKey,
+    };
+  }
+
+  revalidatePath(`/admin/san-pham/${productId}`);
+  return {
+    status: "success",
+    message:
+      "Đã thêm món và nhập kho 1 cái. Tải ảnh thật của món ở mục ảnh phía trên.",
+    resetKey: resetKey + 1,
+  };
+}
+
+export async function updateUnitAction(
+  productId: string,
+  variantId: string,
+  _previousState: UnitFormState,
+  formData: FormData,
+): Promise<UnitFormState> {
+  const supabase = await createServerSupabaseClient();
+  const result = await updateAdminUnit(supabase, createServiceSupabaseClient, {
+    productId,
+    variantId,
+    ...readUnitValues(formData),
+  });
+  if (!result.ok) {
+    return {
+      status: "error",
+      message: result.error,
+      fieldErrors: result.fieldErrors,
+    };
+  }
+
+  revalidatePath(`/admin/san-pham/${productId}`);
+  return { status: "success", message: "Đã lưu thông tin món." };
+}
+
 export async function setVariantActiveAction(
   productId: string,
   variantId: string,
@@ -356,7 +424,7 @@ export async function uploadMediaAction(
     supabase,
     createServiceSupabaseClient,
     productId,
-    { bytes, metadata: values },
+    { bytes, metadata: values, variantId: formText(formData, "variantId") },
   );
 
   if (!result.ok) {

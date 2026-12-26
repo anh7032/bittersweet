@@ -9,6 +9,7 @@ import styles from "./product.module.css";
 import { AudioPlayer } from "@/components/audio-player";
 import { formatVnd } from "@/lib/money";
 import type { ProductDetail, ProductDetailMedia } from "@/lib/products";
+import { formatWeight, unitHref } from "@/lib/units";
 
 const LOW_STOCK = 5;
 
@@ -41,7 +42,13 @@ export function ProductView({
     ...media.filter((item) => item.variantId === selectedId),
     ...media.filter((item) => item.variantId === null),
   ];
-  const images = forSelected(product.images);
+  const unit = selected?.unit;
+  const ownImages = product.images.filter(
+    (image) => image.variantId === selectedId,
+  );
+  // Món có seri thì chỉ cho xem ảnh của đúng món đó, chưa chụp mới dùng ảnh chung.
+  const images =
+    unit && ownImages.length > 0 ? ownImages : forSelected(product.images);
   const sounds = forSelected(product.sounds);
   const details = [
     selected?.color && `Màu: ${selected.color}`,
@@ -54,6 +61,11 @@ export function ProductView({
     <div className={styles.layout}>
       <div className={styles.media}>
         <Gallery key={images[0]?.id ?? "trong"} images={images} />
+        {unit && ownImages.length === 0 && images.length > 0 ? (
+          <p className={styles.sample}>
+            Đây là ảnh chung của mẫu, tiệm chưa chụp riêng món này.
+          </p>
+        ) : null}
 
         {sounds.length > 0 ? (
           <section className={styles.sounds} aria-labelledby="nghe-thu">
@@ -94,7 +106,13 @@ export function ProductView({
           <p className={`price ${styles.price}`}>
             {formatVnd(selected?.price ?? product.price)}
           </p>
-          <p className={styles.stock}>{stockLabel(selected?.stock ?? 0)}</p>
+          <p className={styles.stock}>
+            {unit
+              ? selected.stock > 0
+                ? "Chỉ có đúng một món này"
+                : "Món này đã có người đặt"
+              : stockLabel(selected?.stock ?? 0)}
+          </p>
         </div>
 
         {variants.length > 1 ? (
@@ -122,6 +140,38 @@ export function ProductView({
         ) : null}
 
         {details ? <p className={styles.muted}>{details}</p> : null}
+
+        {unit ? (
+          <section className={styles.block} aria-labelledby="mon-nay">
+            <h2 id="mon-nay" className={styles.heading}>
+              Món bạn sẽ nhận
+            </h2>
+            <dl className={styles.specs}>
+              <div>
+                <dt>Số seri</dt>
+                <dd>{unit.serial}</dd>
+              </div>
+              {unit.weightGrams ? (
+                <div>
+                  <dt>Cân nặng</dt>
+                  <dd>{formatWeight(unit.weightGrams)}</dd>
+                </div>
+              ) : null}
+              <div>
+                <dt>Tình trạng</dt>
+                <dd className={styles.condition}>{unit.condition}</dd>
+              </div>
+            </dl>
+            {variants.length > 1 ? (
+              <Link
+                href={unitHref(product.slug, unit.serial)}
+                className={styles.back}
+              >
+                Mở trang riêng của món này
+              </Link>
+            ) : null}
+          </section>
+        ) : null}
 
         {selected ? <AddToCart key={selected.id} variant={selected} /> : null}
 

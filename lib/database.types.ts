@@ -265,6 +265,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"units": {
+                  Row: {
+                    "condition": string,"created_at": string,"serial": string,"variant_id": string,"weight_grams": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "condition": string,"created_at"?: string,"serial": string,"variant_id": string,"weight_grams"?: number | null
+                  }
+                  Update: {
+                    "condition"?: string,"created_at"?: string,"serial"?: string,"variant_id"?: string,"weight_grams"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "units_variant_id_fkey"
+      columns: ["variant_id"]
+isOneToOne: true
+      referencedRelation: "variants"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"variants": {
                   Row: {
                     "color": string | null,"created_at": string,"id": string,"is_active": boolean,"name": string,"price": number,"product_id": string,"reserved": number,"size": string | null,"sku": string,"stock": number
@@ -299,6 +319,9 @@ isOneToOne: false
                            },
 "create_order":
 { Args: { "p_idempotency_key": string,"p_items": Json,"p_payment_method": string }; Returns: Json
+                           },
+"create_unit":
+{ Args: { "p_actor_id": string,"p_condition": string,"p_price": number,"p_product_id": string,"p_serial": string,"p_weight_grams": number | null }; Returns: string
                            },
 "create_return_request":
 { Args: { "p_description": string,"p_items": Json,"p_order_id": string,"p_phone": string,"p_photo_paths": string[],"p_reason": Database["public"]['Enums']["return_reason"],"p_user_id": string | null }; Returns: Json
@@ -338,6 +361,9 @@ isOneToOne: false
                            },
 "switch_order_to_cod":
 { Args: { "p_order_id": string }; Returns: Json
+                           },
+"update_unit":
+{ Args: { "p_condition": string,"p_product_id": string,"p_serial": string,"p_variant_id": string,"p_weight_grams": number | null }; Returns: undefined
                            }
           }
           Enums: {

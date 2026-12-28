@@ -417,3 +417,346 @@ Ký hiệu: ⏱ ước lượng · 📅 hạn · ⛓ phụ thuộc · 🏷 nhãn
 - ✅ Số tiền khớp ở ngân hàng, payOS và database; không còn hàng mẫu; có Release `v1.0.0`.
 - ▶ `gh release view v1.0.0`
 - 🧠 Nếu tối nay web hỏng, làm gì trước.
+
+## M8 — Sân khấu · hạn 2027-04-11
+
+> Web có chất riêng: vào là muốn bấm, xem hàng là muốn cầm thử.
+
+### T80 — Trang chủ kể chuyện, có dây đàn bấm được
+- ⏱ 5 h · 📅 2027-03-26 · ⛓ T12, T53 · 🏷 P1 area:frontend type:feature
+- **Mục tiêu:** khách hiểu Bittersweet là gì trong 5 giây và nhớ được nó.
+- **Việc cần làm:** khối mở đầu có sáu dây rung và phát tiếng khi bấm, hai hợp âm Buồn và Vui; bảy gian nhạc cụ đổi hình theo lúc cuộn; phiếu kiểm mẫu; các bước sau khi đặt hàng; câu hỏi hay gặp; lời mời ghé tiệm.
+- 📁 `app/page.tsx`, `app/_home/`, `lib/pluck.ts`, `public/tach-nen/`
+- ✅ Không tự phát tiếng; tắt chuyển động thì vẫn đủ nội dung; không tràn ngang ở 375px; axe không báo lỗi ở nền sáng và tối.
+- ▶ `npm test`; Lighthouse mobile dưới 2,5 giây.
+- 🧠 Thuật toán Karplus–Strong tạo tiếng dây gảy thế nào.
+
+### T81 — Đầu trang, thẻ hàng và trang danh mục mới
+- ⏱ 3 h · 📅 2027-03-30 · ⛓ T80, T13 · 🏷 P1 area:frontend type:feature
+- **Mục tiêu:** đi từ trang chủ sang trang hàng vẫn thấy cùng một nơi.
+- **Việc cần làm:** đầu trang dính kèm vạch tiến độ cuộn; khối tên danh mục có nhạc cụ tách nền; thẻ hàng mới; trang thông tin dễ đọc hơn.
+- 📁 `components/site-header.tsx`, `components/page-band.tsx`, `app/nhac-cu/`
+- ✅ Bảy danh mục đều có hình riêng; đầu trang không che ô đang chọn khi dùng bàn phím.
+- ▶ Mở bảy trang danh mục ở 375px và 1280px.
+- 🧠 `position: sticky` khác `fixed` ở đâu.
+
+### T82 — Trang sản phẩm mới
+- ⏱ 4 h · 📅 2027-04-02 · ⛓ T81, T15 · 🏷 P1 area:frontend type:feature
+- **Mục tiêu:** đủ thông tin để quyết định mà không phải đi tìm.
+- **Việc cần làm:** hàng cùng loại ở cuối trang; mục trong hộp có gì; thanh giá và nút mua dính ở đáy màn hình điện thoại khi nút chính đã trôi qua.
+- 📁 `app/san-pham/[slug]/`
+- ✅ Thanh dính không che nội dung cuối trang và không hiện khi hết hàng.
+- ▶ `npx playwright test`
+- 🧠 IntersectionObserver nhẹ hơn nghe sự kiện cuộn vì sao.
+
+### T83 — Chuyển trang mượt và trạng thái đang tải
+- ⏱ 3 h · 📅 2027-04-07 · ⛓ T82 · 🏷 P2 area:frontend type:feature
+- **Mục tiêu:** bấm vào là thấy phản hồi ngay.
+- **Việc cần làm:** ảnh trong thẻ hàng chuyển thành ảnh trang sản phẩm bằng View Transitions; khung chờ cho danh mục, sản phẩm, tìm kiếm.
+- 📁 `app/**/loading.tsx`, `app/globals.css`
+- ✅ Trình duyệt không hỗ trợ vẫn chuyển trang bình thường; tắt chuyển động thì không có hiệu ứng; CLS dưới 0,1.
+- ▶ Giả mạng chậm trong Chrome rồi đi từ danh mục sang sản phẩm.
+- 🧠 Khung chờ khác vòng xoay ở đâu.
+
+### T84 — Ảnh khi chia sẻ link
+- ⏱ 2 h · 📅 2027-04-09 · ⛓ T80 · 🏷 P2 area:frontend type:feature
+- **Mục tiêu:** gửi link qua Zalo, Facebook là thấy ảnh đẹp và đúng món.
+- **Việc cần làm:** tạo ảnh 1200×630 cho trang chủ, danh mục và sản phẩm bằng `next/og`.
+- 📁 `app/opengraph-image.tsx`, `app/san-pham/[slug]/opengraph-image.tsx`
+- ✅ Tiếng Việt có dấu hiện đúng; giá trên ảnh khớp giá trên trang.
+- ▶ Mở thẳng địa chỉ ảnh và kiểm thẻ `og:image`.
+- 🧠 Vì sao Facebook hay giữ ảnh cũ.
+
+## M9 — Công cụ người chơi · hạn 2027-05-02
+
+> Người chưa định mua cũng có lý do quay lại web mỗi ngày.
+
+### T90 — Lên dây bằng micro
+- ⏱ 4 h · 📅 2027-04-14 · ⛓ T80 · 🏷 P1 area:frontend type:feature
+- **Mục tiêu:** lên được dây đàn chỉ bằng điện thoại.
+- **Việc cần làm:** đo cao độ từ micro ngay trên máy khách; chọn guitar, ukulele, violin, đàn tranh hoặc chế độ tự nhận nốt; kim báo lệch bao nhiêu và lời chỉ căng hay chùng; bấm nghe nốt mẫu.
+- 📁 `app/cong-cu/len-day/`, `lib/pitch.ts`
+- ✅ Sai dưới 3 cent với tiếng mẫu từ 65 đến 1.000 Hz; tiếng thu không rời khỏi máy; từ chối micro vẫn nghe được nốt mẫu.
+- ▶ `npm test`; thử với một cây đàn thật.
+- 🧠 Vì sao tìm cao độ khó hơn tìm tần số to nhất.
+
+### T91 — Máy đếm nhịp
+- ⏱ 2 h · 📅 2027-04-17 · ⛓ T80 · 🏷 P1 area:frontend type:feature
+- **Mục tiêu:** tập đúng nhịp mà không cần tải app.
+- **Việc cần làm:** 30–240 nhịp mỗi phút, chọn số chỉ nhịp, chia nhỏ phách, gõ để lấy nhịp; hẹn giờ tiếng bằng đồng hồ của Web Audio.
+- 📁 `app/cong-cu/dem-nhip/`, `lib/metronome.ts`
+- ✅ Lệch dưới 5 ms sau 5 phút; phách mạnh phân biệt bằng cả tiếng lẫn hình.
+- ▶ `npm test`
+- 🧠 Vì sao `setInterval` làm nhịp trôi.
+
+### T92 — Phòng thử âm
+- ⏱ 5 h · 📅 2027-04-22 · ⛓ T80 · 🏷 P2 area:frontend type:feature
+- **Mục tiêu:** chưa có nhạc cụ vẫn thử được cảm giác chơi.
+- **Việc cần làm:** phím đàn, bộ trống và dây đàn chơi bằng chạm, chuột hoặc bàn phím; tiếng tạo ngay trên máy; ghi lại và phát lại một đoạn ngắn; link sang nhóm hàng tương ứng.
+- 📁 `app/cong-cu/phong-thu-am/`
+- ✅ Bấm nhiều nốt cùng lúc được; chơi được bằng bàn phím; ghi rõ đây là tiếng máy tạo, không phải tiếng của món hàng.
+- ▶ Chơi một đoạn trên điện thoại thật.
+- 🧠 Độ trễ âm thanh đến từ đâu.
+
+### T93 — Tính cỡ nhạc cụ
+- ⏱ 3 h · 📅 2027-04-27 · ⛓ T53 · 🏷 P1 area:frontend type:feature
+- **Mục tiêu:** phụ huynh chọn đúng cỡ đàn cho con.
+- **Việc cần làm:** nhập chiều cao, tuổi, sải tay; ra cỡ violin, guitar, ukulele kèm lý do và cách đo; link sang hàng đúng cỡ.
+- 📁 `app/cong-cu/tinh-co/`, `lib/sizing.ts`
+- ✅ Mỗi ngưỡng có nguồn ghi trong code; số nằm giữa hai cỡ thì nêu cả hai.
+- ▶ `npm test`
+- 🧠 Vì sao không nên mua đàn to để dành.
+
+### T94 — Bảng hợp âm bấm nghe được
+- ⏱ 3 h · 📅 2027-04-30 · ⛓ T80 · 🏷 P2 area:frontend type:feature
+- **Mục tiêu:** tra một hợp âm và biết nó nghe ra sao.
+- **Việc cần làm:** thế bấm guitar và ukulele cho 12 nốt gốc, các loại trưởng, thứ, bảy; vẽ bằng SVG; bấm để nghe; có bản cho người thuận tay trái.
+- 📁 `app/cong-cu/hop-am/`, `lib/chords.ts`
+- ✅ Test tính lại từng thế bấm và ra đúng nốt của hợp âm.
+- ▶ `npm test`
+- 🧠 Hợp âm trưởng và thứ khác nhau ở nốt nào.
+
+## M10 — Chọn dễ hơn · hạn 2027-05-23
+
+> Khách phân vân tự thu hẹp còn một món mà không cần hỏi.
+
+### T100 — Tủ yêu thích, gửi link cho người thân
+- ⏱ 3 h · 📅 2027-05-05 · ⛓ T15 · 🏷 P1 area:frontend type:feature
+- **Mục tiêu:** để dành món thích và nhờ người khác mua.
+- **Việc cần làm:** nút lưu ở thẻ hàng và trang sản phẩm; lưu trên máy khách, không cần tài khoản; link chia sẻ chứa danh sách món.
+- 📁 `app/yeu-thich/`, `lib/wishlist.ts`
+- ✅ Tải lại trang vẫn còn; món đã ngừng bán không làm hỏng trang; link không chứa thông tin người gửi.
+- ▶ `npm test`
+- 🧠 Lưu trên máy khách đổi lấy điều gì.
+
+### T101 — So sánh thông số 2–3 món
+- ⏱ 3 h · 📅 2027-05-08 · ⛓ T15 · 🏷 P1 area:frontend type:feature
+- **Mục tiêu:** thấy ngay hai món khác nhau chỗ nào.
+- **Việc cần làm:** chọn món từ thẻ hàng; bảng thông số cạnh nhau, tô chỗ khác; danh sách nằm trên URL; món đầu dính khi vuốt ngang.
+- 📁 `app/so-sanh/`
+- ✅ Đọc được ở 375px; khác loại nhạc cụ vẫn so được giá và cỡ.
+- ▶ `npm test`
+- 🧠 Vì sao bảng cần thẻ `th` có `scope`.
+
+### T102 — Bộ khởi đầu theo nhạc cụ
+- ⏱ 4 h · 📅 2027-05-13 · ⛓ T41, T20 · 🏷 P1 area:backend type:feature
+- **Mục tiêu:** mua một lần là chơi được ngay.
+- **Việc cần làm:** chủ tiệm ghép món chính với phụ kiện; trang bộ nêu lý do có từng món; bỏ bớt được món đã có; thêm cả bộ vào giỏ.
+- 📁 `supabase/migrations/`, `app/bo-khoi-dau/`, `app/admin/bo-khoi-dau/`
+- ✅ Hết một món thì nói rõ là món nào; giá bộ do database tính.
+- ▶ `npm run test:db`
+- 🧠 Vì sao không tin giá do trình duyệt gửi.
+
+### T103 — Độ ồn và chỗ cần để đặt
+- ⏱ 2 h · 📅 2027-05-15 · ⛓ T41 · 🏷 P2 area:frontend type:feature
+- **Mục tiêu:** người ở căn hộ biết món nào hợp nhà mình.
+- **Việc cần làm:** thông số độ ồn ba mức và diện tích cần; lọc theo hai mục này; hình khung phòng đúng tỉ lệ.
+- 📁 `lib/specs.ts`, `app/tim-kiem/`
+- ✅ Món thiếu số liệu thì ghi chưa có, không đoán.
+- ▶ `npm test`
+- 🧠 Tăng 10 dB nghe to hơn bao nhiêu.
+
+### T104 — Báo khi có hàng lại
+- ⏱ 3 h · 📅 2027-05-19 · ⛓ T33, T44 · 🏷 P2 area:backend type:feature
+- **Mục tiêu:** khách không phải vào canh.
+- **Việc cần làm:** để lại email ở món hết hàng; nhập kho thì gửi một thư rồi xóa email.
+- 📁 `supabase/migrations/`, `lib/restock.ts`
+- ✅ Nhập kho hai lần không gửi hai thư; có giới hạn số lần đăng ký; ẩn khi chưa có khóa Resend.
+- ▶ `npm run test:db`
+- 🧠 Vì sao nên xóa email sau khi gửi.
+
+### T105 — Đã xem gần đây
+- ⏱ 1 h · 📅 2027-05-21 · ⛓ T100 · 🏷 P2 area:frontend type:feature
+- **Mục tiêu:** quay lại món vừa xem trong một lần bấm.
+- **Việc cần làm:** giữ 8 món gần nhất trên máy khách; hiện ở trang sản phẩm và giỏ trống; có nút xóa.
+- 📁 `components/recently-viewed.tsx`
+- ✅ Không gửi lịch sử xem lên server.
+- ▶ `npm test`
+- 🧠 localStorage và cookie khác nhau thế nào.
+
+## M11 — Góc nhạc cụ Việt · hạn 2027-06-06
+
+> Web có nội dung đáng đọc mà tiệm khác không có.
+
+### T110 — Khung bài viết
+- ⏱ 3 h · 📅 2027-05-26 · ⛓ T81 · 🏷 P1 area:frontend type:feature
+- **Mục tiêu:** đăng bài mới mà không phải sửa giao diện.
+- **Việc cần làm:** bài nằm trong repo; mục lục, thời gian đọc, nguồn ở cuối bài, hàng liên quan; dữ liệu Article cho Google.
+- 📁 `app/bai-viet/`, `content/`
+- ✅ Bài thiếu nguồn thì build báo lỗi.
+- ▶ `npm run check`
+- 🧠 Vì sao trang bài viết nên dựng sẵn.
+
+### T111 — Tám nhạc cụ Việt
+- ⏱ 5 h · 📅 2027-05-31 · ⛓ T110 · 🏷 P1 area:content type:docs
+- **Mục tiêu:** người chưa biết gì cũng muốn nghe thử đàn bầu.
+- **Việc cần làm:** đàn tranh, đàn bầu, đàn nguyệt, đàn tỳ bà, đàn nhị, sáo trúc, đàn đá, cồng chiêng: hình, cách chơi, tầm âm, nơi hay gặp, cách bảo quản.
+- 📁 `content/nhac-cu-viet/`
+- ✅ Mỗi bài có ít nhất hai nguồn; ảnh có giấy phép; bản thu chỉ dùng khi được phép.
+- ▶ Người chơi nhạc cụ đó đọc và góp ý.
+- 🧠 Phân biệt điều có nguồn với điều nghe kể.
+
+### T112 — Bài chọn và bảo quản
+- ⏱ 4 h · 📅 2027-06-03 · ⛓ T110 · 🏷 P2 area:content type:docs
+- **Mục tiêu:** trả lời câu hỏi trước khi khách phải nhắn tin.
+- **Việc cần làm:** sáu bài: guitar đầu tiên, piano cơ hay điện, trống trong căn hộ, violin cho trẻ, kèn sáo và vệ sinh, giữ đàn mùa nồm.
+- 📁 `content/huong-dan/`
+- ✅ Mỗi bài có câu trả lời ngắn ở đầu và link tới công cụ hoặc danh mục.
+- ▶ Đưa một người mới đọc rồi hỏi lại.
+- 🧠 Viết cho người đọc khác viết cho Google ở đâu.
+
+### T113 — Trang nghệ nhân
+- ⏱ 2 h · 📅 2027-06-05 · ⛓ T110, T51 · 🏷 P2 area:content type:feature
+- **Mục tiêu:** khách biết ai làm ra cây đàn mình mua.
+- **Việc cần làm:** mẫu trang nghệ nhân nối với từng món theo số seri; chỉ đăng khi người đó đồng ý.
+- 📁 `app/nghe-nhan/`
+- ✅ Chưa có nghệ nhân nào thì không hiện mục này trên web.
+- ▶ `npm test`
+- 🧠 Cần xin phép gì trước khi đăng về một người.
+
+## M12 — Dịch vụ tại tiệm · hạn 2027-07-04
+
+> Web kéo được khách tới tiệm và quay lại sau khi mua.
+
+### T120 — Đặt lịch chơi thử
+- ⏱ 4 h · 📅 2027-06-10 · ⛓ T26, T40 · 🏷 P1 area:backend type:feature
+- **Mục tiêu:** tới tiệm là món mình muốn đã sẵn sàng.
+- **Việc cần làm:** chọn món, ngày, khung giờ theo giờ mở cửa; tại tiệm hoặc gọi video; đổi và hủy bằng mã; danh sách hẹn trong quản trị.
+- 📁 `supabase/migrations/`, `app/dat-lich/`, `app/admin/lich-hen/`
+- ✅ Hai người không đặt trùng một khung giờ; không đặt được giờ nghỉ trưa.
+- ▶ `npm run test:db`
+- 🧠 Chặn trùng ở database thế nào.
+
+### T121 — Đặt lịch bảo dưỡng
+- ⏱ 3 h · 📅 2027-06-15 · ⛓ T120 · 🏷 P1 area:backend type:feature
+- **Mục tiêu:** khách biết trước giá và ngày lấy.
+- **Việc cần làm:** thay dây, căng mặt trống, lên dây piano, chỉnh kèn; nhận tại tiệm hoặc tới nhà; trạng thái từ nhận tới trả.
+- 📁 `app/bao-duong/`, `app/admin/lich-hen/`
+- ✅ Giá thay đổi thì khách phải đồng ý trước khi làm.
+- ▶ `npm run test:db`
+- 🧠 Vì sao dùng chung bảng lịch với chơi thử.
+
+### T122 — Hàng cũ phân hạng A, B, C
+- ⏱ 3 h · 📅 2027-06-19 · ⛓ T51 · 🏷 P1 area:backend type:feature
+- **Mục tiêu:** mua hàng cũ mà không lo bị giấu lỗi.
+- **Việc cần làm:** tiêu chí công khai cho từng hạng; ảnh từng vết xước bắt buộc với hạng B, C; trang riêng cho hàng cũ.
+- 📁 `app/hang-cu/`, `app/admin/san-pham/`
+- ✅ Không đăng được hàng cũ thiếu hạng hoặc thiếu ảnh vết xước.
+- ▶ `npm run test:db`
+- 🧠 Kiểm ở form và kiểm ở database khác nhau thế nào.
+
+### T123 — Thu cũ đổi mới
+- ⏱ 4 h · 📅 2027-06-26 · ⛓ T122, T42 · 🏷 P2 area:backend type:feature
+- **Mục tiêu:** biết giá dự kiến trước khi mang đàn tới.
+- **Việc cần làm:** gửi loại, hãng, tình trạng và ảnh; nhân viên trả khoảng giá; chốt giá sau khi xem tại tiệm.
+- 📁 `app/thu-cu/`, `app/admin/thu-cu/`
+- ✅ Ảnh nằm ở kho riêng, không có link công khai, tự xóa sau 30 ngày.
+- ▶ `npm run test:db`
+- 🧠 Link có hạn khác link công khai ở đâu.
+
+### T124 — Bảo hành điện tử theo số seri
+- ⏱ 3 h · 📅 2027-07-02 · ⛓ T51, T52 · 🏷 P1 area:backend type:feature
+- **Mục tiêu:** mất hóa đơn vẫn được bảo hành.
+- **Việc cần làm:** tạo bảo hành khi đơn hoàn tất; tra bằng số seri và số điện thoại; ghi lịch sử sửa.
+- 📁 `supabase/migrations/`, `app/bao-hanh/tra-cuu/`
+- ✅ Hàng mới 12 tháng, hàng cũ 3 tháng, tính đúng ở cuối tháng; giới hạn số lần tra.
+- ▶ `npm run test:db`
+- 🧠 Vì sao số seri một mình không đủ để tra.
+
+## M13 — Khách quay lại · hạn 2027-07-18
+
+> Người đã mua có lý do mua tiếp và giới thiệu bạn.
+
+### T130 — Đánh giá từ người đã mua
+- ⏱ 4 h · 📅 2027-07-07 · ⛓ T27, T42 · 🏷 P1 area:backend type:feature
+- **Mục tiêu:** lời khen chê đều đến từ người đã cầm món hàng.
+- **Việc cần làm:** chỉ đơn hoàn tất mới viết được, kèm ảnh; tiệm trả lời; nhân viên chỉ ẩn khi vi phạm và phải ghi lý do.
+- 📁 `supabase/migrations/`, `app/san-pham/[slug]/`
+- ✅ Đơn thử không viết được; điểm trung bình tính cả lời chê.
+- ▶ `npm run test:db`
+- 🧠 Vì sao không được xóa đánh giá xấu.
+
+### T131 — Mã giảm giá
+- ⏱ 4 h · 📅 2027-07-10 · ⛓ T22, T23 · 🏷 P1 area:payment type:feature
+- **Mục tiêu:** chạy được khuyến mãi mà không sai tiền.
+- **Việc cần làm:** giảm theo phần trăm hoặc số tiền, có hạn, đơn tối thiểu, số lượt; database tính và giữ lượt trong cùng giao dịch tạo đơn.
+- 📁 `supabase/migrations/`, `app/admin/ma-giam-gia/`
+- ✅ 20 người dùng lượt cuối cùng lúc thì chỉ một người được; hủy đơn thì trả lượt.
+- ▶ `npm run test:db`
+- 🧠 Vì sao kiểm mã lại lần nữa lúc tạo đơn.
+
+### T132 — Gói quà
+- ⏱ 2 h · 📅 2027-07-13 · ⛓ T23 · 🏷 P2 area:frontend type:feature
+- **Mục tiêu:** mua tặng mà người nhận không thấy giá.
+- **Việc cần làm:** lời nhắn, ngày giao mong muốn, giấu giá trên phiếu; hiện rõ khi nhân viên đóng gói.
+- 📁 `app/dat-hang/`, `app/admin/don-hang/`
+- ✅ Phiếu gói quà không có giá; ngày giao không chọn được quá khứ.
+- ▶ `npx playwright test`
+- 🧠 COD và quà tặng mâu thuẫn ở đâu.
+
+### T133 — Nhắc bảo dưỡng
+- ⏱ 3 h · 📅 2027-07-17 · ⛓ T33, T121 · 🏷 P2 area:backend type:feature
+- **Mục tiêu:** đàn được chăm đúng lúc.
+- **Việc cần làm:** khách tự bật; lịch theo loại nhạc cụ; mỗi thư có nút tắt; ẩn khi chưa có khóa Resend.
+- 📁 `supabase/migrations/`, `lib/reminders.ts`
+- ✅ Mặc định là tắt; bấm tắt có tác dụng ngay, không cần đăng nhập.
+- ▶ `npm run test:db`
+- 🧠 Thư nhắc và thư quảng cáo khác nhau thế nào.
+
+## M14 — Quản trị nâng cao · hạn 2027-08-08
+
+> Chủ tiệm nắm được việc kinh doanh và giao bớt việc cho người khác.
+
+### T140 — Tổng quan doanh thu
+- ⏱ 4 h · 📅 2027-07-22 · ⛓ T43 · 🏷 P1 area:backend type:feature
+- **Mục tiêu:** mỗi sáng nhìn một màn hình là biết tiệm ra sao.
+- **Việc cần làm:** doanh thu theo ngày, tuần, tháng; hàng bán chạy; hàng sắp hết; tách đơn thử và tiền hoàn.
+- 📁 `app/admin/tong-quan/`
+- ✅ Tổng khớp với cộng tay từ bảng đơn; ngày tính theo giờ Việt Nam; biểu đồ có bảng số đi kèm.
+- ▶ `npm run test:db`
+- 🧠 Doanh thu tính lúc đặt hay lúc giao xong.
+
+### T141 — Nhập sản phẩm từ file CSV
+- ⏱ 3 h · 📅 2027-07-26 · ⛓ T41 · 🏷 P1 area:backend type:feature
+- **Mục tiêu:** đưa hàng trăm món lên trong một buổi.
+- **Việc cần làm:** file mẫu; xem trước và báo lỗi theo từng dòng; ghi cả file hoặc không ghi gì; nhập lại thì cập nhật theo mã hàng.
+- 📁 `app/admin/san-pham/nhap/`, `lib/csv.ts`
+- ✅ File từ Excel tiếng Việt đọc đúng dấu; hàng nhập vào ở dạng nháp.
+- ▶ `npm run test:db`
+- 🧠 Vì sao không ghi từng dòng một.
+
+### T142 — Nhật ký thao tác
+- ⏱ 2 h · 📅 2027-07-28 · ⛓ T43, T44 · 🏷 P2 area:db type:feature
+- **Mục tiêu:** biết ai đã đổi giá, sửa kho, hủy đơn.
+- **Việc cần làm:** ghi người, lúc, trước và sau cho sản phẩm, giá, kho, đơn; trang xem có lọc.
+- 📁 `supabase/migrations/`, `app/admin/nhat-ky/`
+- ✅ Không ai sửa hay xóa được nhật ký từ web; không ghi thông tin cá nhân của khách.
+- ▶ `npm run test:db`
+- 🧠 Ghi bằng trigger lợi hơn ghi ở code chỗ nào.
+
+### T143 — Nhiều nhân viên, quyền theo việc
+- ⏱ 3 h · 📅 2027-07-31 · ⛓ T142 · 🏷 P1 area:backend type:feature
+- **Mục tiêu:** giao việc mà không giao hết chìa khóa.
+- **Việc cần làm:** mời nhân viên bằng email; quyền bán hàng, kho, nội dung; thu quyền có tác dụng ngay.
+- 📁 `supabase/migrations/`, `app/admin/nhan-vien/`
+- ✅ Test từng quyền gọi thẳng API ngoài phạm vi đều bị chặn; luôn còn ít nhất một chủ tiệm.
+- ▶ `npm run test:db`
+- 🧠 Ẩn nút khác chặn quyền ở đâu.
+
+### T144 — Bản tiếng Anh
+- ⏱ 4 h · 📅 2027-08-04 · ⛓ T111 · 🏷 P2 area:frontend type:feature
+- **Mục tiêu:** khách nước ngoài tìm được nhạc cụ Việt.
+- **Việc cần làm:** tiếng Anh cho trang chủ, danh mục, sản phẩm, đặt hàng và góc nhạc cụ Việt; địa chỉ `/en`; thẻ hreflang.
+- 📁 `app/en/`, `lib/i18n.ts`
+- ✅ Không trang nào trộn hai thứ tiếng; thiếu bản dịch thì build báo lỗi.
+- ▶ `npm run check`
+- 🧠 hreflang giúp Google điều gì.
+
+### T145 — Cài web như một app
+- ⏱ 2 h · 📅 2027-08-07 · ⛓ T90, T91 · 🏷 P2 area:infra type:feature
+- **Mục tiêu:** mở bộ công cụ ngay cả khi mất mạng.
+- **Việc cần làm:** manifest, biểu tượng; lưu sẵn lên dây, đếm nhịp và hợp âm; trang báo mất mạng.
+- 📁 `app/manifest.ts`, `public/sw.js`
+- ✅ Giỏ, giá và đơn hàng không bao giờ đọc từ bản lưu cũ; ra bản mới thì tự cập nhật.
+- ▶ Bật chế độ máy bay rồi mở công cụ.
+- 🧠 Vì sao không lưu trang giá vào bộ nhớ đệm.

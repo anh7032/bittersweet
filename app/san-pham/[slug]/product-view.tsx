@@ -9,6 +9,7 @@ import styles from "./product.module.css";
 import { AudioPlayer } from "@/components/audio-player";
 import { formatVnd } from "@/lib/money";
 import type { ProductDetail, ProductDetailMedia } from "@/lib/products";
+import { DEMO_ORDERS } from "@/lib/shop";
 import { formatWeight, unitHref } from "@/lib/units";
 
 const LOW_STOCK = 5;
@@ -99,6 +100,9 @@ export function ProductView({
           <p className={styles.sample}>
             <strong>Hàng mẫu.</strong> Ảnh, giá và số lượng chỉ để chạy thử web,
             tiệm chưa bán món này.
+            {DEMO_ORDERS
+              ? " Bạn đặt thử được, tiệm không giao hàng và không thu tiền."
+              : null}
           </p>
         ) : null}
 

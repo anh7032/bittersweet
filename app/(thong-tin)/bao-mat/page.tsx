@@ -32,7 +32,8 @@ export default function BaoMatPage() {
         </ul>
         <p>
           Các thông tin này không được ghi vào nhật ký hệ thống (log). Trong giai đoạn
-          chạy thử, vui lòng không nhập dữ liệu cá nhân thật khi không cần thiết.
+          chạy thử, vui lòng không nhập dữ liệu cá nhân thật khi không cần thiết. Họ tên,
+          số điện thoại, địa chỉ trong đơn đặt thử hàng mẫu tự xóa sau 7 ngày.
         </p>
       </section>
 

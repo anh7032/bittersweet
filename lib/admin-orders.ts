@@ -81,6 +81,7 @@ const adminOrderListRowSchema = z.object({
   recipient_name: z.string().nullable(),
   recipient_phone: z.string().nullable(),
   delivery: deliverySchema.nullable(),
+  is_demo: z.boolean(),
 });
 
 export type AdminOrderListItem = {
@@ -93,6 +94,7 @@ export type AdminOrderListItem = {
   recipientName: string | null;
   recipientPhone: string | null;
   delivery: Delivery | null;
+  isDemo: boolean;
 };
 
 export type AdminOrderListResult =
@@ -125,7 +127,7 @@ export async function listAdminOrders(
   let builder = service
     .from("orders")
     .select(
-      "id, code, created_at, payment_method, status, total, recipient_name, recipient_phone, delivery",
+      "id, code, created_at, payment_method, status, total, recipient_name, recipient_phone, delivery, is_demo",
       { count: "exact" },
     );
 
@@ -171,6 +173,7 @@ export async function listAdminOrders(
     recipientName: row.recipient_name,
     recipientPhone: row.recipient_phone,
     delivery: row.delivery,
+    isDemo: row.is_demo,
   }));
 
   return {
@@ -194,6 +197,7 @@ const orderDetailRowSchema = z.object({
   recipient_name: z.string().nullable(),
   recipient_phone: z.string().nullable(),
   delivery: deliverySchema.nullable(),
+  is_demo: z.boolean(),
   address: z.string().nullable(),
   note: z.string().nullable(),
 });
@@ -300,6 +304,7 @@ export type AdminOrderDetail = {
   recipientName: string | null;
   recipientPhone: string | null;
   delivery: Delivery | null;
+  isDemo: boolean;
   address: string | null;
   note: string | null;
   items: AdminOrderItem[];
@@ -353,7 +358,7 @@ export async function getAdminOrderDetail(
     service
       .from("orders")
       .select(
-        "id, code, created_at, payment_method, status, total, shipping_fee, recipient_name, recipient_phone, delivery, address, note",
+        "id, code, created_at, payment_method, status, total, shipping_fee, recipient_name, recipient_phone, delivery, address, note, is_demo",
       )
       .eq("id", orderId)
       .maybeSingle(),
@@ -473,6 +478,7 @@ export async function getAdminOrderDetail(
       recipientName: row.recipient_name,
       recipientPhone: row.recipient_phone,
       delivery: row.delivery,
+      isDemo: row.is_demo,
       address: row.address,
       note: row.note,
       items,

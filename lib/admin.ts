@@ -53,6 +53,7 @@ export const pendingOrderSchema = z.object({
     "can_xu_ly",
   ]),
   total: z.number().int().min(0),
+  is_demo: z.boolean(),
 });
 
 export type PendingOrder = z.infer<typeof pendingOrderSchema>;
@@ -148,7 +149,7 @@ export async function loadPendingOrders(
   const service = getServiceClient();
   const { data, error } = await service
     .from("orders")
-    .select("id, code, created_at, payment_method, status, total")
+    .select("id, code, created_at, payment_method, status, total, is_demo")
     .in("status", [...PENDING_ORDER_STATUSES])
     // can_xu_ly đứng cuối enum nên xếp giảm dần để đơn gấp không bị cắt khỏi 100 dòng.
     .order("status", { ascending: false })

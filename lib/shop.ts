@@ -12,6 +12,12 @@ export const SHOP = {
   deliveryDays: { hcm: "1–2", other: "3–5" },
 } as const;
 
+/**
+ * Dùng thử: khách lạ đặt được hàng mẫu, đơn được ghi rõ là đơn thử và tự xóa sau 7 ngày.
+ * Bán thật thì đổi thành false. Số ngày nằm trong hàm delete_demo_orders ở database.
+ */
+export const DEMO_ORDERS: boolean = true;
+
 // Phí giao dự kiến (đồng), chủ tiệm duyệt ngày 24/12/2026. Hàng cồng kềnh báo giá riêng.
 export const SHIPPING_FEES = [
   { id: "nho", size: "Nhỏ", examples: "Phụ kiện, sáo, harmonica", hcm: 25_000, other: 35_000 },

@@ -141,14 +141,14 @@ isOneToOne: false
                   ]
                 },"orders": {
                   Row: {
-                    "user_id": string | null,"recipient_name": string | null,"recipient_phone": string | null,"delivery": string | null,"address": string | null,"note": string | null,"shipping_fee": number,"code": string,"created_at": string,"expires_at": string | null,"id": string,"idempotency_key": string,"payment_method": Database["public"]['Enums']["payment_method"],"status": Database["public"]['Enums']["order_status"],"total": number,"payment_code": number,"payment_link_id": string | null,"checkout_url": string | null,"recipient_email": string | null,"confirmation_sent_at": string | null,"qr_code": string | null
+                    "user_id": string | null,"recipient_name": string | null,"recipient_phone": string | null,"delivery": string | null,"address": string | null,"note": string | null,"shipping_fee": number,"is_demo": boolean,"code": string,"created_at": string,"expires_at": string | null,"id": string,"idempotency_key": string,"payment_method": Database["public"]['Enums']["payment_method"],"status": Database["public"]['Enums']["order_status"],"total": number,"payment_code": number,"payment_link_id": string | null,"checkout_url": string | null,"recipient_email": string | null,"confirmation_sent_at": string | null,"qr_code": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "user_id"?: string | null,"recipient_name"?: string | null,"recipient_phone"?: string | null,"delivery"?: string | null,"address"?: string | null,"note"?: string | null,"shipping_fee"?: number,"code": string,"created_at"?: string,"expires_at"?: string | null,"id"?: string,"idempotency_key": string,"payment_method": Database["public"]['Enums']["payment_method"],"status": Database["public"]['Enums']["order_status"],"total": number,"payment_code"?: number,"payment_link_id"?: string | null,"checkout_url"?: string | null,"recipient_email"?: string | null,"confirmation_sent_at"?: string | null,"qr_code"?: string | null
+                    "user_id"?: string | null,"recipient_name"?: string | null,"recipient_phone"?: string | null,"delivery"?: string | null,"address"?: string | null,"note"?: string | null,"shipping_fee"?: number,"is_demo"?: boolean,"code": string,"created_at"?: string,"expires_at"?: string | null,"id"?: string,"idempotency_key": string,"payment_method": Database["public"]['Enums']["payment_method"],"status": Database["public"]['Enums']["order_status"],"total": number,"payment_code"?: number,"payment_link_id"?: string | null,"checkout_url"?: string | null,"recipient_email"?: string | null,"confirmation_sent_at"?: string | null,"qr_code"?: string | null
                   }
                   Update: {
-                    "user_id"?: string | null,"recipient_name"?: string | null,"recipient_phone"?: string | null,"delivery"?: string | null,"address"?: string | null,"note"?: string | null,"shipping_fee"?: number,"code"?: string,"created_at"?: string,"expires_at"?: string | null,"id"?: string,"idempotency_key"?: string,"payment_method"?: Database["public"]['Enums']["payment_method"],"status"?: Database["public"]['Enums']["order_status"],"total"?: number,"payment_code"?: number,"payment_link_id"?: string | null,"checkout_url"?: string | null,"recipient_email"?: string | null,"confirmation_sent_at"?: string | null,"qr_code"?: string | null
+                    "user_id"?: string | null,"recipient_name"?: string | null,"recipient_phone"?: string | null,"delivery"?: string | null,"address"?: string | null,"note"?: string | null,"shipping_fee"?: number,"is_demo"?: boolean,"code"?: string,"created_at"?: string,"expires_at"?: string | null,"id"?: string,"idempotency_key"?: string,"payment_method"?: Database["public"]['Enums']["payment_method"],"status"?: Database["public"]['Enums']["order_status"],"total"?: number,"payment_code"?: number,"payment_link_id"?: string | null,"checkout_url"?: string | null,"recipient_email"?: string | null,"confirmation_sent_at"?: string | null,"qr_code"?: string | null
                   }
                   Relationships: [
 
@@ -345,6 +345,9 @@ isOneToOne: false
                            },
 "create_return_request":
 { Args: { "p_description": string,"p_items": Json,"p_order_id": string,"p_phone": string,"p_photo_paths": string[],"p_reason": Database["public"]['Enums']["return_reason"],"p_user_id": string | null }; Returns: Json
+                           },
+"delete_demo_orders":
+{ Args: { "p_limit"?: number }; Returns: number
                            },
 "expire_orders":
 { Args: { "p_limit"?: number }; Returns: Json

@@ -5,6 +5,9 @@ const PHONE_MESSAGE =
   "Nhập số điện thoại Việt Nam, ví dụ 0901\u00a0234\u00a0567.";
 
 /** Đưa số Việt Nam về dạng 0xxxxxxxxx: bỏ dấu cách, chấm, gạch và đổi +84 thành 0. */
+export const MIXED_CART_MESSAGE =
+  "Giỏ có cả hàng mẫu và hàng bán thật. Bạn bỏ bớt một loại rồi đặt riêng nhé.";
+
 export function normalizePhone(value: string): string {
   return value.replace(/[\s.()-]/g, "").replace(/^(?:\+84|84(?=\d{9}$))/, "0");
 }

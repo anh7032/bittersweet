@@ -96,14 +96,15 @@ export type PlaceOrderInput = CreateOrderInput & {
 
 export type PlaceOrderResult =
   | { ok: true; id: string; paymentMethod: OrderResult["payment_method"] }
-  | { ok: false; reason: "stock" | "total" | "sample" | "unknown" };
+  | { ok: false; reason: "stock" | "total" | "sample" | "mixed" | "unknown" };
 
-const REASONS: Record<string, "stock" | "total" | "sample"> = {
+const REASONS: Record<string, "stock" | "total" | "sample" | "mixed"> = {
   "Không đủ tồn kho": "stock",
   "Không tìm thấy biến thể": "stock",
   "Sản phẩm không còn bán": "stock",
   "Tổng tiền đã đổi": "total",
   "Hàng mẫu chưa bán": "sample",
+  "Hàng mẫu phải đặt riêng": "mixed",
 };
 
 export async function placeOrder(
@@ -186,7 +187,7 @@ export async function loadOrderSummary(id: string) {
   const { data, error } = await createServiceClient()
     .from("orders")
     .select(
-      "code, status, payment_method, delivery, shipping_fee, total, created_at, order_items(id, product_name, variant_name, quantity, line_total)",
+      "code, status, payment_method, delivery, shipping_fee, total, is_demo, created_at, order_items(id, product_name, variant_name, quantity, line_total)",
     )
     .eq("id", id)
     .maybeSingle();

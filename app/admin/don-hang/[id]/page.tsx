@@ -91,6 +91,7 @@ export default async function AdminOrderDetailPage({
         <p className={adminStyles.pageDesc}>
           Đặt lúc {formatVietnamDateTime(order.createdAt)} · Thanh toán{" "}
           {PAYMENT_METHOD_LABELS[order.paymentMethod]}
+          {order.isDemo ? " · Đơn thử, tự xóa sau 7 ngày" : null}
         </p>
       </header>
 

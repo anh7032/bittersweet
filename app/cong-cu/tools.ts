@@ -7,4 +7,9 @@ export const TOOLS: readonly Tool[] = [
     name: "Lên dây",
     blurb: "Gảy một dây, web nghe bằng micro và chỉ căng thêm hay nới ra.",
   },
+  {
+    slug: "dem-nhip",
+    name: "Đếm nhịp",
+    blurb: "Từ 30 đến 240 nhịp mỗi phút, gõ tay để lấy đúng tốc độ bài hát.",
+  },
 ];

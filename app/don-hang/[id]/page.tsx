@@ -47,6 +47,12 @@ export default async function OrderPage({ params }: PageProps<"/don-hang/[id]">)
           <p>
             Trạng thái: <strong>{ORDER_STATUS_LABELS[order.status]}</strong>
           </p>
+          {order.is_demo ? (
+            <p>
+              <strong>Đây là đơn thử.</strong> Tiệm không giao hàng và không thu
+              tiền. Thông tin người nhận tự xóa sau 7 ngày.
+            </p>
+          ) : null}
           {paymentNote ? <p>{paymentNote}</p> : null}
           <p className={styles.muted}>
             Đặt lúc {formatVietnamDateTime(order.created_at)}
@@ -54,7 +60,7 @@ export default async function OrderPage({ params }: PageProps<"/don-hang/[id]">)
               ? `. ${DELIVERIES[order.delivery as Delivery]}`
               : null}
           </p>
-          {pickup ? (
+          {pickup && !order.is_demo ? (
             <p>
               Tới nhận tại {SHOP.address}. Mở cửa {SHOP.hours}.
             </p>
@@ -67,8 +73,14 @@ export default async function OrderPage({ params }: PageProps<"/don-hang/[id]">)
             </p>
           ) : null}
           <p>
-            Lưu lại mã đơn để <Link href="/tra-cuu">tra cứu</Link> sau này. Cần
-            đổi thông tin hay hủy đơn, bạn gọi <a href={SHOP.phoneHref}>{SHOP.phone}</a>.
+            Lưu lại mã đơn để <Link href="/tra-cuu">tra cứu</Link> sau này.
+            {order.is_demo ? null : (
+              <>
+                {" "}
+                Cần đổi thông tin hay hủy đơn, bạn gọi{" "}
+                <a href={SHOP.phoneHref}>{SHOP.phone}</a>.
+              </>
+            )}
           </p>
           <p>
             {waiting ? (
@@ -116,7 +128,7 @@ export default async function OrderPage({ params }: PageProps<"/don-hang/[id]">)
               <dd className="price">{formatVnd(order.total)}</dd>
             </div>
           </dl>
-          {order.payment_method === "cod" ? (
+          {order.payment_method === "cod" && !order.is_demo ? (
             <p className={styles.muted}>
               {pickup
                 ? "Trả tiền khi tới tiệm nhận hàng."

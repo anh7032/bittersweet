@@ -11,6 +11,7 @@ import {
 import { priceCart } from "@/lib/cart";
 import {
   checkoutSchema,
+  MIXED_CART_MESSAGE,
   type CheckoutField,
   type CheckoutState,
 } from "@/lib/checkout";
@@ -19,7 +20,7 @@ import { queueOrderConfirmation } from "@/lib/email";
 import { placeOrder } from "@/lib/orders";
 import { isPayosConfigured } from "@/lib/payos";
 import { shippingFee } from "@/lib/shipping";
-import { SHOP } from "@/lib/shop";
+import { DEMO_ORDERS, SHOP } from "@/lib/shop";
 import {
   createServerSupabaseClient,
   createServiceSupabaseClient,
@@ -106,14 +107,26 @@ export async function placeOrderAction(
     };
   }
 
+  const account = await getCurrentAccount(await createServerSupabaseClient());
+  const isStaff = account !== null && account.role !== "khach";
+  const isGuestTrial = !isStaff && variants.some((variant) => variant.isSample);
+  if (isGuestTrial && input.paymentMethod !== "cod") {
+    return { status: "error", message: "Đơn thử không nhận chuyển khoản." };
+  }
+
   // Chặn đặt đơn ảo hàng loạt để giữ hết hàng trong kho.
   const allowed = await allowAttempts(createServiceSupabaseClient(), [
-    {
-      action: "order",
-      kind: "phone",
-      value: input.phone,
-      ...AUTH_RATE_LIMITS.orderPhone,
-    },
+    // Người dùng thử hay gõ cùng một số giả, nên đơn thử chỉ tính theo IP.
+    ...(isGuestTrial
+      ? []
+      : [
+          {
+            action: "order",
+            kind: "phone",
+            value: input.phone,
+            ...AUTH_RATE_LIMITS.orderPhone,
+          } as const,
+        ]),
     {
       action: "order",
       kind: "ip",
@@ -123,8 +136,6 @@ export async function placeOrderAction(
   ]);
   if (!allowed) return { status: "error", message: RATE_LIMIT_MESSAGE };
 
-  const account = await getCurrentAccount(await createServerSupabaseClient());
-
   const result = await placeOrder({
     idempotencyKey: input.idempotencyKey,
     paymentMethod: input.paymentMethod,
@@ -132,14 +143,15 @@ export async function placeOrderAction(
     recipient: {
       name: input.name,
       phone: input.phone,
-      email: input.email || null,
+      // Đơn thử của khách lạ không gửi email, để không ai mượn web gửi thư cho người khác.
+      email: isGuestTrial ? null : input.email || null,
       delivery: input.delivery,
       address: input.delivery === "tai_tiem" ? null : input.address,
       note: input.note || null,
     },
     shippingFee: fee,
     expectedTotal: input.expectedTotal,
-    allowSample: account !== null && account.role !== "khach",
+    allowSample: DEMO_ORDERS || isStaff,
     userId: account?.id,
   });
 
@@ -158,6 +170,8 @@ export async function placeOrderAction(
         status: "error",
         message: "Giỏ đang có hàng mẫu, tiệm chưa bán món này.",
       };
+    case "mixed":
+      return { status: "error", message: MIXED_CART_MESSAGE };
     default:
       return { status: "error", message: FAILED_MESSAGE };
   }

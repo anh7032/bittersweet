@@ -105,11 +105,13 @@ describe("form đặt hàng", () => {
     canOrderSamples = false,
     canTransfer = false,
     canEmail = false,
+    isStaff = false,
   ) =>
     renderToStaticMarkup(
       <CheckoutForm
         items={[{ variantId: "a", quantity: 2, seenPrice: 250_000 }]}
         variants={[{ ...variant, ...patch }]}
+        isStaff={isStaff}
         canOrderSamples={canOrderSamples}
         canTransfer={canTransfer}
         canEmail={canEmail}
@@ -145,5 +147,21 @@ describe("form đặt hàng", () => {
     expect(disabled(render({ shipSize: "cong_kenh" }))).toBe(true);
     expect(disabled(render({ isSample: true }))).toBe(true);
     expect(disabled(render({ isSample: true }, true))).toBe(false);
+  });
+
+  it("khách đặt thử thấy rõ là đơn thử, không có chuyển khoản hay email", () => {
+    const html = render({ isSample: true }, true, true, true);
+    expect(html).toContain("Đây là đơn thử.");
+    expect(html).toContain("Đặt thử");
+    expect(html).not.toContain("Trả tiền mặt");
+    expect(html).not.toContain("Chuyển khoản bằng mã QR");
+    expect(html).not.toContain('name="email"');
+    expect(render({}, true)).not.toContain("đơn thử");
+  });
+
+  it("người của tiệm vẫn thử được chuyển khoản với hàng mẫu", () => {
+    expect(render({ isSample: true }, true, true, false, true)).toContain(
+      "Chuyển khoản bằng mã QR",
+    );
   });
 });

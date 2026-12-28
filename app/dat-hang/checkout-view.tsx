@@ -14,7 +14,11 @@ import { loadCartVariantsAction } from "../gio-hang/actions";
 import { placeOrderAction } from "./actions";
 import styles from "./checkout.module.css";
 import { priceCart, type CartItem, type CartVariant } from "@/lib/cart";
-import type { CheckoutField, CheckoutState } from "@/lib/checkout";
+import {
+  MIXED_CART_MESSAGE,
+  type CheckoutField,
+  type CheckoutState,
+} from "@/lib/checkout";
 import { formatVnd } from "@/lib/money";
 import { DELIVERIES, shippingFee, type Delivery } from "@/lib/shipping";
 import { SHOP } from "@/lib/shop";
@@ -29,6 +33,7 @@ type Defaults = {
 };
 
 type CheckoutViewProps = {
+  isStaff: boolean;
   canOrderSamples: boolean;
   /** Đã có khóa payOS thì khách mới chọn được chuyển khoản. */
   canTransfer: boolean;
@@ -38,6 +43,7 @@ type CheckoutViewProps = {
 };
 
 export function CheckoutView({
+  isStaff,
   canOrderSamples,
   canTransfer,
   canEmail,
@@ -131,6 +137,7 @@ export function CheckoutView({
     <CheckoutForm
       items={items}
       variants={variants}
+      isStaff={isStaff}
       canOrderSamples={canOrderSamples}
       canTransfer={canTransfer}
       canEmail={canEmail}
@@ -149,6 +156,7 @@ export function CheckoutView({
 type CheckoutFormProps = {
   items: CartItem[];
   variants: CartVariant[];
+  isStaff: boolean;
   canOrderSamples: boolean;
   canTransfer: boolean;
   canEmail: boolean;
@@ -161,6 +169,7 @@ type CheckoutFormProps = {
 export function CheckoutForm({
   items,
   variants,
+  isStaff,
   canOrderSamples,
   canTransfer,
   canEmail,
@@ -175,6 +184,8 @@ export function CheckoutForm({
   const { lines, total: subtotal } = priceCart(items, variants);
   const blocked = lines.some((line) => line.problem);
   const hasSample = lines.some((line) => line.variant?.isSample);
+  const mixed = hasSample && lines.some((line) => line.variant?.isSample === false);
+  const isGuestTrial = hasSample && canOrderSamples && !isStaff;
   const fee = shippingFee(
     lines.flatMap((line) => line.variant?.shipSize ?? []),
     delivery,
@@ -183,7 +194,7 @@ export function CheckoutForm({
   const total = subtotal + (fee ?? 0);
   const errors = state.status === "error" ? (state.fieldErrors ?? {}) : {};
   const canSubmit =
-    !blocked && fee !== null && (!hasSample || canOrderSamples);
+    !blocked && fee !== null && !mixed && (!hasSample || canOrderSamples);
 
   // Báo lỗi xong thì đưa con trỏ tới ô sai đầu tiên.
   useEffect(() => {
@@ -222,6 +233,15 @@ export function CheckoutForm({
             {state.message}
           </p>
         ) : null}
+        {isGuestTrial ? (
+          <div className={styles.notice}>
+            <p>
+              <strong>Đây là đơn thử.</strong> Tiệm không giao hàng và không thu
+              tiền. Bạn điền thông tin giả cũng được, ví dụ số 0900 000 000.
+            </p>
+            <p>Thông tin bạn nhập tự xóa sau 7 ngày.</p>
+          </div>
+        ) : null}
 
         <fieldset className={styles.group}>
           <legend className={styles.heading}>Cách nhận hàng</legend>
@@ -258,7 +278,7 @@ export function CheckoutForm({
             <input type="tel" autoComplete="tel" maxLength={20} defaultValue={defaults?.phone} {...field("phone")} />
             <FieldError name="phone" message={errors.phone} />
           </div>
-          {canEmail ? (
+          {canEmail && !isGuestTrial ? (
             <div className={styles.field}>
               <label htmlFor="email">Email nhận xác nhận đơn (không bắt buộc)</label>
               <input type="email" autoComplete="email" maxLength={254} defaultValue={defaults?.email} {...field("email")} />
@@ -284,7 +304,7 @@ export function CheckoutForm({
           </div>
         </div>
 
-        {canTransfer ? (
+        {canTransfer && !isGuestTrial ? (
           <fieldset className={styles.group}>
             <legend className={styles.heading}>Cách trả tiền</legend>
             <label className={styles.choice}>
@@ -347,13 +367,15 @@ export function CheckoutForm({
             <dd className="price">{formatVnd(total)}</dd>
           </div>
         </dl>
-        <p className={styles.muted}>
-          {transfer
-            ? "Bấm đặt hàng xong, web hiện mã QR. Tiệm giữ hàng cho bạn trong 15 phút."
-            : delivery === "tai_tiem"
-              ? "Trả tiền khi tới tiệm nhận hàng."
-              : "Trả tiền mặt khi nhận hàng."}
-        </p>
+        {isGuestTrial ? null : (
+          <p className={styles.muted}>
+            {transfer
+              ? "Bấm đặt hàng xong, web hiện mã QR. Tiệm giữ hàng cho bạn trong 15 phút."
+              : delivery === "tai_tiem"
+                ? "Trả tiền khi tới tiệm nhận hàng."
+                : "Trả tiền mặt khi nhận hàng."}
+          </p>
+        )}
 
         <input type="hidden" name="expectedTotal" value={total} />
         <input
@@ -377,9 +399,11 @@ export function CheckoutForm({
         ) : null}
         {hasSample ? (
           <p className={styles.warning}>
-            {canOrderSamples
-              ? "Giỏ có hàng mẫu. Bạn là người của tiệm nên đặt thử được."
-              : "Giỏ có hàng mẫu để chạy thử web, tiệm chưa bán món này."}
+            {mixed
+              ? MIXED_CART_MESSAGE
+              : canOrderSamples
+                ? "Đơn thử: tiệm không giao hàng, không thu tiền."
+                : "Giỏ có hàng mẫu để chạy thử web, tiệm chưa bán món này."}
           </p>
         ) : null}
 
@@ -388,7 +412,7 @@ export function CheckoutForm({
           className={styles.primaryAction}
           disabled={pending || !canSubmit}
         >
-          {pending ? "Đang đặt…" : "Đặt hàng"}
+          {pending ? "Đang đặt…" : isGuestTrial ? "Đặt thử" : "Đặt hàng"}
         </button>
       </section>
     </form>

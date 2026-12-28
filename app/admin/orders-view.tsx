@@ -96,6 +96,7 @@ export function AdminOrdersView({ initialResult }: AdminOrdersViewProps) {
                     >
                       {order.code}
                     </Link>
+                    {order.is_demo ? <span>Đơn thử</span> : null}
                     <span className={statusClassName(order.status)}>
                       {ORDER_STATUS_LABELS[order.status]}
                     </span>
@@ -144,6 +145,7 @@ export function AdminOrdersView({ initialResult }: AdminOrdersViewProps) {
                       >
                         {order.code}
                       </Link>
+                      {order.is_demo ? <span>Đơn thử</span> : null}
                     </td>
                     <td>{formatVietnamDateTime(order.created_at)}</td>
                     <td>{PAYMENT_METHOD_LABELS[order.payment_method]}</td>

@@ -162,6 +162,7 @@ export default async function AdminOrdersPage({
                     >
                       {item.code}
                     </Link>
+                    {item.isDemo ? <span className={styles.subText}>Đơn thử</span> : null}
                     <span className={orderStatusBadgeClass(item.status)}>
                       {ORDER_STATUS_LABELS[item.status]}
                     </span>
@@ -237,6 +238,7 @@ export default async function AdminOrdersPage({
                       >
                         {item.code}
                       </Link>
+                      {item.isDemo ? <span className={styles.subText}>Đơn thử</span> : null}
                     </td>
                     <td>
                       <strong>{item.recipientName ?? "Chưa có tên"}</strong>

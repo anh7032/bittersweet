@@ -58,6 +58,23 @@ export function ProductView({
     .filter(Boolean)
     .join(". ");
 
+  const rest = (
+    <>
+      <ul className={styles.policies}>
+        <li>
+          Phí giao tính theo cỡ hàng và nơi nhận.{" "}
+          <Link href="/giao-hang">Xem phí giao</Link>
+        </li>
+        <li>
+          <Link href="/doi-tra">Điều kiện đổi trả</Link> và{" "}
+          <Link href="/bao-hanh">bảo hành</Link>
+        </li>
+      </ul>
+
+      {children}
+    </>
+  );
+
   return (
     <div className={styles.layout}>
       <div className={styles.media}>
@@ -177,20 +194,13 @@ export function ProductView({
           </section>
         ) : null}
 
-        {selected ? <AddToCart key={selected.id} variant={selected} /> : null}
-
-        <ul className={styles.policies}>
-          <li>
-            Phí giao tính theo cỡ hàng và nơi nhận.{" "}
-            <Link href="/giao-hang">Xem phí giao</Link>
-          </li>
-          <li>
-            <Link href="/doi-tra">Điều kiện đổi trả</Link> và{" "}
-            <Link href="/bao-hanh">bảo hành</Link>
-          </li>
-        </ul>
-
-        {children}
+        {selected ? (
+          <AddToCart key={selected.id} variant={selected}>
+            {rest}
+          </AddToCart>
+        ) : (
+          rest
+        )}
       </div>
     </div>
   );

@@ -1,10 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { ProductInfo } from "./product-info";
 import { ProductView } from "./product-view";
 import styles from "./product.module.css";
-import { loadProduct, productJsonLd } from "@/lib/products";
+import { ProductCard } from "@/components/product-card";
+import {
+  loadProduct,
+  loadRelatedProducts,
+  productJsonLd,
+  type ProductDetail,
+} from "@/lib/products";
 import { loadComparisons } from "@/lib/recordings";
 
 type ProductPageProps = PageProps<"/san-pham/[slug]">;
@@ -76,6 +83,34 @@ export default async function ProductPage({ params }: ProductPageProps) {
       <ProductView product={product} comparable={comparable}>
         <ProductInfo product={product} />
       </ProductView>
+
+      <Suspense fallback={null}>
+        <Related product={product} />
+      </Suspense>
+    </section>
+  );
+}
+
+async function Related({ product }: { product: ProductDetail }) {
+  // Thiếu phần gợi ý thì trang sản phẩm vẫn dùng được.
+  const related = await loadRelatedProducts(product).catch((error: unknown) => {
+    console.error(error);
+    return [];
+  });
+  if (related.length === 0) return null;
+
+  return (
+    <section className={styles.related} aria-labelledby="cung-loai">
+      <h2 id="cung-loai" className={styles.relatedTitle}>
+        Cùng loại, gần giá
+      </h2>
+      <ul className={styles.relatedList}>
+        {related.map((item) => (
+          <li key={item.slug}>
+            <ProductCard product={item} />
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

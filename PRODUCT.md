@@ -34,7 +34,7 @@ Khi viết nội dung chung cho cả tiệm, dùng "nhạc cụ". Chỉ dùng "�
 
 ## Tính năng
 
-**M** = bắt buộc để mở bán (bản 1). **S** = làm trong 12 tuần nếu kịp. **L** = sau khi đã có khách.
+**M** = bắt buộc để mở bán (bản 1). **S** = đã có trong roadmap, xong muộn nhất 08/08/2027. **L** = chưa lên lịch.
 
 ### Tìm và chọn
 | Tính năng | Mức |
@@ -78,20 +78,20 @@ Khi viết nội dung chung cho cả tiệm, dùng "nhạc cụ". Chỉ dùng "�
 | Phiếu kiểm nhạc cụ có QR | S |
 | Bảo hành điện tử theo số seri | S |
 | Đặt lịch bảo dưỡng: thay dây, căng mặt trống, lên dây piano, chỉnh kèn | S |
-| Nhắc bảo dưỡng theo loại nhạc cụ (khách tự bật) | L |
+| Nhắc bảo dưỡng theo loại nhạc cụ (khách tự bật) | S |
 
 ### Cộng đồng và dịch vụ
 | Tính năng | Mức |
 |---|---|
 | Đánh giá chỉ từ người đã mua, kèm ảnh | S |
-| Công cụ trên web: lên dây bằng micro, máy đếm nhịp | S |
+| Công cụ trên web: lên dây bằng micro, máy đếm nhịp, phòng thử âm, bảng hợp âm | S |
 | Đặt lịch chơi thử tại tiệm hoặc qua gọi video | S |
 | Bài hướng dẫn chọn và bảo quản, có link sang sản phẩm | S |
 | Hàng cũ có phân hạng A/B/C theo tiêu chí công khai | S |
-| Thu cũ đổi mới: gửi ảnh, nhận giá dự kiến | L |
+| Thu cũ đổi mới: gửi ảnh, nhận giá dự kiến | S |
 | Thuê rồi mua: tiền thuê trừ vào giá | L |
 | Giới thiệu giáo viên theo khu vực | L |
-| Trang nghệ nhân: người làm đàn tranh, đàn bầu, sáo, trống | L |
+| Trang nghệ nhân: người làm đàn tranh, đàn bầu, sáo, trống | S |
 
 ### Quản trị
 | Tính năng | Mức |
@@ -103,6 +103,7 @@ Khi viết nội dung chung cho cả tiệm, dùng "nhạc cụ". Chỉ dùng "�
 | Doanh thu, hàng bán chạy, hàng sắp hết | S |
 | Nhập sản phẩm từ file CSV | S |
 | Nhật ký thao tác của nhân viên | S |
+| Giao diện tiếng Anh, cài web như một app | S |
 
 ## Các trang của website
 
@@ -114,20 +115,22 @@ Khi viết nội dung chung cho cả tiệm, dùng "nhạc cụ". Chỉ dùng "�
 | | Chi tiết sản phẩm | T15 |
 | | Nghe A/B | T50 |
 | | Nhạc cụ đầu tiên | T53 |
-| | Bộ khởi đầu, yêu thích, so sánh thông số | Sau khi mở bán |
+| | Yêu thích, so sánh thông số, bộ khởi đầu | T100, T101, T102 |
+| | Hàng cũ phân hạng, thu cũ đổi mới | T122, T123 |
+| Công cụ | Lên dây, đếm nhịp, phòng thử âm, tính cỡ, hợp âm | T90–T94 |
 | Đặt hàng | Giỏ hàng | T20 |
 | | Thông tin nhận hàng | T23 |
 | | Thanh toán QR, kết quả đơn | T24, T30 |
 | | Tra cứu đơn | T26 |
 | Tài khoản | Đăng nhập, đăng ký, quên mật khẩu, hồ sơ, đơn của tôi | T21, T27 |
 | | Từng món theo seri, phiếu kiểm nhạc cụ | T51, T52 |
-| | Đặt lịch chơi thử và bảo dưỡng | Sau khi mở bán |
+| | Đặt lịch chơi thử và bảo dưỡng, tra bảo hành | T120, T121, T124 |
 | Thông tin | Giới thiệu, liên hệ, giao hàng, đổi trả, bảo hành, bảo mật dữ liệu | T60 |
-| | Bài hướng dẫn, góc nhạc cụ Việt | Sau khi mở bán |
+| | Góc nhạc cụ Việt, bài hướng dẫn, nghệ nhân | T111, T112, T113 |
 | | Trang báo không tìm thấy và báo lỗi | T04 |
 | Quản trị | Sản phẩm, ảnh và âm thanh | T41, T42 |
 | | Đơn hàng, kho | T43, T44 |
-| | Tổng quan doanh thu, nhân viên | Sau khi mở bán |
+| | Tổng quan doanh thu, nhật ký, nhân viên | T140, T142, T143 |
 
 ## Không làm
 

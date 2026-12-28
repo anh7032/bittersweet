@@ -7,16 +7,16 @@ import assert from "node:assert/strict";
 const text = readFileSync(new URL("../docs/TASKS.md", import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const milestones = [];
 const tasks = [];
-for (const part of text.split(/\n(?=## M\d)/).slice(1)) {
-  const [, title, due] = part.match(/^## (M\d — .+?) · hạn (\d{4}-\d\d-\d\d)\n/) ?? assert.fail(`Sai tiêu đề mốc: ${part.slice(0, 60)}`);
+for (const part of text.split(/\n(?=## M\d+ )/).slice(1)) {
+  const [, title, due] = part.match(/^## (M\d+ — .+?) · hạn (\d{4}-\d\d-\d\d)\n/) ?? assert.fail(`Sai tiêu đề mốc: ${part.slice(0, 60)}`);
   milestones.push({ title, due, description: part.match(/\n> (.+)/)?.[1] ?? "" });
   for (const card of part.split(/\n(?=### T)/).slice(1)) {
-    const [, id, name] = card.match(/^### (T\d\d) — (.+)\n/) ?? assert.fail(`Sai tiêu đề task: ${card.slice(0, 60)}`);
+    const [, id, name] = card.match(/^### (T\d{2,3}) — (.+)\n/) ?? assert.fail(`Sai tiêu đề task: ${card.slice(0, 60)}`);
     const [, hours, date, deps, labels] =
       card.match(/\n- ⏱ (\d+) h · 📅 (\d{4}-\d\d-\d\d) · ⛓ (.+?) · 🏷 (.+)\n/) ?? assert.fail(`${id}: thiếu dòng ⏱ 📅 ⛓ 🏷`);
     tasks.push({
       id, hours, date, milestone: title, title: `${id} · ${name}`,
-      deps: deps.match(/T\d\d/g) ?? [], labels: ["task", ...labels.trim().split(/\s+/)],
+      deps: deps.match(/T\d{2,3}/g) ?? [], labels: ["task", ...labels.trim().split(/\s+/)],
       details: card.split("\n").slice(2).join("\n").trim(),
     });
   }
@@ -59,7 +59,7 @@ for (const name of new Set([...tasks.flatMap((t) => t.labels), "type:bug"]))
 const oldMilestones = list(`${repo}/milestones?state=all&per_page=100`);
 const milestoneNumber = {};
 for (const m of milestones) {
-  const old = oldMilestones.find((x) => x.title.startsWith(m.title.slice(0, 2)));
+  const old = oldMilestones.find((x) => x.title.split(" ")[0] === m.title.split(" ")[0]);
   const data = { title: m.title, description: m.description, due_on: `${m.due}T12:00:00Z` };
   milestoneNumber[m.title] = api(`${repo}/milestones${old ? `/${old.number}` : ""}`, old ? "PATCH" : "POST", data).number;
 }

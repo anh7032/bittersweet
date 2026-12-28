@@ -9,6 +9,7 @@ import {
   loadCategory,
   loadCategoryProducts,
   loadNewestProducts,
+  loadRelatedProducts,
   loadProduct,
   PRODUCTS_PAGE_SIZE,
 } from "@/lib/products";
@@ -304,5 +305,27 @@ describe("gợi ý nhạc cụ đầu tiên", () => {
     } finally {
       await admin.from("products").delete().in("slug", slugs);
     }
+  });
+});
+
+describe("món cùng loại", () => {
+  it("chỉ lấy hàng đang bán cùng danh mục, đúng loại, giá gần nhất, bỏ chính nó", async () => {
+    const rows = [10, 20, 30, 40, 55, 60].map((price) => ({
+      category_id: categoryId,
+      name: `Loại ${price}`,
+      slug: `loai-${price}-${suffix}`,
+      price: price * 1000,
+      specs: { Loại: "Thử loại" },
+      status: price === 40 ? ("draft" as const) : ("published" as const),
+    }));
+    expect((await admin.from("products").insert(rows)).error).toBeNull();
+
+    const related = await loadRelatedProducts({
+      slug: `loai-30-${suffix}`,
+      price: 30_000,
+      category: { name: "Danh mục thử", slug },
+      specs: [["Loại", "Thử loại"]],
+    });
+    expect(related.map((item) => item.price)).toEqual([20_000, 10_000, 55_000, 60_000]);
   });
 });

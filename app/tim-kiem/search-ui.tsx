@@ -207,7 +207,7 @@ export function SearchResults({
       <ul className={styles.productGrid}>
         {result.items.map((product, index) => (
           <li key={product.slug}>
-            <ProductCard product={product} priority={index < 4} />
+            <ProductCard product={product} priority={index < 2} />
           </li>
         ))}
       </ul>

@@ -484,3 +484,40 @@ export function productJsonLd(product: ProductDetail, siteUrl: string) {
     })),
   };
 }
+
+const RELATED_COUNT = 4;
+
+/** Món cùng loại có giá gần nhất; chưa ghi loại thì lấy cả danh mục. */
+export async function loadRelatedProducts(
+  product: Pick<ProductDetail, "slug" | "price" | "category" | "specs">,
+): Promise<ProductCardData[]> {
+  const kind = product.specs.find(([name]) => name === "Loại")?.[1];
+  const near = (side: "up" | "down") => {
+    const query = createPublicClient()
+      .from("products")
+      .select(`${CARD_COLUMNS}, categories!inner(slug)` as const)
+      .eq("status", "published")
+      .eq("categories.slug", product.category.slug)
+      .eq("media.kind", "image")
+      .neq("slug", product.slug)
+      .order("price", { ascending: side === "up" })
+      .order("id")
+      .order("sort_order", { referencedTable: "media" })
+      .limit(1, { referencedTable: "media" })
+      .limit(RELATED_COUNT);
+    if (kind) query.eq("specs->>Loại", kind);
+    return side === "up"
+      ? query.gte("price", product.price)
+      : query.lt("price", product.price);
+  };
+
+  const results = await Promise.all([near("up"), near("down")]);
+  const rows = results.flatMap(({ data, error }) => {
+    if (error) throw new Error("Không tải được món cùng loại", { cause: error });
+    return data;
+  });
+  return rows
+    .sort((a, b) => Math.abs(a.price - product.price) - Math.abs(b.price - product.price))
+    .slice(0, RELATED_COUNT)
+    .map(toProductCard);
+}

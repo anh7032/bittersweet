@@ -1,0 +1,298 @@
+@property --stage-light {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #a32a3f;
+}
+
+@property --stage-floor {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #4a0c21;
+}
+
+.stage {
+  --px: 0;
+  --py: 0;
+  --stage-light: #a32a3f;
+  --stage-floor: #4a0c21;
+  position: relative;
+  display: grid;
+  overflow: clip;
+  isolation: isolate;
+  background-color: var(--stage-floor);
+  color: var(--on-brand);
+  transition:
+    --stage-light 900ms cubic-bezier(0.16, 1, 0.3, 1),
+    --stage-floor 900ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.stage[data-mood="buon"] {
+  --stage-light: #4b3566;
+  --stage-floor: #260a1f;
+}
+
+.stage a:focus-visible,
+.stage button:focus-visible {
+  outline-color: var(--brand-action);
+}
+
+/* Đèn rọi từ trên xuống chỗ ba nhạc cụ đứng. */
+.light {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  background:
+    radial-gradient(75% 60% at 50% 62%, var(--stage-light), transparent 72%),
+    linear-gradient(to top, #1f0610 0%, transparent 26%);
+}
+
+.inner {
+  display: grid;
+  align-content: start;
+  padding-block: 2.25rem 1.5rem;
+  pointer-events: none;
+}
+
+.copy {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+}
+
+.inner a,
+.inner button {
+  pointer-events: auto;
+}
+
+.slogan {
+  font-family: var(--font-playball), cursive;
+  font-weight: 400;
+  font-size: clamp(3rem, 14.5vw, 4.25rem);
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.slogan span {
+  transition: color 600ms ease-out;
+}
+
+.lit {
+  color: var(--brand-action);
+}
+
+.lead {
+  max-width: 32rem;
+  font-size: 1.0625rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+}
+
+.primary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  padding-inline: 1.5rem;
+  border-radius: 0.5rem;
+  background-color: var(--brand-action);
+  color: var(--on-brand-action);
+  font-weight: 700;
+  transition: background-color 180ms ease-out;
+}
+
+.primary:hover {
+  background-color: #ffb8ae;
+}
+
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.band {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 11rem;
+  z-index: -2;
+  height: 9rem;
+}
+
+.strings {
+  width: 100%;
+  height: 100%;
+}
+
+.third {
+  position: absolute;
+  left: var(--space-gutter);
+  top: calc(100% * 3.5 / 6);
+  padding: 0.0625rem 0.625rem;
+  border-radius: 0.25rem;
+  background-color: var(--brand-action);
+  color: var(--on-brand-action);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  transform: translateY(-50%);
+}
+
+.trio {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 9.25rem;
+  z-index: -1;
+  height: 20rem;
+  pointer-events: none;
+}
+
+.instrument {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: auto;
+  filter: drop-shadow(0 1.5rem 1.25rem rgb(20 2 9 / 0.5));
+  transform-origin: 50% 90%;
+  transition: translate 500ms cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+}
+
+.pipa {
+  height: 94%;
+  transform: translateX(28%);
+  translate: calc(var(--px) * -14px) calc(var(--py) * -8px);
+}
+
+.guitar {
+  height: 96%;
+  transform: translateX(-122%);
+  translate: calc(var(--px) * -26px) calc(var(--py) * -14px);
+}
+
+.violin {
+  height: 88%;
+  transform: translateX(-50%);
+  translate: calc(var(--px) * -48px) calc(var(--py) * -24px);
+}
+
+.mood {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 21rem;
+}
+
+.mood p {
+  font-size: 0.9375rem;
+}
+
+.moodButtons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.moodButton {
+  flex: 1;
+  min-height: 3rem;
+  padding-inline: 1.125rem;
+  border: 1px solid var(--on-brand);
+  border-radius: 0.5rem;
+  background-color: transparent;
+  color: var(--on-brand);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 180ms ease-out, color 180ms ease-out;
+}
+
+.moodButton:hover {
+  background-color: rgb(255 217 214 / 0.14);
+}
+
+.moodButton[aria-pressed="true"] {
+  background-color: var(--on-brand);
+  color: #38091a;
+}
+
+/* Nhạc cụ đứng dậy một lần khi mở trang. */
+@media (prefers-reduced-motion: no-preference) {
+  .instrument {
+    animation: rise 1100ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+
+  .guitar {
+    animation-delay: 90ms;
+  }
+
+  .pipa {
+    animation-delay: 180ms;
+  }
+}
+
+@keyframes rise {
+  from {
+    margin-bottom: -5rem;
+  }
+}
+
+@media (min-width: 900px) {
+  .stage {
+    min-height: clamp(36rem, calc(100svh - 4rem), 54rem);
+    cursor: default;
+  }
+
+  .light {
+    background:
+      radial-gradient(52% 78% at 74% 48%, var(--stage-light), transparent 74%),
+      linear-gradient(to top, #1f0610 0%, transparent 24%);
+  }
+
+  .inner {
+    grid-template-rows: 1fr auto;
+    align-content: stretch;
+    gap: 2rem;
+    padding-block: clamp(2rem, 7svh, 4.5rem) 1.75rem;
+  }
+
+  .copy {
+    align-content: start;
+    gap: 1.25rem;
+    max-width: 38rem;
+  }
+
+  .slogan {
+    font-size: clamp(4rem, 7.2vw, 6rem);
+    line-height: 1.04;
+  }
+
+  .band {
+    bottom: 6.5rem;
+    height: 27%;
+  }
+
+  .third {
+    left: max(var(--space-gutter), calc((100vw - var(--container-max)) / 2 + var(--space-gutter)));
+  }
+
+  .trio {
+    inset-inline: 52% 0;
+    bottom: 2.25rem;
+    height: calc(100% - 3.5rem);
+  }
+
+  .mood {
+    grid-template-columns: minmax(0, 17.5rem) auto;
+    align-items: center;
+    justify-content: start;
+    gap: 1.5rem;
+    margin-top: 0;
+  }
+
+  .moodButton {
+    min-width: 8.5rem;
+  }
+}

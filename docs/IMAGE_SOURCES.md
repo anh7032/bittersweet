@@ -4,17 +4,17 @@ Mỗi ảnh trên web phải có dòng ở đây hoặc trong bảng `media` (t�
 
 ## Ảnh cố định của trang chủ
 
-Đã cắt khung và nén sang WebP. Ngày lấy: 25/12/2026.
+Đã tách nền, cắt khung và nén sang WebP. Ngày lấy: 25/12/2026.
 
 | File | Tên gốc | Tác giả | Giấy phép | Trang gốc |
 |---|---|---|---|---|
-| `public/trang-chu/guitar-ukulele.webp` | Guitar | The Metropolitan Museum of Art | CC0 | https://www.metmuseum.org/art/collection/search/503429 |
-| `public/trang-chu/phim.webp` | Grand Piano | The Metropolitan Museum of Art | CC0 | https://www.metmuseum.org/art/collection/search/503056 |
-| `public/trang-chu/trong-go.webp` | Pearl senｓitone classic 2 brass 002.jpg | Ocdp | CC0 | https://commons.wikimedia.org/wiki/File:Pearl_sen%EF%BD%93itone_classic_2_brass_002.jpg |
-| `public/trang-chu/violin-day-keo.webp` | Violin | The Metropolitan Museum of Art | CC0 | https://www.metmuseum.org/art/collection/search/503443 |
-| `public/trang-chu/ken-sao.webp` | Trumpet in G | The Metropolitan Museum of Art | CC0 | https://www.metmuseum.org/art/collection/search/501676 |
-| `public/trang-chu/phu-kien.webp` | Custom guitar picks made from polystyrene.jpg | Diablanco | CC0 | https://commons.wikimedia.org/wiki/File:Custom_guitar_picks_made_from_polystyrene.jpg |
-| `public/trang-chu/nhac-cu-dan-toc.webp` | Pipa (琵琶 ) | The Metropolitan Museum of Art | CC0 | https://www.metmuseum.org/art/collection/search/500625 |
+| `public/tach-nen/guitar-ukulele.webp` | Guitar | The Metropolitan Museum of Art | CC0 | https://www.metmuseum.org/art/collection/search/503429 |
+| `public/tach-nen/phim.webp` | Grand Piano | The Metropolitan Museum of Art | CC0 | https://www.metmuseum.org/art/collection/search/503056 |
+| `public/tach-nen/trong-go.webp` | Pearl senｓitone classic 2 brass 002.jpg | Ocdp | CC0 | https://commons.wikimedia.org/wiki/File:Pearl_sen%EF%BD%93itone_classic_2_brass_002.jpg |
+| `public/tach-nen/violin-day-keo.webp` | Violin | The Metropolitan Museum of Art | CC0 | https://www.metmuseum.org/art/collection/search/503443 |
+| `public/tach-nen/ken-sao.webp` | Trumpet in G | The Metropolitan Museum of Art | CC0 | https://www.metmuseum.org/art/collection/search/501676 |
+| `public/tach-nen/phu-kien.webp` | Custom guitar picks made from polystyrene.jpg | Diablanco | CC0 | https://commons.wikimedia.org/wiki/File:Custom_guitar_picks_made_from_polystyrene.jpg |
+| `public/tach-nen/nhac-cu-dan-toc.webp` | Pipa (琵琶 ) | The Metropolitan Museum of Art | CC0 | https://www.metmuseum.org/art/collection/search/500625 |
 
 ## Ảnh hàng mẫu
 

@@ -1,9 +1,30 @@
 .header {
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 40;
   background-color: var(--brand);
   color: var(--on-brand);
   border-bottom: 1px solid var(--brand-line);
+}
+
+/* Sợi dây ở mép dưới dài dần theo quãng đường đã cuộn. */
+@supports (animation-timeline: scroll()) {
+  .header::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 2px;
+    background-color: var(--brand-action);
+    transform-origin: left;
+    animation: progress linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+@keyframes progress {
+  from {
+    transform: scaleX(0);
+  }
 }
 
 .inner {

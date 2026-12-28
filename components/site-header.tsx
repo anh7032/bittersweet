@@ -6,6 +6,7 @@ import styles from "./site-header.module.css";
 
 const NAV_LINKS: readonly NavLink[] = [
   { href: "/nhac-cu", label: "Nhạc cụ" },
+  { href: "/nhac-cu-dau-tien", label: "Chọn món đầu tiên" },
   { href: "/tim-kiem", label: "Tìm kiếm" },
   { href: "/tra-cuu", label: "Tra cứu đơn" },
   { href: "/gio-hang", label: "Giỏ hàng" },

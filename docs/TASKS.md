@@ -474,7 +474,7 @@ Ký hiệu: ⏱ ước lượng · 📅 hạn · ⛓ phụ thuộc · 🏷 nhãn
 ### T90 — Lên dây bằng micro
 - ⏱ 4 h · 📅 2027-04-14 · ⛓ T80 · 🏷 P1 area:frontend type:feature
 - **Mục tiêu:** lên được dây đàn chỉ bằng điện thoại.
-- **Việc cần làm:** đo cao độ từ micro ngay trên máy khách; chọn guitar, ukulele, violin, đàn tranh hoặc chế độ tự nhận nốt; kim báo lệch bao nhiêu và lời chỉ căng hay chùng; bấm nghe nốt mẫu.
+- **Việc cần làm:** đo cao độ từ micro ngay trên máy khách; chọn guitar, bass, ukulele, violin hoặc chế độ tự nhận nốt cho đàn lên dây theo bài như đàn tranh; kim báo lệch bao nhiêu và lời chỉ căng hay chùng; bấm nghe nốt mẫu.
 - 📁 `app/cong-cu/len-day/`, `lib/pitch.ts`
 - ✅ Sai dưới 3 cent với tiếng mẫu từ 65 đến 1.000 Hz; tiếng thu không rời khỏi máy; từ chối micro vẫn nghe được nốt mẫu.
 - ▶ `npm test`; thử với một cây đàn thật.

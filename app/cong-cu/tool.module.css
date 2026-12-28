@@ -1,0 +1,204 @@
+/* Mọi công cụ nằm trên cùng một sân khấu rượu, giống khối mở đầu trang chủ. */
+.stage {
+  flex: 1;
+  background:
+    radial-gradient(70% 34rem at 50% 22rem, #8a2440, transparent 75%),
+    #4a0c21;
+  color: var(--on-brand);
+}
+
+.stage :focus-visible {
+  outline-color: var(--brand-action);
+}
+
+.inner {
+  padding-block: 1rem 4rem;
+}
+
+.nav {
+  display: flex;
+  gap: 0.25rem 1.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.nav a {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: var(--tap-min);
+  /* Chừa chỗ cho viền chọn vì khung cuộn cắt phần tràn. */
+  padding-inline: 0.25rem;
+  outline-offset: -2px;
+}
+
+.nav a:hover,
+.nav a[aria-current] {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.4em;
+}
+
+.nav a[aria-current] {
+  color: var(--brand-action);
+  font-weight: 700;
+}
+
+.title {
+  margin-top: 1rem;
+  font-size: clamp(2rem, 6vw, 3.5rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.lead {
+  max-width: 38rem;
+  margin-top: 0.75rem;
+}
+
+.list {
+  margin-top: 2.5rem;
+  border-top: 1px solid var(--brand-line);
+  list-style: none;
+}
+
+.listLink {
+  display: grid;
+  gap: 0.25rem;
+  padding-block: 1.5rem;
+  border-bottom: 1px solid var(--brand-line);
+}
+
+.listName {
+  font-size: clamp(1.5rem, 4vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.2;
+  transition: color 180ms ease-out;
+}
+
+.listLink:hover .listName {
+  color: var(--brand-action);
+}
+
+.panel {
+  max-width: 46rem;
+  margin-top: 2rem;
+  margin-inline: auto;
+}
+
+/* Nhóm nút chọn một. */
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  border: none;
+}
+
+.choices legend {
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+}
+
+.choice {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  padding-inline: 1rem;
+  border: 1px solid color-mix(in srgb, var(--on-brand) 55%, transparent);
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.choice input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.choice:hover {
+  background-color: rgb(255 217 214 / 0.12);
+}
+
+.choice:has(:checked) {
+  border-color: var(--on-brand);
+  background-color: var(--on-brand);
+  color: #38091a;
+  font-weight: 700;
+}
+
+.choice:has(:focus-visible) {
+  outline: 2px solid var(--brand-action);
+  outline-offset: 2px;
+}
+
+.primary,
+.quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.25rem;
+  padding-inline: 2rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  background-color: var(--brand-action);
+  color: var(--on-brand-action);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 180ms ease-out;
+}
+
+.primary:hover {
+  background-color: #ffb8ae;
+}
+
+.quiet {
+  border-color: color-mix(in srgb, var(--on-brand) 55%, transparent);
+  background-color: transparent;
+  color: var(--on-brand);
+}
+
+.quiet:hover {
+  background-color: rgb(255 217 214 / 0.12);
+}
+
+.error {
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background-color: var(--on-brand);
+  color: #38091a;
+}
+
+.help {
+  max-width: 46rem;
+  margin: 3rem auto 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--brand-line);
+}
+
+.help h2 {
+  font-size: 1.25rem;
+}
+
+.help :is(ul, ol, p) {
+  margin-top: 0.75rem;
+}
+
+.help li {
+  margin-left: 1.25rem;
+}
+
+.help li + li {
+  margin-top: 0.375rem;
+}
+
+.help a {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

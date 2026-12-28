@@ -47,6 +47,16 @@ Nút nằm trên mảng rượu luôn dùng `#ff9c8f` với chữ `#38091a`. M�
 
 Cả hai font có trên Google Fonts và có bộ chữ tiếng Việt. Tải qua `next/font`.
 
+## Sân khấu
+
+Trang chủ là một sân khấu nhỏ: nền rượu tối, đèn chiếu vào nhạc cụ, sáu dây đàn chạy ngang.
+
+- **Hai tâm trạng.** Buồn là La thứ, đèn tím `#4b3566` trên `#260a1f`. Vui là La trưởng, đèn đỏ `#a32a3f` trên `#4a0c21`. Hai hợp âm chỉ khác nhau một dây, lệch nửa cung, nên dây đó và chữ trong slogan sáng lên theo.
+- **Dây đàn là nét nhận diện.** Dùng lại ở vạch tiến độ cuộn trên đầu trang và đường nối các bước sau khi đặt hàng. Không rải thêm chỗ khác.
+- **Nhạc cụ tách nền** nằm ở `public/tach-nen/`, chỉ dùng cho khối mở đầu, trang danh mục và phần giới thiệu. Ảnh trong thẻ hàng và trang sản phẩm vẫn là ảnh chụp nguyên khung.
+- **Khối tên trang hàng** (`components/page-band.tsx`): tên lớn bên trái, một nhạc cụ bên phải. Nhạc cụ dài nằm chéo và tràn mép, nhạc cụ ngang nằm trọn.
+- **Mảng `#ff9c8f`** chỉ dùng một lần mỗi trang, chữ `#38091a`.
+
 ## Ảnh sản phẩm
 
 Web dùng **ảnh chụp thật**. Hình vẽ guitar, piano, trống trong bản xem thử chỉ để giữ chỗ và không được đưa vào web.
@@ -68,6 +78,6 @@ Web dùng **ảnh chụp thật**. Hình vẽ guitar, piano, trống trong bản
 5. Ô nhập có nhãn nhìn thấy được. Lỗi hiện ngay dưới ô và nói cách sửa.
 6. Đủ bốn trạng thái: đang tải, trống, lỗi, có dữ liệu.
 7. Hết hàng, giảm giá, phân hạng hàng cũ phải có chữ, không chỉ dùng màu.
-8. Tôn trọng `prefers-reduced-motion`. Chỉ chuyển động khi nó báo cho khách điều gì đó, như thanh sóng chạy khi đang phát.
+8. Tôn trọng `prefers-reduced-motion`: tắt chuyển động thì vẫn đủ nội dung. Mỗi trang tối đa một màn chuyển động lớn; còn lại chỉ chuyển động khi nó báo cho khách điều gì đó, như thanh sóng chạy khi đang phát.
 9. Icon dùng một bộ SVG duy nhất, không dùng emoji.
 10. Không dùng: đếm ngược giả, "chỉ còn 1" khi không đúng, popup xin email khi vừa vào, đánh giá bịa.

@@ -112,20 +112,24 @@ afterAll(async () => {
 });
 
 describe("trang chủ", () => {
-  it("hàng mới chỉ gồm sản phẩm đang bán, mới nhất trước, đúng số lượng", async () => {
+  it("hàng mới chỉ gồm sản phẩm đang bán, mỗi danh mục một món mới nhất trước", async () => {
     const newest = await loadNewestProducts(8);
     const { data } = await admin
       .from("products")
-      .select("slug")
+      .select("slug, category_id, categories(sort_order)")
       .eq("status", "published")
       .order("created_at", { ascending: false })
-      .order("id")
-      .limit(8);
+      .order("id");
+    const firsts = data!
+      .filter((row, i) => data!.findIndex((x) => x.category_id === row.category_id) === i)
+      .sort((a, b) => a.categories!.sort_order - b.categories!.sort_order);
 
     expect(newest).toHaveLength(8);
-    expect(newest.map((item) => item.slug)).toEqual(
-      data!.map((item) => item.slug),
+    expect(newest.slice(0, firsts.length).map((item) => item.slug)).toEqual(
+      firsts.slice(0, 8).map((row) => row.slug),
     );
+    const published = new Set(data!.map((row) => row.slug));
+    expect(newest.every((item) => published.has(item.slug))).toBe(true);
   });
 });
 

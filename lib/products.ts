@@ -105,22 +105,29 @@ export const loadCategory = cache(
 export const CARD_COLUMNS =
   "id, name, slug, price, is_sample, brands(name), variants(price, stock), media(url, alt)";
 
+/** Hàng mới của trang chủ: lần lượt mỗi danh mục một món mới nhất, để không loại nào chiếm hết chỗ. */
 export async function loadNewestProducts(
   limit: number,
 ): Promise<ProductCardData[]> {
   const { data, error } = await createPublicClient()
-    .from("products")
-    .select(CARD_COLUMNS)
-    .eq("status", "published")
-    .eq("media.kind", "image")
-    .order("created_at", { ascending: false })
-    .order("id")
-    .order("sort_order", { referencedTable: "media" })
-    .limit(1, { referencedTable: "media" })
-    .limit(limit);
+    .from("categories")
+    .select(`products(${CARD_COLUMNS})` as const)
+    .eq("products.status", "published")
+    .eq("products.media.kind", "image")
+    .order("sort_order")
+    .order("created_at", { referencedTable: "products", ascending: false })
+    .order("id", { referencedTable: "products" })
+    .order("sort_order", { referencedTable: "products.media" })
+    .limit(limit, { referencedTable: "products" })
+    .limit(1, { referencedTable: "products.media" });
 
   if (error) throw new Error("Không tải được hàng mới", { cause: error });
-  return data.map(toProductCard);
+  return Array.from({ length: limit }, (_, round) =>
+    data.flatMap((category) => category.products.slice(round, round + 1)),
+  )
+    .flat()
+    .slice(0, limit)
+    .map(toProductCard);
 }
 
 /** Hàng đang bán thật; hàng mẫu không đưa cho công cụ tìm kiếm. */

@@ -11,7 +11,7 @@ describe("trang chủ", () => {
   it("có slogan, ảnh và lối vào đủ 7 danh mục, địa chỉ tiệm", () => {
     const html = renderToStaticMarkup(<Home />);
 
-    expect(html).toContain("Buồn vui gì cũng thành nhạc.");
+    expect(html.replace(/<[^>]+>/g, "")).toContain("Buồn vui gì cũng thành nhạc.");
     for (const slug of [
       "guitar-ukulele",
       "phim",
@@ -22,7 +22,7 @@ describe("trang chủ", () => {
       "phu-kien",
     ]) {
       expect(html).toContain(`href="/nhac-cu/${slug}"`);
-      expect(existsSync(`public/trang-chu/${slug}.webp`)).toBe(true);
+      expect(existsSync(`public/tach-nen/${slug}.webp`)).toBe(true);
     }
     expect(html).toContain(SHOP.address);
     expect(html).toContain(SHOP.hours);

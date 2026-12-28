@@ -3,7 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import styles from "../catalog.module.css";
+import { PageBand } from "@/components/page-band";
 import { ProductCard } from "@/components/product-card";
+import { findFamily } from "@/lib/families";
 import {
   loadCategory,
   loadCategoryProducts,
@@ -35,18 +37,22 @@ export default async function CategoryPage({
 
   const page = parsePage((await searchParams).trang);
 
+  const family = findFamily(category.slug);
+
   return (
-    <section className={`container ${styles.section}`}>
-      <nav aria-label="Đường dẫn" className={styles.breadcrumb}>
-        <Link href="/nhac-cu" className={styles.breadcrumbLink}>
-          ← Tất cả nhạc cụ
-        </Link>
-      </nav>
-      <h1 className={styles.title}>{category.name}</h1>
-      <Suspense key={page} fallback={<ProductsLoading />}>
-        <Products category={category} page={page} />
-      </Suspense>
-    </section>
+    <>
+      <PageBand
+        title={category.name}
+        lead={family?.blurb}
+        back={{ href: "/nhac-cu", label: "Tất cả nhạc cụ" }}
+        family={family}
+      />
+      <section className={`container ${styles.section}`}>
+        <Suspense key={page} fallback={<ProductsLoading />}>
+          <Products category={category} page={page} />
+        </Suspense>
+      </section>
+    </>
   );
 }
 

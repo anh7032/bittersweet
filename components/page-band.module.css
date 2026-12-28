@@ -1,0 +1,106 @@
+.band {
+  position: relative;
+  overflow: clip;
+  background:
+    radial-gradient(60% 130% at 82% 40%, #9b2941, transparent 72%),
+    var(--brand);
+  color: var(--on-brand);
+}
+
+.inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 12rem;
+  padding-block: 1.5rem;
+}
+
+.copy {
+  position: relative;
+  z-index: 1;
+  max-width: 68%;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  font-weight: 500;
+}
+
+.back:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.back:focus-visible {
+  outline-color: var(--brand-action);
+}
+
+.title {
+  font-size: clamp(2rem, 6vw, 4rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.lead {
+  max-width: 34rem;
+  margin-top: 0.75rem;
+}
+
+/* Nhạc cụ dài nằm chéo và tràn khỏi mép, nhạc cụ ngang nằm trọn trong khối. */
+.image {
+  position: absolute;
+  top: 50%;
+  right: var(--space-gutter);
+  width: 38%;
+  height: auto;
+  filter: drop-shadow(0 1.25rem 1rem rgb(20 2 9 / 0.5));
+  transform: translateY(-50%);
+}
+
+.image[data-tall] {
+  right: 4%;
+  width: auto;
+  height: 24rem;
+  rotate: 24deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .image {
+    animation: enter 900ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+}
+
+@keyframes enter {
+  from {
+    translate: 5rem 0;
+    rotate: 8deg;
+  }
+}
+
+@media (min-width: 768px) {
+  .inner {
+    min-height: 19rem;
+  }
+
+  .copy {
+    max-width: 58%;
+  }
+
+  .image {
+    width: auto;
+    max-width: 38%;
+    max-height: 16rem;
+  }
+
+  .image[data-tall] {
+    right: 12%;
+    max-width: none;
+    max-height: none;
+    height: 36rem;
+    rotate: 32deg;
+  }
+}

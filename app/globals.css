@@ -52,6 +52,14 @@
 html {
   height: 100%;
   overflow-x: clip;
+  /* Đầu trang dính ở trên, đừng che chỗ vừa nhảy tới. */
+  scroll-padding-top: 5rem;
+  scrollbar-color: var(--action) var(--surface);
+}
+
+::selection {
+  background-color: #ff9c8f;
+  color: #38091a;
 }
 
 body {

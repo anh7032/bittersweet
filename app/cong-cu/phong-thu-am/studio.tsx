@@ -15,6 +15,7 @@ export function Studio() {
   const boardRef = useRef<HTMLDivElement>(null);
   const recorded = useRef<Hit[]>([]);
   const timers = useRef<number[]>([]);
+  const pressing = useRef(new Set<number>());
 
   const flash = useCallback((index: number) => {
     boardRef.current
@@ -45,6 +46,16 @@ export function Studio() {
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
   }, [hit, keyboard, kind]);
+
+  useEffect(() => {
+    const lift = (event: globalThis.PointerEvent) => pressing.current.delete(event.pointerId);
+    window.addEventListener("pointerup", lift);
+    window.addEventListener("pointercancel", lift);
+    return () => {
+      window.removeEventListener("pointerup", lift);
+      window.removeEventListener("pointercancel", lift);
+    };
+  }, []);
 
   const stopPlaying = () => {
     timers.current.forEach((timer) => window.clearTimeout(timer));
@@ -85,10 +96,14 @@ export function Studio() {
   }
 
   function handlePointer(event: PointerEvent<HTMLButtonElement>, index: number) {
-    // Màn cảm ứng giữ ngón tay ở phím đầu tiên; thả ra để vuốt qua các phím khác.
     if (event.type === "pointerdown") {
+      pressing.current.add(event.pointerId);
+      // Màn cảm ứng giữ ngón tay ở phím đầu tiên; thả ra để vuốt qua các phím khác.
       event.currentTarget.releasePointerCapture(event.pointerId);
-    } else if (event.buttons === 0) return;
+    } else if (!pressing.current.has(event.pointerId)) {
+      // Màn cảm ứng báo "đi vào phím" ngay trước khi báo "chạm", tính cả hai là kêu hai lần.
+      return;
+    }
     hit(index, event.timeStamp);
   }
 

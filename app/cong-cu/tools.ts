@@ -17,4 +17,9 @@ export const TOOLS: readonly Tool[] = [
     name: "Hợp âm",
     blurb: "72 thế bấm cho guitar và ukulele, bấm vào là nghe.",
   },
+  {
+    slug: "phong-thu-am",
+    name: "Phòng thử âm",
+    blurb: "Chơi thử phím, trống và đệm đàn ngay trên màn hình, thu lại một đoạn.",
+  },
 ];

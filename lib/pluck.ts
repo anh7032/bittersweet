@@ -45,10 +45,17 @@ let context: AudioContext | null = null;
 const buffers = new Map<number, AudioBuffer>();
 
 /** Chỉ gọi khi khách bấm: trình duyệt chặn tiếng tự phát, và web cũng không tự kêu. */
-export function playNote(note: number, delay = 0, volume = 0.22): void {
-  if (typeof AudioContext === "undefined") return;
-  context ??= new AudioContext();
+export function openAudio(): AudioContext | null {
+  if (typeof AudioContext === "undefined") return null;
+  // Độ trễ thấp nhất máy cho phép, để tiếng ra ngay lúc bấm.
+  context ??= new AudioContext({ latencyHint: "interactive" });
   void context.resume();
+  return context;
+}
+
+export function playNote(note: number, delay = 0, volume = 0.22): void {
+  const context = openAudio();
+  if (!context) return;
 
   let buffer = buffers.get(note);
   if (!buffer) {

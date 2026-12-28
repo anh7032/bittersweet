@@ -16,6 +16,7 @@
 }
 
 .nav {
+  position: relative;
   display: flex;
   gap: 0.25rem 1.5rem;
   overflow-x: auto;

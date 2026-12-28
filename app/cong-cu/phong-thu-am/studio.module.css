@@ -1,0 +1,162 @@
+.studio {
+  margin-top: 2rem;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 3rem;
+}
+
+/* Tám phím trắng chia đều, phím đen nằm đè lên khe giữa hai phím trắng. */
+.keys {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 3px;
+  height: clamp(13rem, 32vw, 20rem);
+  margin-top: 1.5rem;
+  touch-action: none;
+  user-select: none;
+}
+
+.white,
+.black {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  padding: 0 0 0.75rem;
+  border: none;
+  border-radius: 0 0 0.5rem 0.5rem;
+  cursor: pointer;
+}
+
+.white {
+  background-color: #fff6f4;
+  color: #38091a;
+}
+
+.white:hover {
+  background-color: #ffe6e3;
+}
+
+.black {
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  width: 8.2%;
+  height: 60%;
+  background-color: #1f0610;
+  color: var(--on-brand);
+  transform: translateX(-50%);
+}
+
+.black:hover {
+  background-color: #5a0f28;
+}
+
+.black:nth-child(2) { left: 12.5%; }
+.black:nth-child(4) { left: 25%; }
+.black:nth-child(7) { left: 50%; }
+.black:nth-child(9) { left: 62.5%; }
+.black:nth-child(11) { left: 75%; }
+
+.padName {
+  font-weight: 700;
+}
+
+.black .padName {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.key {
+  min-width: 1.75rem;
+  padding: 0.125rem 0.375rem;
+  border: 1px solid currentcolor;
+  border-radius: 0.25rem;
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.pads {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.pad {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.5rem;
+  min-height: 7rem;
+  border: 1px solid color-mix(in srgb, var(--on-brand) 55%, transparent);
+  border-radius: 0.75rem;
+  background-color: rgb(31 6 16 / 0.35);
+  font-size: 1.125rem;
+  cursor: pointer;
+}
+
+.pad:hover {
+  background-color: rgb(31 6 16 / 0.6);
+}
+
+.bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.bottom button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.keyboard {
+  min-height: 3.25rem;
+}
+
+.status {
+  min-height: 1.55em;
+  margin-top: 0.75rem;
+}
+
+.shop {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  margin-top: 0.5rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+/* Máy chỉ có cảm ứng thì không có bàn phím để gõ. */
+@media (hover: none) {
+  .key,
+  .keyboard {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .pads {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .pad {
+    min-height: 10rem;
+  }
+}

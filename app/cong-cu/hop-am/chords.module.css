@@ -1,0 +1,75 @@
+.book {
+  display: grid;
+  gap: 2.5rem;
+  margin-top: 2rem;
+}
+
+.controls {
+  display: grid;
+  align-content: start;
+  gap: 1.5rem;
+}
+
+.roots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(3.25rem, 1fr));
+}
+
+.roots label {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+.chord {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  text-align: center;
+}
+
+.name {
+  font-size: clamp(4rem, 18vw, 6.5rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.name span {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: 1.25rem;
+  letter-spacing: 0;
+}
+
+.diagram {
+  width: auto;
+  height: 19rem;
+  max-width: 100%;
+}
+
+.diagram line {
+  stroke: rgb(255 217 214 / 0.65);
+}
+
+.diagram text {
+  fill: var(--on-brand);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.finger {
+  fill: var(--brand-action);
+}
+
+.diagram .barre {
+  stroke: var(--brand-action);
+  stroke-width: 24;
+  stroke-linecap: round;
+}
+
+@media (min-width: 900px) {
+  .book {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 4rem;
+  }
+}

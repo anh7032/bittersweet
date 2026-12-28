@@ -20,6 +20,7 @@ const ORDER_LINKS = [
 ] as const;
 
 const INFO_LINKS = [
+  { href: "/cong-cu", label: "Công cụ cho người chơi" },
   { href: "/gioi-thieu", label: "Giới thiệu" },
   { href: "/lien-he", label: "Liên hệ" },
   { href: "/giao-hang", label: "Giao hàng" },

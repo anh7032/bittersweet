@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { TOOLS } from "./cong-cu/tools";
 import { getSiteUrl } from "@/lib/auth";
 import { loadCategories, loadSitemapProducts } from "@/lib/products";
 
@@ -9,6 +10,8 @@ const PAGES = [
   "/nhac-cu",
   "/nhac-cu-dau-tien",
   "/nghe-so-sanh",
+  "/cong-cu",
+  ...TOOLS.map(({ slug }) => `/cong-cu/${slug}`),
   "/gioi-thieu",
   "/lien-he",
   "/giao-hang",
